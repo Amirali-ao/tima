@@ -42,9 +42,8 @@ fun TimaRoot(settings: AppSettings, viewModel: SettingsViewModel) {
                     selectedRoute = route,
                     onSelect = { dest ->
                         navController.navigate(dest.route) {
-                            popUpTo(Routes.HOME) { saveState = true }
+                            popUpTo(Routes.HOME) { inclusive = false }
                             launchSingleTop = true
-                            restoreState = true
                         }
                     },
                 )
