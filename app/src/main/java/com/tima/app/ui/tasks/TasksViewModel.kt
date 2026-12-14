@@ -1,0 +1,48 @@
+package com.tima.app.ui.tasks
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
+import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import com.tima.app.TimaApp
+import com.tima.app.data.db.CategoryEntity
+import com.tima.app.data.db.TaskWithDetails
+import com.tima.app.data.repository.TaskRepository
+import com.tima.app.domain.model.Priority
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import java.time.LocalDate
+
+class TasksViewModel(private val repository: TaskRepository) : ViewModel() {
+    val categories: StateFlow<List<CategoryEntity>> = repository.categories
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+    val allTasks: StateFlow<List<TaskWithDetails>> = repository.observeAllTasks()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    init { viewModelScope.launch { repository.ensureDefaultCategories() } }
+
+    fun observeDay(day: LocalDate) = repository.observeDay(day)
+    fun observeTask(id: Long) = repository.observeTask(id)
+
+    fun save(
+        id: Long?, title: String, description: String, notes: String, date: LocalDate,
+        startMinute: Int?, endMinute: Int?, priority: Priority, categoryId: Long?,
+    ) = viewModelScope.launch {
+        repository.saveTask(id, title, description, notes, date, startMinute, endMinute, priority, categoryId, emptySet())
+    }
+
+    fun complete(id: Long, done: Boolean) = viewModelScope.launch { repository.setCompleted(id, done) }
+    fun delete(id: Long) = viewModelScope.launch { repository.deleteTask(id) }
+    fun addCategory(name: String, color: Int) = viewModelScope.launch { repository.createCategory(name, color) }
+
+    companion object {
+        val Factory = viewModelFactory {
+            initializer {
+                TasksViewModel((this[APPLICATION_KEY] as TimaApp).taskRepository)
+            }
+        }
+    }
+}

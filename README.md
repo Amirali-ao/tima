@@ -58,7 +58,7 @@ Never commit the `.jks` file or the passwords; `.gitignore` already excludes the
 | Stage | Contents | Status |
 |---|---|---|
 | 1 | Design system, light/dark, T logo + adaptive icon, splash, navigation, English/Persian RTL, dashboard shell, settings | Done |
-| 2 | Room database (tasks, categories, reminders, alarms, events), task screens, daily timeline, categories | **In progress:** database layer written; task screens not yet |
+| 2 | Room-backed task management, daily overview, date navigation, completion tracking, category filters, task editing and deletion | **Implemented on branch:** `stage-2-tasks-timeline`; needs CI/device verification |
 | 3 | Persian/Gregorian calendars and holidays | Planned |
 | 4 | Real alarms | Planned |
 | 5 | Alarm sounds, smart reminders | Planned |

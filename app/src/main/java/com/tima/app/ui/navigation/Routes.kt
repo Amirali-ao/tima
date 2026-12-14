@@ -7,6 +7,7 @@ import androidx.compose.material.icons.rounded.BarChart
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.TaskAlt
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.tima.app.R
 
@@ -39,6 +40,7 @@ object Routes {
 /** Destinations shown in the floating bottom bar. */
 enum class TopLevel(val route: String, val icon: ImageVector, @StringRes val label: Int) {
     Home(Routes.HOME, Icons.Rounded.Home, R.string.nav_home),
+    Tasks(Routes.DAILY, Icons.Rounded.TaskAlt, R.string.nav_tasks),
     Calendar(Routes.MONTH, Icons.Rounded.CalendarMonth, R.string.nav_calendar),
     Alarms(Routes.ALARMS, Icons.Rounded.Alarm, R.string.nav_alarms),
     Stats(Routes.STATS, Icons.Rounded.BarChart, R.string.nav_stats),
