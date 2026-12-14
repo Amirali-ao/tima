@@ -122,4 +122,5 @@
     <string name="update_error_signature">This update is signed with a different key than the installed version, so Android can’t install it over TIMA.</string>
     <string name="update_error_not_newer">The downloaded version isn’t newer than the installed one.</string>
     <string name="update_error_install">Couldn’t open the Android installer.</string>
-</resources>
+<string name="nav_tasks">Tasks</string>
+    </resources>
