@@ -1,0 +1,122 @@
+package com.tima.app.ui.navigation
+
+import androidx.compose.animation.AnimatedContentTransitionScope
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.navigation.NavBackStackEntry
+import androidx.navigation.NavHostController
+import androidx.navigation.NavType
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.navArgument
+import com.tima.app.R
+import com.tima.app.domain.model.AppSettings
+import com.tima.app.domain.model.DaySummary
+import com.tima.app.ui.home.HomeScreen
+import com.tima.app.ui.planned.PlannedGroup
+import com.tima.app.ui.planned.PlannedScreen
+import com.tima.app.ui.settings.LanguageScreen
+import com.tima.app.ui.settings.SettingsScreen
+import com.tima.app.ui.settings.SettingsViewModel
+import com.tima.app.ui.settings.ThemeScreen
+import com.tima.app.ui.splash.SplashScreen
+
+private fun isTop(entry: NavBackStackEntry): Boolean {
+    val route = entry.destination.route
+    return route != null && route in TopLevel.routes
+}
+
+@Composable
+fun TimaNavHost(
+    navController: NavHostController,
+    settings: AppSettings,
+    viewModel: SettingsViewModel,
+    modifier: Modifier = Modifier,
+) {
+    val back: () -> Unit = { navController.popBackStack() }
+    fun open(route: String) = navController.navigate(route) { launchSingleTop = true }
+
+    NavHost(
+        navController = navController,
+        startDestination = Routes.SPLASH,
+        modifier = modifier,
+        enterTransition = {
+            if (isTop(initialState) && isTop(targetState)) fadeIn(tween(260))
+            else fadeIn(tween(300)) + slideIntoContainer(
+                AnimatedContentTransitionScope.SlideDirection.Start, tween(340), initialOffset = { it / 7 },
+            )
+        },
+        exitTransition = {
+            if (isTop(initialState) && isTop(targetState)) fadeOut(tween(160)) else fadeOut(tween(220))
+        },
+        popEnterTransition = { fadeIn(tween(300)) },
+        popExitTransition = {
+            fadeOut(tween(220)) + slideOutOfContainer(
+                AnimatedContentTransitionScope.SlideDirection.End, tween(300), targetOffset = { it / 7 },
+            )
+        },
+    ) {
+        composable(Routes.SPLASH, enterTransition = { fadeIn(tween(0)) }, exitTransition = { fadeOut(tween(400)) }) {
+            SplashScreen(onFinished = {
+                navController.navigate(Routes.HOME) { popUpTo(Routes.SPLASH) { inclusive = true } }
+            })
+        }
+
+        composable(Routes.HOME, enterTransition = { fadeIn(tween(500)) }) {
+            HomeScreen(
+                settings = settings,
+                summary = DaySummary(), // wired to the Room database in Stage 2
+                onAddTask = { open(Routes.ADD_TASK) },
+                onOpenDaily = { open(Routes.DAILY) },
+                onOpenAlarms = { open(Routes.ALARMS) },
+                onOpenReminders = { open(Routes.REMINDERS) },
+                onOpenCalendar = { open(Routes.MONTH) },
+            )
+        }
+
+        composable(Routes.SETTINGS) {
+            SettingsScreen(
+                settings = settings,
+                onNameChange = { viewModel.setUserName(it) },
+                onCalendarTypeChange = { viewModel.setCalendarType(it) },
+                onUse24HourChange = { viewModel.setUse24Hour(it) },
+                onOpenLanguage = { open(Routes.LANGUAGE) },
+                onOpenTheme = { open(Routes.THEME) },
+                onOpenAlarmSounds = { open(Routes.ALARM_SOUNDS) },
+                onOpenReminders = { open(Routes.REMINDERS) },
+                onOpenCategories = { open(Routes.CATEGORIES) },
+                onOpenHolidays = { open(Routes.HOLIDAYS) },
+            )
+        }
+        composable(Routes.LANGUAGE) { LanguageScreen(onBack = back) }
+        composable(Routes.THEME) {
+            ThemeScreen(current = settings.themeMode, onSelect = { viewModel.setThemeMode(it) }, onBack = back)
+        }
+
+        // Tab screens (no back button)
+        composable(Routes.MONTH) { PlannedScreen(R.string.screen_month, PlannedGroup.CALENDAR) }
+        composable(Routes.ALARMS) { PlannedScreen(R.string.screen_alarms, PlannedGroup.ALARMS) }
+        composable(Routes.STATS) { PlannedScreen(R.string.screen_stats, PlannedGroup.STATS) }
+
+        // Routed now, implemented in the stage shown on each screen
+        composable(Routes.DAILY) { PlannedScreen(R.string.screen_daily, PlannedGroup.TASKS, onBack = back) }
+        composable(Routes.WEEK) { PlannedScreen(R.string.screen_week, PlannedGroup.CALENDAR, onBack = back) }
+        composable(Routes.YEAR) { PlannedScreen(R.string.screen_year, PlannedGroup.CALENDAR, onBack = back) }
+        composable(Routes.HOLIDAYS) { PlannedScreen(R.string.screen_holidays, PlannedGroup.CALENDAR, onBack = back) }
+        composable(Routes.ADD_TASK) { PlannedScreen(R.string.screen_add_task, PlannedGroup.TASKS, onBack = back) }
+        composable(
+            Routes.EDIT_TASK_PATTERN,
+            arguments = listOf(navArgument(Routes.TASK_ID_ARG) { type = NavType.LongType }),
+        ) { PlannedScreen(R.string.screen_edit_task, PlannedGroup.TASKS, onBack = back) }
+        composable(
+            Routes.TASK_DETAILS_PATTERN,
+            arguments = listOf(navArgument(Routes.TASK_ID_ARG) { type = NavType.LongType }),
+        ) { PlannedScreen(R.string.screen_task_details, PlannedGroup.TASKS, onBack = back) }
+        composable(Routes.CATEGORIES) { PlannedScreen(R.string.screen_categories, PlannedGroup.TASKS, onBack = back) }
+        composable(Routes.ALARM_SOUNDS) { PlannedScreen(R.string.screen_alarm_sounds, PlannedGroup.ALARMS, onBack = back) }
+        composable(Routes.REMINDERS) { PlannedScreen(R.string.screen_reminders, PlannedGroup.ALARMS, onBack = back) }
+    }
+}

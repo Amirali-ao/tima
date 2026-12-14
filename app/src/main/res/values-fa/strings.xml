@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="splash_tagline">برنامه‌ریزی هوشمند روزانه</string>
+    <string name="common_back">بازگشت</string>
+    <string name="common_cancel">لغو</string>
+    <string name="common_save">ذخیره</string>
+
+    <string name="nav_home">خانه</string>
+    <string name="nav_calendar">تقویم</string>
+    <string name="nav_alarms">آلارم</string>
+    <string name="nav_stats">آمار</string>
+    <string name="nav_settings">تنظیمات</string>
+
+    <string name="greeting_morning">صبح بخیر</string>
+    <string name="greeting_afternoon">بعدازظهر بخیر</string>
+    <string name="greeting_evening">عصر بخیر</string>
+    <string name="greeting_night">شب بخیر</string>
+    <string name="greeting_with_name">%1$s، %2$s</string>
+
+    <string name="home_today_progress">پیشرفت امروز</string>
+    <string name="home_completed">انجام‌شده</string>
+    <string name="home_remaining">باقی‌مانده</string>
+    <string name="home_next_alarm">آلارم بعدی</string>
+    <string name="home_no_alarm">آلارمی تنظیم نشده</string>
+    <string name="home_reminders">یادآورهای مهم</string>
+    <string name="home_no_reminders">یادآور فعالی نیست</string>
+    <string name="home_upcoming">رویدادهای پیش‌رو</string>
+    <string name="home_empty_events">هنوز رویدادی ثبت نشده است</string>
+    <string name="home_see_calendar">تقویم</string>
+    <string name="home_timeline">برنامه امروز</string>
+    <string name="home_open_timeline">خط زمانی</string>
+    <string name="home_empty_timeline">روز شما خالی است. با دکمهٔ «کار جدید» اولین برنامه‌تان را بسازید.</string>
+    <string name="home_add_task">کار جدید</string>
+    <string name="home_now">اکنون</string>
+
+    <string name="settings_title">تنظیمات</string>
+    <string name="settings_section_profile">پروفایل</string>
+    <string name="settings_section_preferences">ترجیحات</string>
+    <string name="settings_section_planning">برنامه‌ریزی</string>
+    <string name="settings_section_about">درباره</string>
+    <string name="settings_name">نام شما</string>
+    <string name="settings_name_hint">برای خوش‌آمدگویی روزانه استفاده می‌شود</string>
+    <string name="settings_name_not_set">تنظیم نشده</string>
+    <string name="settings_language">زبان</string>
+    <string name="settings_theme">پوسته</string>
+    <string name="settings_calendar_type">نوع تقویم</string>
+    <string name="settings_time_format">ساعت ۲۴ ساعته</string>
+    <string name="settings_time_format_desc">نمایش ساعت به‌صورت ۱۴:۳۰ به‌جای ۲:۳۰ بعدازظهر</string>
+    <string name="settings_alarm_sounds">صدای آلارم</string>
+    <string name="settings_reminders">یادآورها</string>
+    <string name="settings_categories">دسته‌بندی‌ها</string>
+    <string name="settings_holidays">مناسبت‌ها و تعطیلات</string>
+    <string name="settings_about_tima">درباره تیما</string>
+    <string name="settings_version">نسخه %1$s</string>
+    <string name="settings_about_desc">برنامه‌ریز روزانه، تقویم و همراه آلارم شما.</string>
+
+    <string name="calendar_gregorian">میلادی</string>
+    <string name="calendar_persian">شمسی</string>
+
+    <string name="language_title">زبان</string>
+    <string name="language_note">با انتخاب فارسی، کل برنامه با چیدمان راست‌به‌چپ نمایش داده می‌شود.</string>
+    <string name="language_dir_ltr">چیدمان چپ‌به‌راست</string>
+    <string name="language_dir_rtl">چیدمان راست‌به‌چپ</string>
+
+    <string name="theme_title">ظاهر برنامه</string>
+    <string name="theme_note">ظاهر تیما را انتخاب کنید. تغییرات فوری اعمال می‌شود.</string>
+    <string name="theme_system">پیش‌فرض سیستم</string>
+    <string name="theme_system_desc">مطابق تنظیم دستگاه شما</string>
+    <string name="theme_light">روشن</string>
+    <string name="theme_light_desc">روشن و دلباز</string>
+    <string name="theme_dark">تیره</string>
+    <string name="theme_dark_desc">مناسب شب‌ها و چشم‌های خسته</string>
+
+    <string name="screen_daily">خط زمانی روزانه</string>
+    <string name="screen_month">تقویم ماهانه</string>
+    <string name="screen_week">تقویم هفتگی</string>
+    <string name="screen_year">تقویم سالانه</string>
+    <string name="screen_add_task">افزودن کار</string>
+    <string name="screen_edit_task">ویرایش کار</string>
+    <string name="screen_task_details">جزئیات کار</string>
+    <string name="screen_alarms">آلارم‌ها</string>
+    <string name="screen_alarm_sounds">صدای آلارم</string>
+    <string name="screen_reminders">یادآورها</string>
+    <string name="screen_categories">دسته‌بندی‌ها</string>
+    <string name="screen_stats">آمار بهره‌وری</string>
+    <string name="screen_holidays">مناسبت‌ها و تعطیلات</string>
+
+    <string name="planned_stage">برنامه‌ریزی‌شده برای مرحله %1$d</string>
+    <string name="planned_desc_tasks">کارها، خط زمانی روزانه با نمایش هم‌پوشانی و دسته‌بندی‌ها در مرحلهٔ ۲ ساخته می‌شوند.</string>
+    <string name="planned_desc_calendar">تقویم میلادی و شمسی همراه با برنامه‌ریزی ماهانه، هفتگی، روزانه و سالانه در مرحلهٔ ۳ می‌آید.</string>
+    <string name="planned_desc_alarms">آلارم‌های دقیق واقعی، صدای آلارم و یادآورهای هوشمند در مرحلهٔ ۴ می‌آیند.</string>
+    <string name="planned_desc_stats">آمار بهره‌وری، پشتیبان‌گیری و بازیابی در مرحلهٔ ۵ می‌آیند.</string>
+
+    <string name="update_section">به‌روزرسانی برنامه</string>
+    <string name="update_check">بررسی به‌روزرسانی</string>
+    <string name="update_installed_version">نسخهٔ نصب‌شده %1$s</string>
+    <string name="update_checking">در حال بررسی به‌روزرسانی…</string>
+    <string name="update_up_to_date">شما از آخرین نسخهٔ تیما استفاده می‌کنید.</string>
+    <string name="update_available_title">نسخهٔ %1$s در دسترس است</string>
+    <string name="update_available_badge">جدید</string>
+    <string name="update_notes_default">بهبودها و رفع اشکال‌ها.</string>
+    <string name="update_now">همین حالا به‌روزرسانی کن</string>
+    <string name="update_downloading">در حال دانلود به‌روزرسانی…</string>
+    <string name="update_verifying">در حال بررسی صحت فایل دانلودشده…</string>
+    <string name="update_ready">به‌روزرسانی تأیید شد. نصب را در صفحهٔ بعد تأیید کنید.</string>
+    <string name="update_install">نصب</string>
+    <string name="update_permission_text">برای نصب به‌روزرسانی، اندروید باید اجازهٔ نصب برنامه را به تیما بدهد. روی دکمه بزنید، گزینهٔ «اجازه از این منبع» را روشن کنید و به تیما برگردید.</string>
+    <string name="update_permission_button">باز کردن تنظیمات</string>
+    <string name="update_retry">تلاش دوباره</string>
+    <string name="update_error_network">دسترسی به گیت‌هاب ممکن نشد. اتصال اینترنت را بررسی کنید و دوباره تلاش کنید.</string>
+    <string name="update_error_server">گیت‌هاب در حال حاضر پاسخ نمی‌دهد. لطفاً بعداً دوباره تلاش کنید.</string>
+    <string name="update_error_no_apk">آخرین نسخهٔ منتشرشده هنوز فایل نصبی ندارد. لطفاً بعداً دوباره تلاش کنید.</string>
+    <string name="update_error_bad_response">اطلاعات نسخه خوانده نشد. لطفاً بعداً دوباره تلاش کنید.</string>
+    <string name="update_error_download">دانلود ناموفق بود. لطفاً دوباره تلاش کنید.</string>
+    <string name="update_error_storage">فضای ذخیره‌سازی برای دانلود به‌روزرسانی کافی نیست.</string>
+    <string name="update_error_untrusted">این به‌روزرسانی از صفحهٔ رسمی نسخه‌های تیما نیست و نصب نشد.</string>
+    <string name="update_error_checksum">فایل دانلودشده خراب است یا تغییر کرده و نصب نشد.</string>
+    <string name="update_error_package">فایل دانلودشده همین برنامهٔ تیما نیست و نصب نشد.</string>
+    <string name="update_error_signature">این به‌روزرسانی با کلید امضای متفاوتی از نسخهٔ نصب‌شده امضا شده و اندروید اجازهٔ نصب روی تیما را نمی‌دهد.</string>
+    <string name="update_error_not_newer">نسخهٔ دانلودشده جدیدتر از نسخهٔ نصب‌شده نیست.</string>
+    <string name="update_error_install">نصب‌کنندهٔ اندروید باز نشد.</string>
+</resources>

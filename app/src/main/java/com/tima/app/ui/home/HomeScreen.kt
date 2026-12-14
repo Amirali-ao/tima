@@ -1,0 +1,333 @@
+@file:OptIn(ExperimentalMaterial3Api::class)
+
+package com.tima.app.ui.home
+
+import androidx.annotation.StringRes
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Alarm
+import androidx.compose.material.icons.rounded.EventAvailable
+import androidx.compose.material.icons.rounded.NotificationsActive
+import androidx.compose.material.icons.rounded.Schedule
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import com.tima.app.R
+import com.tima.app.core.TimaDates
+import com.tima.app.domain.model.AppSettings
+import com.tima.app.domain.model.CalendarType
+import com.tima.app.domain.model.DayPeriod
+import com.tima.app.domain.model.DaySummary
+import com.tima.app.ui.components.IconChip
+import com.tima.app.ui.components.DashedEmptyState
+import com.tima.app.ui.components.ProgressRing
+import com.tima.app.ui.components.Reveal
+import com.tima.app.ui.components.SectionHeader
+import com.tima.app.ui.components.TimaLogo
+import com.tima.app.ui.components.TimaSurface
+import com.tima.app.ui.theme.Radius
+import com.tima.app.ui.theme.TimaBlue
+import com.tima.app.ui.theme.TimaTheme
+import com.tima.app.ui.util.currentLocale
+import com.tima.app.ui.util.formatNumber
+import com.tima.app.ui.util.formatPercent
+import com.tima.app.ui.util.rememberMinuteClock
+import kotlinx.coroutines.delay
+import java.util.Calendar
+import java.util.Locale
+
+@Composable
+fun HomeScreen(
+    settings: AppSettings,
+    summary: DaySummary,
+    onAddTask: () -> Unit,
+    onOpenDaily: () -> Unit,
+    onOpenAlarms: () -> Unit,
+    onOpenReminders: () -> Unit,
+    onOpenCalendar: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val locale = currentLocale()
+    val now by rememberMinuteClock()
+
+    Box(modifier.fillMaxSize()) {
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 112.dp),
+            verticalArrangement = Arrangement.spacedBy(24.dp),
+        ) {
+            item(key = "header") { Reveal(0) { HomeHeader(now, settings, locale) } }
+            item(key = "hero") { Reveal(1) { ProgressHero(summary, locale) } }
+            item(key = "tiles") {
+                Reveal(2) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                        InfoTile(Modifier.weight(1f), Icons.Rounded.Alarm, R.string.home_next_alarm, R.string.home_no_alarm, onOpenAlarms)
+                        InfoTile(Modifier.weight(1f), Icons.Rounded.NotificationsActive, R.string.home_reminders, R.string.home_no_reminders, onOpenReminders)
+                    }
+                }
+            }
+            item(key = "upcoming") {
+                Reveal(3) {
+                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        SectionHeader(R.string.home_upcoming, actionLabel = R.string.home_see_calendar, onAction = onOpenCalendar)
+                        DashedEmptyState(Icons.Rounded.EventAvailable, R.string.home_empty_events)
+                    }
+                }
+            }
+            item(key = "timeline") {
+                Reveal(4) {
+                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        SectionHeader(R.string.home_timeline, actionLabel = R.string.home_open_timeline, onAction = onOpenDaily)
+                        Text(
+                            stringResource(R.string.home_empty_timeline),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        DayTimeline(nowMillis = now, use24Hour = settings.use24Hour, locale = locale)
+                    }
+                }
+            }
+        }
+
+        var fabVisible by remember { mutableStateOf(false) }
+        LaunchedEffect(Unit) {
+            delay(450)
+            fabVisible = true
+        }
+        AnimatedVisibility(
+            visible = fabVisible,
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .padding(20.dp),
+            enter = scaleIn(spring(dampingRatio = Spring.DampingRatioMediumBouncy)),
+        ) {
+            ExtendedFloatingActionButton(
+                onClick = onAddTask,
+                shape = RoundedCornerShape(Radius.Medium),
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary,
+                icon = { Icon(Icons.Rounded.Add, contentDescription = null) },
+                text = { Text(stringResource(R.string.home_add_task), style = MaterialTheme.typography.labelLarge) },
+            )
+        }
+    }
+}
+
+@Composable
+private fun HomeHeader(now: Long, settings: AppSettings, locale: Locale) {
+    val lang = locale.language
+    val hour = remember(now) { Calendar.getInstance().apply { timeInMillis = now }.get(Calendar.HOUR_OF_DAY) }
+    val greetingRes = when (DayPeriod.forHour(hour)) {
+        DayPeriod.MORNING -> R.string.greeting_morning
+        DayPeriod.AFTERNOON -> R.string.greeting_afternoon
+        DayPeriod.EVENING -> R.string.greeting_evening
+        DayPeriod.NIGHT -> R.string.greeting_night
+    }
+    val greeting = stringResource(greetingRes)
+    val greetingLine = if (settings.userName.isBlank()) greeting
+    else stringResource(R.string.greeting_with_name, greeting, settings.userName)
+
+    val time = remember(now, lang, settings.use24Hour) { TimaDates.time(now, lang, settings.use24Hour) }
+    val persian = remember(now, lang) { TimaDates.persian(now, lang) }
+    val gregorian = remember(now, lang) { TimaDates.gregorian(now, lang) }
+    val persianFirst = settings.calendarType == CalendarType.PERSIAN
+
+    Column {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            TimaLogo(size = 36.dp, elevated = false)
+            Spacer(Modifier.width(12.dp))
+            Text(greetingLine, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Spacer(Modifier.height(12.dp))
+        Text(time, style = MaterialTheme.typography.displayMedium, color = MaterialTheme.colorScheme.onBackground)
+        Spacer(Modifier.height(4.dp))
+        DateLine(if (persianFirst) persian else gregorian, MaterialTheme.colorScheme.primary, strong = true)
+        DateLine(if (persianFirst) gregorian else persian, TimaBlue.Accent, strong = false)
+    }
+}
+
+@Composable
+private fun DateLine(text: String, dot: Color, strong: Boolean) {
+    Row(Modifier.padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(8.dp).clip(CircleShape).background(dot))
+        Spacer(Modifier.width(10.dp))
+        Text(
+            text,
+            style = if (strong) MaterialTheme.typography.titleMedium else MaterialTheme.typography.bodyLarge,
+            color = if (strong) MaterialTheme.colorScheme.onBackground else MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+@Composable
+private fun ProgressHero(summary: DaySummary, locale: Locale) {
+    val shape = RoundedCornerShape(Radius.XLarge)
+    val gradient = TimaTheme.extras.heroGradient
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .shadow(14.dp, shape, ambientColor = TimaBlue.Primary, spotColor = TimaBlue.Primary)
+            .clip(shape)
+            .background(Brush.linearGradient(gradient))
+            .drawBehind {
+                drawCircle(Color.White.copy(alpha = 0.08f), size.minDimension * 0.62f, Offset(size.width * 0.96f, size.height * 0.02f))
+                drawCircle(Color.White.copy(alpha = 0.06f), size.minDimension * 0.4f, Offset(size.width * 0.35f, size.height * 1.08f))
+            }
+            .padding(22.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        ProgressRing(
+            progress = summary.progress,
+            trackColor = Color.White.copy(alpha = 0.22f),
+            progressColor = Color.White,
+            size = 116.dp,
+            strokeWidth = 11.dp,
+        ) {
+            Text(
+                formatPercent(locale, summary.progress),
+                style = MaterialTheme.typography.titleLarge,
+                color = Color.White,
+            )
+        }
+        Spacer(Modifier.width(20.dp))
+        Column(Modifier.weight(1f)) {
+            Text(
+                stringResource(R.string.home_today_progress),
+                style = MaterialTheme.typography.titleMedium,
+                color = Color.White.copy(alpha = 0.88f),
+            )
+            Spacer(Modifier.height(12.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                HeroStat(Modifier.weight(1f), formatNumber(locale, summary.completed), R.string.home_completed)
+                HeroStat(Modifier.weight(1f), formatNumber(locale, summary.remaining), R.string.home_remaining)
+            }
+        }
+    }
+}
+
+@Composable
+private fun HeroStat(modifier: Modifier, value: String, @StringRes label: Int) {
+    Column(
+        modifier
+            .clip(RoundedCornerShape(Radius.Medium))
+            .background(Color.White.copy(alpha = 0.14f))
+            .padding(horizontal = 12.dp, vertical = 10.dp),
+    ) {
+        Text(value, style = MaterialTheme.typography.headlineSmall, color = Color.White)
+        Text(stringResource(label), style = MaterialTheme.typography.labelMedium, color = Color.White.copy(alpha = 0.8f), maxLines = 1)
+    }
+}
+
+@Composable
+private fun InfoTile(
+    modifier: Modifier,
+    icon: ImageVector,
+    @StringRes title: Int,
+    @StringRes empty: Int,
+    onClick: () -> Unit,
+) {
+    TimaSurface(modifier, shape = RoundedCornerShape(Radius.Large), onClick = onClick) {
+        Column(Modifier.fillMaxWidth().padding(16.dp)) {
+            IconChip(icon, size = 38.dp)
+            Spacer(Modifier.height(14.dp))
+            Text(stringResource(title), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Spacer(Modifier.height(2.dp))
+            Text(stringResource(empty), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
+        }
+    }
+}
+
+/**
+ * Hourly timeline with a live "now" marker. [content] receives the hour height and is drawn over the
+ * grid; Stage 2 places task blocks (including overlapping ones) there.
+ */
+@Composable
+fun DayTimeline(
+    nowMillis: Long,
+    use24Hour: Boolean,
+    locale: Locale,
+    modifier: Modifier = Modifier,
+    startHour: Int = 6,
+    endHour: Int = 22,
+    hourHeight: Dp = 52.dp,
+    content: @Composable BoxScope.(hourHeight: Dp) -> Unit = {},
+) {
+    val lang = locale.language
+    val cal = remember(nowMillis) { Calendar.getInstance().apply { timeInMillis = nowMillis } }
+    val nowHour = cal.get(Calendar.HOUR_OF_DAY) + cal.get(Calendar.MINUTE) / 60f
+    val labels = remember(lang, use24Hour) { (startHour..endHour).map { TimaDates.hourLabel(it, lang, use24Hour) } }
+    val labelWidth = 64.dp
+
+    Box(modifier.fillMaxWidth()) {
+        Column {
+            labels.forEach { label ->
+                Row(Modifier.height(hourHeight), verticalAlignment = Alignment.Top) {
+                    Text(
+                        label,
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.outline,
+                        modifier = Modifier.width(labelWidth).offset(y = (-9).dp),
+                    )
+                    HorizontalDivider(Modifier.weight(1f), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f))
+                }
+            }
+        }
+        Box(Modifier.padding(start = labelWidth).matchParentSize()) { content(hourHeight) }
+        if (nowHour >= startHour && nowHour <= endHour) {
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .padding(start = labelWidth - 5.dp)
+                    .offset(y = hourHeight * (nowHour - startHour) - 5.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Box(Modifier.size(10.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary))
+                Box(Modifier.weight(1f).height(2.dp).background(MaterialTheme.colorScheme.primary))
+            }
+        }
+    }
+}

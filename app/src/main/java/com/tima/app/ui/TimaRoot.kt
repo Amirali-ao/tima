@@ -1,0 +1,53 @@
+package com.tima.app.ui
+
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.foundation.layout.padding
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import com.tima.app.domain.model.AppSettings
+import com.tima.app.ui.components.TimaBottomBar
+import com.tima.app.ui.navigation.Routes
+import com.tima.app.ui.navigation.TimaNavHost
+import com.tima.app.ui.navigation.TopLevel
+import com.tima.app.ui.settings.SettingsViewModel
+
+@Composable
+fun TimaRoot(settings: AppSettings, viewModel: SettingsViewModel) {
+    val navController = rememberNavController()
+    val entry by navController.currentBackStackEntryAsState()
+    val route = entry?.destination?.route
+    val showBar = route != null && route in TopLevel.routes
+
+    Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
+        bottomBar = {
+            AnimatedVisibility(
+                visible = showBar,
+                enter = slideInVertically { it } + fadeIn(),
+                exit = slideOutVertically { it } + fadeOut(),
+            ) {
+                TimaBottomBar(
+                    selectedRoute = route,
+                    onSelect = { dest ->
+                        navController.navigate(dest.route) {
+                            popUpTo(Routes.HOME) { saveState = true }
+                            launchSingleTop = true
+                            restoreState = true
+                        }
+                    },
+                )
+            }
+        },
+    ) { inner ->
+        TimaNavHost(navController, settings, viewModel, Modifier.padding(inner))
+    }
+}

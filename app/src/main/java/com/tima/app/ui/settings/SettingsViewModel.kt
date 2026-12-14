@@ -1,0 +1,38 @@
+package com.tima.app.ui.settings
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
+import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import com.tima.app.TimaApp
+import com.tima.app.data.settings.SettingsRepository
+import com.tima.app.domain.model.AppSettings
+import com.tima.app.domain.model.CalendarType
+import com.tima.app.domain.model.ThemeMode
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+
+class SettingsViewModel(private val repository: SettingsRepository) : ViewModel() {
+
+    /** null until DataStore has delivered the first value. */
+    val settings: StateFlow<AppSettings?> = repository.settings
+        .map<AppSettings, AppSettings?> { it }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+    fun setThemeMode(mode: ThemeMode) = viewModelScope.launch { repository.setThemeMode(mode) }
+    fun setCalendarType(type: CalendarType) = viewModelScope.launch { repository.setCalendarType(type) }
+    fun setUse24Hour(value: Boolean) = viewModelScope.launch { repository.setUse24Hour(value) }
+    fun setUserName(name: String) = viewModelScope.launch { repository.setUserName(name) }
+
+    companion object {
+        val Factory = viewModelFactory {
+            initializer {
+                SettingsViewModel((this[APPLICATION_KEY] as TimaApp).settingsRepository)
+            }
+        }
+    }
+}

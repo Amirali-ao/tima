@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">TIMA</string>
+    <string name="splash_tagline">Smart daily planning</string>
+    <string name="common_back">Back</string>
+    <string name="common_cancel">Cancel</string>
+    <string name="common_save">Save</string>
+
+    <string name="nav_home">Home</string>
+    <string name="nav_calendar">Calendar</string>
+    <string name="nav_alarms">Alarms</string>
+    <string name="nav_stats">Stats</string>
+    <string name="nav_settings">Settings</string>
+
+    <string name="greeting_morning">Good morning</string>
+    <string name="greeting_afternoon">Good afternoon</string>
+    <string name="greeting_evening">Good evening</string>
+    <string name="greeting_night">Good night</string>
+    <string name="greeting_with_name">%1$s, %2$s</string>
+
+    <string name="home_today_progress">Today’s progress</string>
+    <string name="home_completed">Completed</string>
+    <string name="home_remaining">Remaining</string>
+    <string name="home_next_alarm">Next alarm</string>
+    <string name="home_no_alarm">No alarm set</string>
+    <string name="home_reminders">Important reminders</string>
+    <string name="home_no_reminders">No active reminders</string>
+    <string name="home_upcoming">Upcoming events</string>
+    <string name="home_empty_events">No events scheduled yet</string>
+    <string name="home_see_calendar">Calendar</string>
+    <string name="home_timeline">Daily schedule</string>
+    <string name="home_open_timeline">Timeline</string>
+    <string name="home_empty_timeline">Your day is clear. Tap “New task” to plan your first activity.</string>
+    <string name="home_add_task">New task</string>
+    <string name="home_now">Now</string>
+
+    <string name="settings_title">Settings</string>
+    <string name="settings_section_profile">Profile</string>
+    <string name="settings_section_preferences">Preferences</string>
+    <string name="settings_section_planning">Planning</string>
+    <string name="settings_section_about">About</string>
+    <string name="settings_name">Your name</string>
+    <string name="settings_name_hint">Used in your daily greeting</string>
+    <string name="settings_name_not_set">Not set</string>
+    <string name="settings_language">Language</string>
+    <string name="settings_theme">Theme</string>
+    <string name="settings_calendar_type">Calendar type</string>
+    <string name="settings_time_format">24-hour time</string>
+    <string name="settings_time_format_desc">Show times like 14:30 instead of 2:30 PM</string>
+    <string name="settings_alarm_sounds">Alarm sounds</string>
+    <string name="settings_reminders">Reminders</string>
+    <string name="settings_categories">Categories</string>
+    <string name="settings_holidays">Important dates &amp; holidays</string>
+    <string name="settings_about_tima">About TIMA</string>
+    <string name="settings_version">Version %1$s</string>
+    <string name="settings_about_desc">A smart daily planner, calendar and alarm companion.</string>
+
+    <string name="calendar_gregorian">Gregorian</string>
+    <string name="calendar_persian">Solar Hijri</string>
+
+    <string name="language_title">Language</string>
+    <string name="language_note">Persian switches the whole app to a right-to-left layout.</string>
+    <string name="language_native_en" translatable="false">English</string>
+    <string name="language_native_fa" translatable="false">فارسی</string>
+    <string name="language_dir_ltr">Left-to-right layout</string>
+    <string name="language_dir_rtl">Right-to-left layout</string>
+
+    <string name="theme_title">Appearance</string>
+    <string name="theme_note">Choose how TIMA looks. Changes apply instantly.</string>
+    <string name="theme_system">System default</string>
+    <string name="theme_system_desc">Follows your device setting</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_light_desc">Bright and airy</string>
+    <string name="theme_dark">Dark</string>
+    <string name="theme_dark_desc">Easy on the eyes at night</string>
+
+    <string name="screen_daily">Daily timeline</string>
+    <string name="screen_month">Monthly calendar</string>
+    <string name="screen_week">Weekly calendar</string>
+    <string name="screen_year">Yearly calendar</string>
+    <string name="screen_add_task">Add task</string>
+    <string name="screen_edit_task">Edit task</string>
+    <string name="screen_task_details">Task details</string>
+    <string name="screen_alarms">Alarms</string>
+    <string name="screen_alarm_sounds">Alarm sounds</string>
+    <string name="screen_reminders">Reminders</string>
+    <string name="screen_categories">Categories</string>
+    <string name="screen_stats">Productivity</string>
+    <string name="screen_holidays">Important dates &amp; holidays</string>
+
+    <string name="planned_stage">Planned for Stage %1$d</string>
+    <string name="planned_desc_tasks">Tasks, the daily timeline with overlap display, and categories are built in Stage 2.</string>
+    <string name="planned_desc_calendar">Gregorian and Solar Hijri calendars with monthly, weekly, daily and yearly planning arrive in Stage 3.</string>
+    <string name="planned_desc_alarms">Real exact alarms, alarm sounds and smart reminders arrive in Stage 4.</string>
+    <string name="planned_desc_stats">Productivity statistics, backup and restore arrive in Stage 5.</string>
+
+    <string name="update_section">App Updates</string>
+    <string name="update_check">Check for Updates</string>
+    <string name="update_installed_version">Installed version %1$s</string>
+    <string name="update_checking">Checking for updates…</string>
+    <string name="update_up_to_date">You are using the latest version of TIMA.</string>
+    <string name="update_available_title">Version %1$s is available</string>
+    <string name="update_available_badge">New</string>
+    <string name="update_notes_default">Improvements and bug fixes.</string>
+    <string name="update_now">Update Now</string>
+    <string name="update_downloading">Downloading update…</string>
+    <string name="update_verifying">Verifying the download…</string>
+    <string name="update_ready">The update was verified. Confirm the installation on the next screen.</string>
+    <string name="update_install">Install</string>
+    <string name="update_permission_text">To install updates, Android needs your permission to let TIMA install apps. Tap the button, turn on “Allow from this source”, then come back to TIMA.</string>
+    <string name="update_permission_button">Open Settings</string>
+    <string name="update_retry">Try again</string>
+    <string name="update_error_network">Couldn’t reach GitHub. Check your internet connection and try again.</string>
+    <string name="update_error_server">GitHub isn’t responding right now. Please try again later.</string>
+    <string name="update_error_no_apk">The latest release doesn’t include an installable file yet. Please try again later.</string>
+    <string name="update_error_bad_response">Couldn’t read the release information. Please try again later.</string>
+    <string name="update_error_download">The download failed. Please try again.</string>
+    <string name="update_error_storage">There isn’t enough storage space to download the update.</string>
+    <string name="update_error_untrusted">The update isn’t from the official TIMA release page, so it was not installed.</string>
+    <string name="update_error_checksum">The downloaded file is damaged or was changed, so it was not installed.</string>
+    <string name="update_error_package">The downloaded file isn’t this TIMA app, so it was not installed.</string>
+    <string name="update_error_signature">This update is signed with a different key than the installed version, so Android can’t install it over TIMA.</string>
+    <string name="update_error_not_newer">The downloaded version isn’t newer than the installed one.</string>
+    <string name="update_error_install">Couldn’t open the Android installer.</string>
+</resources>
