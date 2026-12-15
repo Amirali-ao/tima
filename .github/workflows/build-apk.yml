@@ -86,7 +86,8 @@ jobs:
           fi
 
       - name: Unit tests and release build
-        run: gradle test assembleDebug assembleRelease --stacktrace $GRADLE_VERSION_ARGS
+        # Serialize KSP/Room schema processing: all variants export to the same schema directory.
+        run: gradle test assembleDebug assembleRelease --max-workers=1 --stacktrace $GRADLE_VERSION_ARGS
 
       - name: Verify the APK is signed and installable
         run: |
