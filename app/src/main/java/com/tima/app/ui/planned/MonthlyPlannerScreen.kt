@@ -304,7 +304,7 @@ private fun PlannerEntryDialog(
     val endMinute = PlannerTime.parseClock(endTime)
     val timeFieldsValid = (startTime.isBlank() || startMinute != null) &&
         (endTime.isBlank() || endMinute != null) &&
-        (endMinute == null || startMinute != null && endMinute > startMinute)
+        PlannerTime.isValidRange(startMinute, endMinute)
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(if (initial == null) R.string.planner_new_entry else R.string.planner_edit_entry)) },
