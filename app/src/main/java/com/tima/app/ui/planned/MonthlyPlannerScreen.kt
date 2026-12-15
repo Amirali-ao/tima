@@ -49,6 +49,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.tima.app.R
 import com.tima.app.core.CalendarMath
+import com.tima.app.core.LanguageManager
 import com.tima.app.data.db.EventEntity
 import com.tima.app.domain.model.CalendarType
 import com.tima.app.domain.model.TaskWithDetails
@@ -68,7 +69,7 @@ fun MonthlyPlannerScreen(
     var showEditor by remember { mutableStateOf(false) }
     val tasks by viewModel.allTasks.collectAsStateWithLifecycle()
     val entries by viewModel.allEntries.collectAsStateWithLifecycle()
-    val language = if (java.util.Locale.getDefault().language == "fa") "fa" else "en"
+    val language = LanguageManager.current().tag
     val month = remember(monthAnchor, settingsCalendar, language) {
         CalendarMath.month(monthAnchor, settingsCalendar, language)
     }
