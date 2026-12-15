@@ -94,7 +94,6 @@ fun TimaNavHost(
                 settings = settings,
                 tasksViewModel = tasksViewModel,
                 plannerViewModel = plannerViewModel,
-                summary = DaySummary(), // wired to the Room database in Stage 2
                 onAddTask = { open(Routes.ADD_TASK) },
                 onOpenDaily = { open(Routes.DAILY) },
                 onOpenAlarms = { open(Routes.ALARMS) },
