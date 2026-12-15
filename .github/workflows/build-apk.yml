@@ -7,6 +7,8 @@ name: Build APK
 # - Actions tab -> Build APK -> Run workflow: manual build.
 
 on:
+  pull_request:
+    branches: [main]
   push:
     branches: [main]
   release:
