@@ -25,6 +25,7 @@ import com.tima.app.ui.settings.SettingsViewModel
 import com.tima.app.ui.settings.ThemeScreen
 import com.tima.app.ui.splash.SplashScreen
 import com.tima.app.ui.tasks.TasksScreen
+import com.tima.app.ui.reminders.RemindersScreen
 import com.tima.app.ui.alarms.AlarmScreen
 import com.tima.app.ui.alarms.AlarmViewModel
 import com.tima.app.ui.stats.ProductivityScreen

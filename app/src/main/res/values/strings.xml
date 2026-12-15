@@ -246,4 +246,12 @@
     <string name="tasks_delete">Delete</string>
     <string name="tasks_cancel">Cancel</string>
     <string name="home_reminder_count">%1$d scheduled</string>
+    <string name="tasks_back">Back</string>
+    <string name="reminders_title">Upcoming reminders</string>
+    <string name="reminders_subtitle">Automatic alerts ten minutes before scheduled activities</string>
+    <string name="reminders_empty_title">No upcoming reminders</string>
+    <string name="reminders_empty_body">Add a task or timed event to see its reminder here.</string>
+    <string name="reminders_open_tasks">Open tasks</string>
+    <string name="reminders_count">%1$d upcoming reminders</string>
+    <string name="reminders_at_time">Reminder %1$s · Activity %2$s</string>
 </resources>
