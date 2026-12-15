@@ -31,7 +31,8 @@ class TasksViewModel(private val repository: TaskRepository) : ViewModel() {
         id: Long?, title: String, description: String, notes: String, date: LocalDate,
         startMinute: Int?, endMinute: Int?, priority: Priority, categoryId: Long?,
     ) = viewModelScope.launch {
-        repository.saveTask(id, title, description, notes, date, startMinute, endMinute, priority, categoryId, emptySet())
+        val existingReminders = id?.let { repository.getTaskDetails(it)?.reminders?.map { reminder -> reminder.minutesBefore }?.toSet() }.orEmpty()
+        repository.saveTask(id, title, description, notes, date, startMinute, endMinute, priority, categoryId, existingReminders)
     }
 
     fun complete(id: Long, done: Boolean) = viewModelScope.launch { repository.setCompleted(id, done) }

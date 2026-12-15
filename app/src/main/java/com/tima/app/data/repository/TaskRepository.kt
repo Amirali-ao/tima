@@ -27,6 +27,8 @@ class TaskRepository(private val database: TimaDatabase) {
 
     fun observeTask(id: Long): Flow<TaskWithDetails?> = tasks.observe(id)
 
+    suspend fun getTaskDetails(id: Long): TaskWithDetails? = tasks.getDetails(id)
+
     suspend fun ensureDefaultCategories() {
         val existing = DefaultCategories.mapNotNull { categoriesDao.getByDefaultKey(it.key) }
             .mapTo(mutableSetOf()) { it.defaultKey }
