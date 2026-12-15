@@ -42,17 +42,17 @@ fun SakuraPetalOverlay(modifier: Modifier = Modifier) {
         val tau = (2.0 * PI).toFloat()
         repeat(6) { index ->
             val seed = index * 1.618f
-            val speed = 0.62f + (index % 3) * 0.19f
+            val speed = 1f + (index % 3)
             val progress = (phase * speed + index * 0.173f) % 1f
             // Gravity-like acceleration: petals drift slowly at the top and fall faster below.
             val fall = progress * progress * (0.88f + progress * 0.12f)
-            val windPhase = phase * tau * (0.8f + index * 0.07f) + seed
-            val gust = sin(windPhase) * 0.045f + sin(windPhase * 0.47f + 1.2f) * 0.025f
+            val windPhase = phase * tau * speed + seed
+            val gust = sin(windPhase) * 0.045f + sin(windPhase * 2f + 1.2f) * 0.025f
             val sway = sin(progress * tau * (1.1f + index * 0.13f) + seed) * 0.018f
             val xBase = (index * 0.197f + 0.08f) % 1f
             val x = ((xBase + gust + sway + 1f) % 1f) * size.width
             val y = (fall * 1.13f - 0.08f) * size.height
-            val flutter = sin(windPhase * 1.7f) * 24f
+            val flutter = sin(windPhase * 2f) * 24f
             val rotation = (progress * (150f + index * 31f) + flutter + seed * 28f) % 360f
             val width = baseWidth * (0.78f + (index % 4) * 0.12f)
             val height = baseHeight * (0.82f + (index % 3) * 0.16f)
