@@ -15,6 +15,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.tima.app.ui.tasks.TasksViewModel
+import com.tima.app.ui.planned.PlannerViewModel
 import com.tima.app.domain.model.AppSettings
 import com.tima.app.ui.components.TimaBottomBar
 import com.tima.app.ui.navigation.Routes
@@ -26,6 +27,7 @@ import com.tima.app.ui.settings.SettingsViewModel
 fun TimaRoot(settings: AppSettings, viewModel: SettingsViewModel) {
     val navController = rememberNavController()
     val tasksViewModel: TasksViewModel = viewModel(factory = TasksViewModel.Factory)
+    val plannerViewModel: PlannerViewModel = viewModel(factory = PlannerViewModel.Factory)
     val entry by navController.currentBackStackEntryAsState()
     val route = entry?.destination?.route
     val showBar = route != null && route in TopLevel.routes
@@ -50,6 +52,6 @@ fun TimaRoot(settings: AppSettings, viewModel: SettingsViewModel) {
             }
         },
     ) { inner ->
-        TimaNavHost(navController, settings, viewModel, tasksViewModel, Modifier.padding(inner))
+        TimaNavHost(navController, settings, viewModel, tasksViewModel, plannerViewModel, Modifier.padding(inner))
     }
 }
