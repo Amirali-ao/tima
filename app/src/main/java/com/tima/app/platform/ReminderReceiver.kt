@@ -1,0 +1,116 @@
+package com.tima.app.platform
+
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.os.Build
+import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
+import com.tima.app.MainActivity
+import com.tima.app.R
+import com.tima.app.data.db.TimaDatabase
+import com.tima.app.data.settings.SettingsRepository
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import java.time.LocalDate
+import java.time.LocalTime
+import java.time.ZoneId
+
+/** Revalidates the source record and deduplicates before displaying its reminder. */
+class ReminderReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        val kind = intent.getStringExtra(ReminderScheduler.EXTRA_KIND) ?: return
+        val id = intent.getLongExtra(ReminderScheduler.EXTRA_ID, -1L)
+        val expectedActivityAt = intent.getLongExtra(ReminderScheduler.EXTRA_ACTIVITY_AT, -1L)
+        if (id <= 0L || expectedActivityAt <= 0L) return
+        val pending = goAsync()
+        CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
+            var database: TimaDatabase? = null
+            try {
+                database = TimaDatabase.build(context)
+                val title: String
+                val actualActivityAt: Long
+                when (kind) {
+                    ReminderScheduler.KIND_TASK -> {
+                        val task = database.taskDao().get(id) ?: return@launch
+                        if (task.isCompleted || task.startMinute == null) return@launch
+                        title = task.title
+                        actualActivityAt = activityTime(task.dateEpochDay, task.startMinute)
+                    }
+                    ReminderScheduler.KIND_EVENT -> {
+                        val event = database.eventDao().get(id) ?: return@launch
+                        if (event.kind == 1 || event.startMinute == null) return@launch
+                        title = event.title
+                        actualActivityAt = activityTime(event.dateEpochDay, event.startMinute)
+                    }
+                    else -> return@launch
+                }
+                if (actualActivityAt != expectedActivityAt) return@launch
+
+                val deliveryKey = "$kind:$id:$expectedActivityAt"
+                val delivered = context.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE)
+                if (delivered.getBoolean(deliveryKey, false)) return@launch
+                delivered.edit().putBoolean(deliveryKey, true).apply()
+
+                val userName = SettingsRepository(context).settings.first().userName
+                postNotification(context, id, kind, title, userName)
+            } finally {
+                database?.close()
+                pending.finish()
+            }
+        }
+    }
+
+    private fun activityTime(epochDay: Long, minute: Int): Long =
+        LocalDate.ofEpochDay(epochDay).atTime(LocalTime.of(minute / 60, minute % 60))
+            .atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
+
+    private fun postNotification(context: Context, id: Long, kind: String, title: String, userName: String) {
+        val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && manager.getNotificationChannel(CHANNEL_ID) == null) {
+            manager.createNotificationChannel(
+                NotificationChannel(CHANNEL_ID, context.getString(R.string.reminder_channel), NotificationManager.IMPORTANCE_HIGH).apply {
+                    description = context.getString(R.string.reminder_channel_description)
+                },
+            )
+        }
+        val content = if (userName.isBlank()) {
+            context.getString(R.string.reminder_notification_text, title)
+        } else {
+            context.getString(R.string.reminder_notification_text_named, userName, title)
+        }
+        val open = PendingIntent.getActivity(
+            context, 42001,
+            Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+        val notification = NotificationCompat.Builder(context, CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_alarm_notification)
+            .setContentTitle(context.getString(if (kind == ReminderScheduler.KIND_TASK) R.string.reminder_task_title else R.string.reminder_event_title))
+            .setContentText(content)
+            .setContentIntent(open)
+            .setCategory(NotificationCompat.CATEGORY_REMINDER)
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setAutoCancel(true)
+            .build()
+        try {
+            NotificationManagerCompat.from(context).notify(notificationId(kind, id), notification)
+        } catch (_: SecurityException) {
+            // Notifications are permission-gated on Android 13+.
+        }
+    }
+
+    private fun notificationId(kind: String, id: Long): Int =
+        (id xor if (kind == ReminderScheduler.KIND_TASK) 0x13572468 else 0x24681357).toInt()
+
+    companion object {
+        private const val PREFERENCES = "tima_reminder_deliveries"
+        private const val CHANNEL_ID = "tima_scheduled_reminders"
+    }
+}
