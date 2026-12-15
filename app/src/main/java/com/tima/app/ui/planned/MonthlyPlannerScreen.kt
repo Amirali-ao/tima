@@ -57,6 +57,7 @@ import com.tima.app.domain.model.CalendarType
 import com.tima.app.domain.model.TaskWithDetails
 import com.tima.app.ui.components.ScreenHeader
 import java.time.LocalDate
+import java.time.LocalTime
 
 @Composable
 fun MonthlyPlannerScreen(
@@ -208,8 +209,8 @@ fun MonthlyPlannerScreen(
         PlannerEntryDialog(
             initial = editing,
             onDismiss = { showEditor = false; editing = null },
-            onSave = { title, notes, kind ->
-                viewModel.saveEntry(editing?.id, title, notes, selectedDate, kind)
+            onSave = { title, notes, kind, startMinute, endMinute ->
+                viewModel.saveEntry(editing?.id, title, notes, selectedDate, kind, startMinute, endMinute)
                 showEditor = false
                 editing = null
             },
@@ -272,6 +273,14 @@ private fun PlannerEntryCard(entry: EventEntity, onEdit: () -> Unit, onDelete: (
             Column(Modifier.weight(1f)) {
                 Text(entry.title, style = MaterialTheme.typography.titleSmall)
                 Text(stringResource(when (entry.kind) { 1 -> R.string.planner_note; 2 -> R.string.planner_plan; else -> R.string.planner_event }), style = MaterialTheme.typography.bodySmall)
+                val start = entry.startMinute?.let(::formatClock)
+                val end = entry.endMinute?.let(::formatClock)
+                val timeLabel = when {
+                    start == null -> stringResource(R.string.planner_all_day)
+                    end == null -> start
+                    else -> stringResource(R.string.planner_time_range, start, end)
+                }
+                Text(timeLabel, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 if (entry.notes.isNotBlank()) Text(entry.notes, style = MaterialTheme.typography.bodySmall, maxLines = 2)
             }
             TextButton(onClick = onDelete) { Text(stringResource(R.string.common_delete)) }
@@ -283,12 +292,19 @@ private fun PlannerEntryCard(entry: EventEntity, onEdit: () -> Unit, onDelete: (
 private fun PlannerEntryDialog(
     initial: EventEntity?,
     onDismiss: () -> Unit,
-    onSave: (String, String, Int) -> Unit,
+    onSave: (String, String, Int, Int?, Int?) -> Unit,
     onDelete: () -> Unit,
 ) {
     var title by remember(initial) { mutableStateOf(initial?.title.orEmpty()) }
     var notes by remember(initial) { mutableStateOf(initial?.notes.orEmpty()) }
     var kind by remember(initial) { mutableStateOf(initial?.kind ?: 0) }
+    var startTime by remember(initial) { mutableStateOf(initial?.startMinute?.let(::formatClock).orEmpty()) }
+    var endTime by remember(initial) { mutableStateOf(initial?.endMinute?.let(::formatClock).orEmpty()) }
+    val startMinute = parseClock(startTime)
+    val endMinute = parseClock(endTime)
+    val timeFieldsValid = (startTime.isBlank() || startMinute != null) &&
+        (endTime.isBlank() || endMinute != null) &&
+        (endMinute == null || startMinute != null && endMinute > startMinute)
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(if (initial == null) R.string.planner_new_entry else R.string.planner_edit_entry)) },
@@ -296,6 +312,9 @@ private fun PlannerEntryDialog(
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(title, { title = it.take(100) }, label = { Text(stringResource(R.string.planner_title)) }, singleLine = true)
                 OutlinedTextField(notes, { notes = it.take(500) }, label = { Text(stringResource(R.string.planner_notes)) }, minLines = 2)
+                OutlinedTextField(startTime, { startTime = it.take(5) }, label = { Text(stringResource(R.string.planner_start_time)) }, placeholder = { Text("09:30") }, singleLine = true)
+                OutlinedTextField(endTime, { endTime = it.take(5) }, label = { Text(stringResource(R.string.planner_end_time)) }, placeholder = { Text("10:30") }, singleLine = true)
+                if (!timeFieldsValid) Text(stringResource(R.string.planner_invalid_time), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     listOf(0, 1, 2).forEach { value ->
                         FilterChip(
@@ -308,7 +327,10 @@ private fun PlannerEntryDialog(
             }
         },
         confirmButton = {
-            Button(onClick = { if (title.isNotBlank()) onSave(title, notes, kind) }, enabled = title.isNotBlank()) {
+            Button(
+                onClick = { if (title.isNotBlank() && timeFieldsValid) onSave(title, notes, kind, startMinute, endMinute) },
+                enabled = title.isNotBlank() && timeFieldsValid,
+            ) {
                 Text(stringResource(R.string.common_save))
             }
         },
@@ -320,3 +342,11 @@ private fun PlannerEntryDialog(
         },
     )
 }
+
+private fun parseClock(value: String): Int? {
+    if (value.isBlank()) return null
+    val parsed = runCatching { LocalTime.parse(value) }.getOrNull() ?: return null
+    return parsed.hour * 60 + parsed.minute
+}
+
+private fun formatClock(minutes: Int): String = "%02d:%02d".format(minutes / 60, minutes % 60)
