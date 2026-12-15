@@ -30,6 +30,8 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -53,8 +55,10 @@ import com.tima.app.R
 import com.tima.app.core.CalendarMath
 import com.tima.app.core.LanguageManager
 import com.tima.app.core.PlannerTime
+import com.tima.app.data.db.CategoryEntity
 import com.tima.app.data.db.EventEntity
 import com.tima.app.domain.model.CalendarType
+import com.tima.app.domain.model.Priority
 import com.tima.app.data.db.TaskWithDetails
 import com.tima.app.ui.components.ScreenHeader
 import java.time.LocalDate
@@ -73,6 +77,7 @@ fun MonthlyPlannerScreen(
     var showTaskEditor by remember { mutableStateOf(false) }
     var showEditor by remember { mutableStateOf(false) }
     val tasks by viewModel.allTasks.collectAsStateWithLifecycle()
+    val categories by viewModel.categories.collectAsStateWithLifecycle()
     val entries by viewModel.allEntries.collectAsStateWithLifecycle()
     val language = LanguageManager.current().tag
     val month = remember(monthAnchor, settingsCalendar, language) {
@@ -195,9 +200,10 @@ fun MonthlyPlannerScreen(
     if (showTaskEditor) {
         PlannerTaskDialog(
             initial = editingTask,
+            categories = categories,
             onDismiss = { showTaskEditor = false; editingTask = null },
-            onSave = { title, description ->
-                viewModel.saveTask(editingTask, title, description, selectedDate)
+            onSave = { title, description, startMinute, endMinute, priority, categoryId ->
+                viewModel.saveTask(editingTask, title, description, selectedDate, startMinute, endMinute, priority, categoryId)
                 showTaskEditor = false
                 editingTask = null
             },
@@ -237,12 +243,22 @@ private fun PlannerTaskCard(task: TaskWithDetails, onEdit: () -> Unit, onToggle:
 @Composable
 private fun PlannerTaskDialog(
     initial: TaskWithDetails?,
+    categories: List<CategoryEntity>,
     onDismiss: () -> Unit,
-    onSave: (String, String) -> Unit,
+    onSave: (String, String, Int?, Int?, Priority, Long?) -> Unit,
     onDelete: () -> Unit,
 ) {
     var title by remember(initial) { mutableStateOf(initial?.task?.title.orEmpty()) }
     var description by remember(initial) { mutableStateOf(initial?.task?.description.orEmpty()) }
+    var startTime by remember(initial) { mutableStateOf(initial?.task?.startMinute?.let(PlannerTime::formatClock).orEmpty()) }
+    var endTime by remember(initial) { mutableStateOf(initial?.task?.endMinute?.let(PlannerTime::formatClock).orEmpty()) }
+    var priority by remember(initial) { mutableStateOf(Priority.fromValue(initial?.task?.priority ?: Priority.MEDIUM.value)) }
+    var categoryId by remember(initial) { mutableStateOf(initial?.task?.categoryId) }
+    var categoryMenu by remember { mutableStateOf(false) }
+    val startMinute = PlannerTime.parseClock(startTime)
+    val endMinute = PlannerTime.parseClock(endTime)
+    val timeFieldsValid = (startTime.isBlank() || startMinute != null) && (endTime.isBlank() || endMinute != null) && PlannerTime.isValidRange(startMinute, endMinute)
+    val selectedCategory = categories.firstOrNull { it.id == categoryId }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(if (initial == null) R.string.planner_new_task else R.string.planner_edit_task)) },
@@ -250,19 +266,27 @@ private fun PlannerTaskDialog(
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(title, { title = it.take(80) }, label = { Text(stringResource(R.string.planner_title)) }, singleLine = true)
                 OutlinedTextField(description, { description = it.take(240) }, label = { Text(stringResource(R.string.planner_description)) }, minLines = 2)
+                Text(stringResource(R.string.planner_category), style = MaterialTheme.typography.labelMedium)
+                Box {
+                    TextButton(onClick = { categoryMenu = true }) { Text(selectedCategory?.name ?: stringResource(R.string.planner_no_category)) }
+                    DropdownMenu(expanded = categoryMenu, onDismissRequest = { categoryMenu = false }) {
+                        DropdownMenuItem(text = { Text(stringResource(R.string.planner_no_category)) }, onClick = { categoryId = null; categoryMenu = false })
+                        categories.forEach { category -> DropdownMenuItem(text = { Text(category.name) }, onClick = { categoryId = category.id; categoryMenu = false }) }
+                    }
+                }
+                Text(stringResource(R.string.planner_priority), style = MaterialTheme.typography.labelMedium)
+                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    listOf(Priority.HIGH, Priority.MEDIUM, Priority.LOW).forEach { value ->
+                        FilterChip(selected = priority == value, onClick = { priority = value }, label = { Text(stringResource(when (value) { Priority.HIGH -> R.string.priority_high; Priority.MEDIUM -> R.string.priority_medium; else -> R.string.priority_low })) })
+                    }
+                }
+                OutlinedTextField(startTime, { startTime = it.take(5) }, label = { Text(stringResource(R.string.planner_start_time)) }, placeholder = { Text("09:30") }, singleLine = true)
+                OutlinedTextField(endTime, { endTime = it.take(5) }, label = { Text(stringResource(R.string.planner_end_time)) }, placeholder = { Text("10:30") }, singleLine = true)
+                if (!timeFieldsValid) Text(stringResource(R.string.planner_invalid_time), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
             }
         },
-        confirmButton = {
-            Button(onClick = { if (title.isNotBlank()) onSave(title, description) }, enabled = title.isNotBlank()) {
-                Text(stringResource(R.string.common_save))
-            }
-        },
-        dismissButton = {
-            Row {
-                if (initial != null) TextButton(onClick = onDelete) { Text(stringResource(R.string.common_delete)) }
-                TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_cancel)) }
-            }
-        },
+        confirmButton = { Button(onClick = { if (title.isNotBlank() && timeFieldsValid) onSave(title, description, startMinute, endMinute, priority, categoryId) }, enabled = title.isNotBlank() && timeFieldsValid) { Text(stringResource(R.string.common_save)) } },
+        dismissButton = { Row { if (initial != null) TextButton(onClick = onDelete) { Text(stringResource(R.string.common_delete)) }; TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_cancel)) } } },
     )
 }
 
