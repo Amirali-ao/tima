@@ -336,8 +336,8 @@ private fun TaskDialog(
         mutableStateOf(initial?.task?.startMinute?.let(PlannerTime::formatClock) ?: presetStartMinute?.let(PlannerTime::formatClock).orEmpty())
     }
     var endText by remember(initial) { mutableStateOf(initial?.task?.endMinute?.let(PlannerTime::formatClock).orEmpty()) }
-    val existingAlarm = initial?.alarms?.firstOrNull { it.enabled }
-    var alarmEnabled by remember(initial) { mutableStateOf(existingAlarm != null) }
+    val existingAlarm = initial?.alarms?.firstOrNull()
+    var alarmEnabled by remember(initial) { mutableStateOf(existingAlarm?.enabled == true) }
     var alarmTime by remember(initial, presetStartMinute) {
         mutableStateOf(existingAlarm?.let { "%02d:%02d".format(it.hour, it.minute) }
             ?: presetStartMinute?.let(PlannerTime::formatClock)
