@@ -108,7 +108,7 @@ fun ProductivityScreen(viewModel: ProductivityViewModel, modifier: Modifier = Mo
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(stringResource(R.string.productivity_completion_rate), Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
-                        Text("${(progress * 100).roundToInt()}%", fontWeight = FontWeight.Bold, color = primary)
+                        Text(if (state.counts.total == 0) "—" else "${(progress * 100).roundToInt()}%", fontWeight = FontWeight.Bold, color = primary)
                     }
                     LinearProgressIndicator(progress = progress, modifier = Modifier.fillMaxWidth())
                     Text(

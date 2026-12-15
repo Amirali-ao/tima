@@ -116,7 +116,7 @@ fun TasksScreen(
                     Text(completed.toString(), style = MaterialTheme.typography.displaySmall)
                     Text(" / ${day.size} " + stringResource(R.string.tasks_completed), modifier = Modifier.padding(start = 8.dp, bottom = 8.dp))
                     Spacer(Modifier.weight(1f))
-                    Text("${(progress * 100).toInt()}%", style = MaterialTheme.typography.titleLarge)
+                    Text(if (day.isEmpty()) "—" else "${(progress * 100).toInt()}%", style = MaterialTheme.typography.titleLarge)
                 }
                 LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth().clip(CircleShape))
                 Text(stringResource(R.string.tasks_remaining_overdue, day.size - completed,

@@ -350,7 +350,7 @@ private fun ProgressHero(summary: DaySummary, locale: Locale) {
             strokeWidth = 11.dp,
         ) {
             Text(
-                formatPercent(locale, summary.progress),
+                if (summary.total == 0) "—" else formatPercent(locale, summary.progress),
                 style = MaterialTheme.typography.titleLarge,
                 color = Color.White,
             )
