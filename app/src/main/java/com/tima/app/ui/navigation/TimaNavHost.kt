@@ -26,6 +26,8 @@ import com.tima.app.ui.settings.SettingsViewModel
 import com.tima.app.ui.settings.ThemeScreen
 import com.tima.app.ui.splash.SplashScreen
 import com.tima.app.ui.tasks.TasksScreen
+import com.tima.app.ui.alarms.AlarmScreen
+import com.tima.app.ui.alarms.AlarmViewModel
 import com.tima.app.ui.tasks.TasksViewModel
 
 private fun isTop(entry: NavBackStackEntry): Boolean {
@@ -40,6 +42,7 @@ fun TimaNavHost(
     viewModel: SettingsViewModel,
     tasksViewModel: TasksViewModel,
     plannerViewModel: PlannerViewModel,
+    alarmViewModel: AlarmViewModel,
     modifier: Modifier = Modifier,
 ) {
     val back: () -> Unit = { navController.popBackStack() }
@@ -104,7 +107,7 @@ fun TimaNavHost(
 
         // Tab screens (no back button)
         composable(Routes.MONTH) { MonthlyPlannerScreen(settings.calendarType, { type -> viewModel.setCalendarType(type) }, plannerViewModel) }
-        composable(Routes.ALARMS) { PlannedScreen(R.string.screen_alarms, PlannedGroup.ALARMS) }
+        composable(Routes.ALARMS) { AlarmScreen(alarmViewModel) }
         composable(Routes.STATS) { PlannedScreen(R.string.screen_stats, PlannedGroup.STATS) }
 
         // Routed now, implemented in the stage shown on each screen
@@ -122,7 +125,7 @@ fun TimaNavHost(
             arguments = listOf(navArgument(Routes.TASK_ID_ARG) { type = NavType.LongType }),
         ) { PlannedScreen(R.string.screen_task_details, PlannedGroup.TASKS, onBack = back) }
         composable(Routes.CATEGORIES) { PlannedScreen(R.string.screen_categories, PlannedGroup.TASKS, onBack = back) }
-        composable(Routes.ALARM_SOUNDS) { PlannedScreen(R.string.screen_alarm_sounds, PlannedGroup.ALARMS, onBack = back) }
+        composable(Routes.ALARM_SOUNDS) { AlarmScreen(alarmViewModel) }
         composable(Routes.REMINDERS) { PlannedScreen(R.string.screen_reminders, PlannedGroup.ALARMS, onBack = back) }
     }
 }
