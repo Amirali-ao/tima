@@ -77,6 +77,11 @@
     <string name="planner_edit_entry">ویرایش مورد</string>
     <string name="planner_title">عنوان</string>
     <string name="planner_notes">یادداشت‌ها</string>
+    <string name="planner_start_time">زمان شروع (ساعت:دقیقه)</string>
+    <string name="planner_end_time">زمان پایان (ساعت:دقیقه)</string>
+    <string name="planner_invalid_time">زمان معتبر وارد کنید؛ زمان پایان باید بعد از شروع باشد.</string>
+    <string name="planner_all_day">تمام روز</string>
+    <string name="planner_time_range">%1$s تا %2$s</string>
 
     <string name="language_title">زبان</string>
     <string name="language_note">با انتخاب فارسی، کل برنامه با چیدمان راست‌به‌چپ نمایش داده می‌شود.</string>
