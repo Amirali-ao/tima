@@ -57,7 +57,7 @@ class PlannerViewModel(
                 reminderOffsets = existing?.reminders?.map { it.minutesBefore }?.toSet().orEmpty(),
             )
             when {
-                alarmEnabled && alarmHour != null && alarmMinute != null -> alarms.saveTaskAlarm(savedId, alarmHour, alarmMinute)
+                alarmEnabled && alarmHour != null && alarmMinute != null -> alarms.saveTaskAlarm(savedId, alarmHour, alarmMinute, previousAlarmMessage)
                 !alarmEnabled -> alarms.deleteTaskAlarms(savedId)
                 else -> alarms.rescheduleTaskAlarms(savedId)
             }

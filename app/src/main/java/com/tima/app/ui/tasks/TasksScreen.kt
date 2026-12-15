@@ -337,7 +337,7 @@ private fun TaskDialog(
             ?: initial?.task?.startMinute?.let(PlannerTime::formatClock)
             ?: "08:00")
     }
-    var alarmMessage by remember(initial) { mutableStateOf(existingAlarm?.label.orEmpty()) }
+    var alarmMessage by remember(initial) { mutableStateOf(existingAlarm?.label?.takeUnless { it == initial?.task?.title }.orEmpty()) }
     var showCalendar by remember { mutableStateOf(false) }
     val start = PlannerTime.parseClock(startText)
     val end = PlannerTime.parseClock(endText)
