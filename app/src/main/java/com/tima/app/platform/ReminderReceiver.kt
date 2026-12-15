@@ -55,11 +55,14 @@ class ReminderReceiver : BroadcastReceiver() {
 
                 val deliveryKey = "$kind:$id:$expectedActivityAt"
                 val delivered = context.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE)
-                if (delivered.getBoolean(deliveryKey, false)) return@launch
-                delivered.edit().putBoolean(deliveryKey, true).apply()
-
-                val userName = SettingsRepository(context).settings.first().userName
-                postNotification(context, id, kind, title, userName)
+                synchronized(DELIVERY_LOCK) {
+                    if (delivered.getBoolean(deliveryKey, false)) return@synchronized
+                    if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) return@synchronized
+                    val userName = SettingsRepository(context).settings.first().userName
+                    if (postNotification(context, id, kind, title, userName)) {
+                        delivered.edit().putBoolean(deliveryKey, true).apply()
+                    }
+                }
             } finally {
                 database?.close()
                 pending.finish()
@@ -71,7 +74,7 @@ class ReminderReceiver : BroadcastReceiver() {
         LocalDate.ofEpochDay(epochDay).atTime(LocalTime.of(minute / 60, minute % 60))
             .atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
 
-    private fun postNotification(context: Context, id: Long, kind: String, title: String, userName: String) {
+    private fun postNotification(context: Context, id: Long, kind: String, title: String, userName: String): Boolean {
         val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && manager.getNotificationChannel(CHANNEL_ID) == null) {
             manager.createNotificationChannel(
@@ -99,18 +102,20 @@ class ReminderReceiver : BroadcastReceiver() {
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setAutoCancel(true)
             .build()
-        try {
+        return try {
             NotificationManagerCompat.from(context).notify(notificationId(kind, id), notification)
+            true
         } catch (_: SecurityException) {
-            // Notifications are permission-gated on Android 13+.
+            false
         }
     }
 
     private fun notificationId(kind: String, id: Long): Int =
-        (id xor if (kind == ReminderScheduler.KIND_TASK) 0x13572468 else 0x24681357).toInt()
+        (id xor (if (kind == ReminderScheduler.KIND_TASK) 0x13572468 else 0x24681357)).toInt()
 
     companion object {
         private const val PREFERENCES = "tima_reminder_deliveries"
         private const val CHANNEL_ID = "tima_scheduled_reminders"
+        private val DELIVERY_LOCK = Any()
     }
 }

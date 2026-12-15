@@ -51,7 +51,10 @@ class AlarmViewModel(
 
     fun delete(id: Long) = viewModelScope.launch { repository.delete(id) }
 
-    fun rescheduleEnabled() = viewModelScope.launch { repository.rescheduleEnabled() }
+    fun rescheduleEnabled() = viewModelScope.launch {
+        repository.rescheduleEnabled()
+        app.reminderScheduler.rescheduleAll(app.database)
+    }
 
     fun canScheduleExactAlarms(): Boolean = repository.canScheduleExactAlarms()
 
