@@ -85,7 +85,7 @@ fun RemindersScreen(
             now = System.currentTimeMillis()
         }
     }
-    val rows = remember(tasks, entries, now) {
+    val rows = remember(tasks, entries, now, settings.dailyReminderLeadMinutes, settings.monthlyReminderLeadMinutes, settings.yearlyReminderLeadMinutes) {
         val zone = ZoneId.systemDefault()
         val taskRows = tasks.mapNotNull { item ->
             val minute = item.task.startMinute ?: return@mapNotNull null

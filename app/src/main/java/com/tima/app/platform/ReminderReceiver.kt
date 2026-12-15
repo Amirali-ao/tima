@@ -68,14 +68,23 @@ class ReminderReceiver : BroadcastReceiver() {
                 val deliveryKey = "$kind:$id:$expectedActivityAt"
                 val delivered = context.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE)
                 val userName = SettingsRepository(context).settings.first().userName
+                var notificationDelivered = false
                 synchronized(DELIVERY_LOCK) {
-                    if (delivered.getBoolean(deliveryKey, false)) return@synchronized
-                    if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) return@synchronized
-                    if (postNotification(context, id, kind, title, userName, customMessage, minutesUntil)) {
+                    if (delivered.getBoolean(deliveryKey, false)) {
+                        notificationDelivered = true
+                    } else if (NotificationManagerCompat.from(context).areNotificationsEnabled() &&
+                        postNotification(context, id, kind, title, userName, customMessage, minutesUntil)
+                    ) {
                         delivered.edit().putBoolean(deliveryKey, true).apply()
+                        notificationDelivered = true
                     }
                 }
-                recurringEvent?.let { ReminderScheduler(context).scheduleEvent(it, expectedActivityAt) }
+                // Do not advance a recurring event when Android blocked delivery. On the next app
+                // resume, reconciliation can retry the still-current occurrence after permission
+                // or channel access has been restored.
+                if (notificationDelivered) {
+                    recurringEvent?.let { ReminderScheduler(context).scheduleEvent(it, expectedActivityAt) }
+                }
             } finally {
                 database?.close()
                 pending.finish()
