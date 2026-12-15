@@ -13,7 +13,7 @@ import com.tima.app.platform.ReminderScheduler
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
-import java.time.LocalDate
+import java.time.LocalDateTime
 import java.time.LocalTime
 
 @RunWith(AndroidJUnit4::class)
@@ -40,11 +40,11 @@ class AlarmPlatformInstrumentedTest {
     @Test
     fun taskReminderUsesExactAlarmManagerApi() {
         val scheduler = ReminderScheduler(context)
-        val activityTime = LocalTime.now().plusMinutes(25)
+        val activityTime = LocalDateTime.now().plusMinutes(25)
         val task = TaskEntity(
             id = 991_002L,
             title = "Instrumented reminder",
-            dateEpochDay = LocalDate.now().toEpochDay(),
+            dateEpochDay = activityTime.toLocalDate().toEpochDay(),
             startMinute = activityTime.hour * 60 + activityTime.minute,
             createdAt = System.currentTimeMillis(),
             updatedAt = System.currentTimeMillis(),
@@ -56,11 +56,11 @@ class AlarmPlatformInstrumentedTest {
     @Test
     fun eventReminderUsesExactAlarmManagerApi() {
         val scheduler = ReminderScheduler(context)
-        val activityTime = LocalTime.now().plusMinutes(25)
+        val activityTime = LocalDateTime.now().plusMinutes(25)
         val event = EventEntity(
             id = 991_003L,
             title = "Instrumented event",
-            dateEpochDay = LocalDate.now().toEpochDay(),
+            dateEpochDay = activityTime.toLocalDate().toEpochDay(),
             startMinute = activityTime.hour * 60 + activityTime.minute,
             kind = 0,
             createdAt = System.currentTimeMillis(),
