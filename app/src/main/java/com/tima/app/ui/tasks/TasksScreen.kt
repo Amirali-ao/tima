@@ -264,12 +264,11 @@ private fun HourSlot(
     Row(Modifier.fillMaxWidth().padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(label, Modifier.width(62.dp), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            if (tasks.isEmpty()) {
-                TextButton(onClick = onAdd, modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)) {
-                    Text(stringResource(R.string.tasks_add_at_time), style = MaterialTheme.typography.labelSmall)
-                }
-            } else tasks.forEach { item ->
+            tasks.forEach { item ->
                 TaskCard(item, { onToggle(item) }, { onEdit(item) })
+            }
+            TextButton(onClick = onAdd, modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)) {
+                Text(stringResource(R.string.tasks_add_at_time), style = MaterialTheme.typography.labelSmall)
             }
         }
     }
