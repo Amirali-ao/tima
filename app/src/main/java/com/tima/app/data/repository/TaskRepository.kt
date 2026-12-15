@@ -94,7 +94,7 @@ class TaskRepository(private val database: TimaDatabase, private val reminderSch
                     ReminderEntity(taskId = savedId, minutesBefore = offset)
                 })
             }
-            database.alarmDao().setDateForTask(savedId, date.toEpochDay())
+            database.alarmDao().updateTaskSchedule(savedId, date.toEpochDay(), title.trim())
             savedId
         }
         tasks.get(savedId)?.let(reminderScheduler::scheduleTask) ?: reminderScheduler.cancelTask(savedId)

@@ -152,8 +152,8 @@ interface AlarmDao {
     @Query("SELECT * FROM alarms WHERE taskId = :taskId")
     suspend fun forTask(taskId: Long): List<AlarmEntity>
 
-    @Query("UPDATE alarms SET dateEpochDay = :day WHERE taskId = :taskId")
-    suspend fun setDateForTask(taskId: Long, day: Long)
+    @Query("UPDATE alarms SET dateEpochDay = :day, label = :label WHERE taskId = :taskId")
+    suspend fun updateTaskSchedule(taskId: Long, day: Long, label: String)
 
     @Transaction
     @Query("SELECT * FROM alarms WHERE enabled = 1")

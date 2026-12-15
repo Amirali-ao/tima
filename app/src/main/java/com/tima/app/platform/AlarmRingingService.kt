@@ -89,24 +89,40 @@ class AlarmRingingService : Service() {
         val custom = if (soundId == "classic") null else runCatching { Uri.parse(soundId) }.getOrNull()
         val defaultSound = android.media.RingtoneManager.getDefaultUri(android.media.RingtoneManager.TYPE_ALARM)
             ?: Settings.System.DEFAULT_ALARM_ALERT_URI
-        val source = custom ?: defaultSound
-        player = createPlayer(source, volume) ?: if (source != defaultSound) createPlayer(defaultSound, volume) else null
+        player = if (custom != null) {
+            createPlayer(custom, volume, defaultSound) ?: createPlayer(defaultSound, volume, null)
+        } else {
+            createPlayer(defaultSound, volume, null)
+        }
     }
 
-    private fun createPlayer(uri: Uri, volume: Float): MediaPlayer? = runCatching {
-        MediaPlayer().apply {
-            setAudioAttributes(
+    private fun createPlayer(uri: Uri, volume: Float, fallback: Uri?): MediaPlayer? {
+        val candidate = MediaPlayer()
+        return runCatching {
+            candidate.setAudioAttributes(
                 AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM)
                     .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build(),
             )
-            isLooping = true
-            setVolume(volume, volume)
-            setDataSource(this@AlarmRingingService, uri)
-            setOnPreparedListener { it.start() }
-            setOnErrorListener { _, _, _ -> stopSelf(); true }
-            prepareAsync()
+            candidate.isLooping = true
+            candidate.setVolume(volume, volume)
+            candidate.setDataSource(this@AlarmRingingService, uri)
+            candidate.setOnPreparedListener { it.start() }
+            candidate.setOnErrorListener { failedPlayer, _, _ ->
+                if (fallback != null) {
+                    runCatching { failedPlayer.release() }
+                    if (player === failedPlayer) player = createPlayer(fallback, volume, null)
+                } else {
+                    stopSelf()
+                }
+                true
+            }
+            candidate.prepareAsync()
+            candidate
+        }.getOrElse {
+            runCatching { candidate.release() }
+            null
         }
-    }.getOrNull()
+    }
 
     private fun startVibration() {
         val deviceVibrator = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
