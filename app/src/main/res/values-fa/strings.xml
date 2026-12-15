@@ -4,6 +4,7 @@
     <string name="common_back">بازگشت</string>
     <string name="common_cancel">لغو</string>
     <string name="common_save">ذخیره</string>
+    <string name="common_delete">حذف</string>
 
     <string name="nav_home">خانه</string>
     <string name="nav_calendar">تقویم</string>
@@ -56,6 +57,21 @@
 
     <string name="calendar_gregorian">میلادی</string>
     <string name="calendar_persian">شمسی</string>
+    <string name="calendar_previous_month">ماه قبل</string>
+    <string name="calendar_next_month">ماه بعد</string>
+    <string name="calendar_today">امروز</string>
+    <string name="planner_day_summary">%1$d کار · %2$d مورد</string>
+    <string name="planner_add">افزودن</string>
+    <string name="planner_empty_day">برای این روز هنوز برنامه‌ای ثبت نشده است.</string>
+    <string name="planner_task_done">کار انجام‌شده</string>
+    <string name="planner_task_open">کار باز</string>
+    <string name="planner_event">رویداد</string>
+    <string name="planner_note">یادداشت</string>
+    <string name="planner_plan">برنامه</string>
+    <string name="planner_new_entry">مورد جدید</string>
+    <string name="planner_edit_entry">ویرایش مورد</string>
+    <string name="planner_title">عنوان</string>
+    <string name="planner_notes">یادداشت‌ها</string>
 
     <string name="language_title">زبان</string>
     <string name="language_note">با انتخاب فارسی، کل برنامه با چیدمان راست‌به‌چپ نمایش داده می‌شود.</string>
