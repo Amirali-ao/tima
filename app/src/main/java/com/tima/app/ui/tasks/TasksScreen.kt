@@ -103,7 +103,7 @@ fun TasksScreen(
     Column(Modifier.fillMaxSize().padding(horizontal = 18.dp)) {
         Row(Modifier.fillMaxWidth().padding(vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text(stringResource(R.string.screen_daily), style = MaterialTheme.typography.headlineMedium)
+                Text(stringResource(R.string.tasks_title), style = MaterialTheme.typography.headlineMedium)
                 Text(stringResource(R.string.tasks_subtitle), color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             TextButton(onClick = onBackHome) { Text(stringResource(R.string.home_title)) }

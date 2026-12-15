@@ -212,4 +212,34 @@
     <string name="update_error_not_newer">نسخهٔ دانلودشده جدیدتر از نسخهٔ نصب‌شده نیست.</string>
     <string name="update_error_install">نصب‌کنندهٔ اندروید باز نشد.</string>
 <string name="nav_tasks">کارها</string>
-    </resources>
+        <string name="tasks_title">کارهای من</string>
+    <string name="tasks_subtitle">روز خود را با برنامه‌ریزی هر کار مدیریت کنید</string>
+    <string name="tasks_daily_overview">خلاصه روزانه</string>
+    <string name="tasks_completed">انجام‌شده</string>
+    <string name="tasks_remaining_overdue">%1$d باقی‌مانده · %2$d عقب‌افتاده</string>
+    <string name="tasks_all_categories">همه</string>
+    <string name="tasks_alarm_permissions">برای یادآوری دقیق، مجوز آلارم و اعلان را فعال کنید.</string>
+    <string name="tasks_timeline">برنامه روزانه</string>
+    <string name="tasks_hide_completed">پنهان کردن انجام‌شده‌ها</string>
+    <string name="tasks_show_completed">نمایش انجام‌شده‌ها</string>
+    <string name="tasks_am">صبح · قبل از ظهر</string>
+    <string name="tasks_pm">بعدازظهر و شب</string>
+    <string name="tasks_any_time">بدون زمان مشخص</string>
+    <string name="tasks_empty_day">برنامه امروز خالی است</string>
+    <string name="tasks_empty_day_hint">برای شروع کاری اضافه کنید یا یک بازه زمانی را انتخاب کنید.</string>
+    <string name="tasks_add_at_time">＋ افزودن در این ساعت</string>
+    <string name="tasks_add">افزودن کار</string>
+    <string name="tasks_new">کار جدید</string>
+    <string name="tasks_edit">ویرایش کار</string>
+    <string name="tasks_name">عنوان کار</string>
+    <string name="tasks_description">توضیحات</string>
+    <string name="tasks_start_time">شروع (HH:mm)</string>
+    <string name="tasks_end_time">پایان (HH:mm)</string>
+    <string name="tasks_invalid_time">زمان معتبر وارد کنید؛ زمان پایان باید بعد از شروع باشد.</string>
+    <string name="tasks_task_alarm">آلارم اختصاصی کار</string>
+    <string name="tasks_alarm_time">زمان آلارم (HH:mm)</string>
+    <string name="tasks_alarm_message">پیام دلخواه یادآوری</string>
+    <string name="tasks_save">ذخیره کار</string>
+    <string name="tasks_delete">حذف</string>
+    <string name="tasks_cancel">لغو</string>
+</resources>
