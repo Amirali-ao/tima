@@ -26,7 +26,10 @@ class AlarmViewModel(
     private var preview: Ringtone? = null
 
     init {
-        viewModelScope.launch { repository.rescheduleEnabled() }
+        viewModelScope.launch {
+            repository.rescheduleEnabled()
+            app.reminderScheduler.rescheduleAll(app.database)
+        }
     }
 
     fun save(

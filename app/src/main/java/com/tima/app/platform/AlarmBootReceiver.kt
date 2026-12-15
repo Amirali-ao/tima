@@ -20,6 +20,7 @@ class AlarmBootReceiver : BroadcastReceiver() {
                 val scheduler = AlarmScheduler(context)
                 if (scheduler.canScheduleExactAlarms()) {
                     database.alarmDao().getEnabled().forEach(scheduler::schedule)
+                    ReminderScheduler(context).rescheduleAll(database)
                 }
             } finally {
                 database?.close()

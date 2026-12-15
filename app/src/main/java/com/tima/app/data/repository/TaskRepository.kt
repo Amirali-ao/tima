@@ -8,11 +8,12 @@ import com.tima.app.data.db.TaskWithDetails
 import com.tima.app.data.db.TimaDatabase
 import com.tima.app.domain.model.DefaultCategories
 import com.tima.app.domain.model.Priority
+import com.tima.app.platform.ReminderScheduler
 import kotlinx.coroutines.flow.Flow
 import java.time.LocalDate
 
 /** Room-backed task and category operations used by the Stage 2 planner. */
-class TaskRepository(private val database: TimaDatabase) {
+class TaskRepository(private val database: TimaDatabase, private val reminderScheduler: ReminderScheduler) {
     private val tasks = database.taskDao()
     private val categoriesDao = database.categoryDao()
     private val reminders = database.reminderDao()
@@ -66,7 +67,7 @@ class TaskRepository(private val database: TimaDatabase) {
         }
 
         val now = System.currentTimeMillis()
-        return database.withTransaction {
+        val savedId = database.withTransaction {
             val previous = id?.let { tasks.get(it) }
             val task = TaskEntity(
                 id = previous?.id ?: 0,
@@ -96,14 +97,18 @@ class TaskRepository(private val database: TimaDatabase) {
             database.alarmDao().setDateForTask(savedId, date.toEpochDay())
             savedId
         }
+        tasks.get(savedId)?.let(reminderScheduler::scheduleTask) ?: reminderScheduler.cancelTask(savedId)
+        return savedId
     }
 
     suspend fun setCompleted(id: Long, completed: Boolean) {
         val now = System.currentTimeMillis()
         tasks.setCompleted(id, completed, if (completed) now else null, now)
+        if (completed) reminderScheduler.cancelTask(id) else tasks.get(id)?.let(reminderScheduler::scheduleTask)
     }
 
     suspend fun deleteTask(id: Long) {
+        reminderScheduler.cancelTask(id)
         tasks.delete(id)
     }
 

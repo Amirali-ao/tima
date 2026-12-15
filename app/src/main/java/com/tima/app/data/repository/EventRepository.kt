@@ -4,9 +4,10 @@ import com.tima.app.data.db.EventEntity
 import com.tima.app.data.db.TimaDatabase
 import kotlinx.coroutines.flow.Flow
 import java.time.LocalDate
+import com.tima.app.platform.ReminderScheduler
 
 /** Persistence boundary for planner entries. Event kind: 0 event, 1 note, 2 plan. */
-class EventRepository(database: TimaDatabase) {
+class EventRepository(database: TimaDatabase, private val reminderScheduler: ReminderScheduler) {
     private val events = database.eventDao()
 
     fun observeAll(): Flow<List<EventEntity>> = events.observeAll()
@@ -43,11 +44,16 @@ class EventRepository(database: TimaDatabase) {
             createdAt = existing?.createdAt ?: now,
             updatedAt = now,
         )
-        return if (existing == null) events.insert(entry) else {
+        val savedId = if (existing == null) events.insert(entry) else {
             events.update(entry)
             existing.id
         }
+        events.get(savedId)?.let(reminderScheduler::scheduleEvent) ?: reminderScheduler.cancelEvent(savedId)
+        return savedId
     }
 
-    suspend fun delete(id: Long) = events.delete(id)
+    suspend fun delete(id: Long) {
+        reminderScheduler.cancelEvent(id)
+        events.delete(id)
+    }
 }
