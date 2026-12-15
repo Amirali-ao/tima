@@ -105,4 +105,5 @@ class AlarmRepository(
     }
 
     fun canScheduleExactAlarms(): Boolean = scheduler.canScheduleExactAlarms()
+    fun exactAlarmSettingsIntent() = scheduler.exactAlarmSettingsIntent()
 }

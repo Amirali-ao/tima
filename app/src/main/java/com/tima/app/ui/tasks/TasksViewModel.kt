@@ -44,6 +44,10 @@ class TasksViewModel(private val repository: TaskRepository, private val alarms:
 
     fun complete(id: Long, done: Boolean) = viewModelScope.launch { repository.setCompleted(id, done) }
     fun delete(id: Long) = viewModelScope.launch { alarms.deleteTaskAlarms(id); repository.deleteTask(id) }
+    fun canScheduleExactAlarms(): Boolean = alarms.canScheduleExactAlarms()
+    fun exactAlarmSettingsIntent() = alarms.exactAlarmSettingsIntent()
+    fun rescheduleAllTaskAlarms() = viewModelScope.launch { allTasks.value.forEach { alarms.rescheduleTaskAlarms(it.task.id) } }
+
     fun addCategory(name: String, color: Int) = viewModelScope.launch { repository.createCategory(name, color) }
 
     companion object {
