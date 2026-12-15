@@ -42,7 +42,7 @@ class TaskRepository(private val database: TimaDatabase, private val reminderSch
         require(startMinute == null || startMinute in 0..1439) { "Start time is invalid." }
         require(endMinute == null || endMinute in 0..1439) { "End time is invalid." }
         require(startMinute == null || endMinute == null || endMinute > startMinute) { "End time must be after start time." }
-        require(reminderOffsets.all { it in 0..10080 }) { "Reminder lead time must be between 0 and 7 days." }
+        require(reminderOffsets.all { it in -10080..10080 }) { "Reminder offset must be within seven days before or after the task." }
         val now = System.currentTimeMillis()
         val savedId = database.withTransaction {
             val previous = id?.let { tasks.get(it) }
