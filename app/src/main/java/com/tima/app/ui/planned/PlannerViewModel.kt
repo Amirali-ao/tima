@@ -63,8 +63,10 @@ class PlannerViewModel(
             }
         }
 
-    fun setTaskCompleted(id: Long, completed: Boolean) =
-        viewModelScope.launch { tasks.setCompleted(id, completed) }
+    fun setTaskCompleted(id: Long, completed: Boolean) = viewModelScope.launch {
+        tasks.setCompleted(id, completed)
+        alarms.setTaskAlarmsEnabled(id, !completed)
+    }
 
     fun deleteTask(id: Long) = viewModelScope.launch { alarms.deleteTaskAlarms(id); tasks.deleteTask(id) }
 

@@ -57,6 +57,7 @@ fun TasksScreen(
     viewModel: TasksViewModel,
     calendarType: CalendarType,
     onBackHome: () -> Unit = {},
+    initiallyOpenEditor: Boolean = false,
 ) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -65,7 +66,7 @@ fun TasksScreen(
     var date by remember { mutableStateOf(LocalDate.now()) }
     var categoryId by remember { mutableStateOf<Long?>(null) }
     var showDone by remember { mutableStateOf(true) }
-    var editor by remember { mutableStateOf(false) }
+    var editor by remember { mutableStateOf(initiallyOpenEditor) }
     var editing by remember { mutableStateOf<TaskWithDetails?>(null) }
     var presetStartMinute by remember { mutableStateOf<Int?>(null) }
     var exactAllowed by remember { mutableStateOf(viewModel.canScheduleExactAlarms()) }

@@ -42,7 +42,10 @@ class TasksViewModel(private val repository: TaskRepository, private val alarms:
         }
     }
 
-    fun complete(id: Long, done: Boolean) = viewModelScope.launch { repository.setCompleted(id, done) }
+    fun complete(id: Long, done: Boolean) = viewModelScope.launch {
+        repository.setCompleted(id, done)
+        alarms.setTaskAlarmsEnabled(id, !done)
+    }
     fun delete(id: Long) = viewModelScope.launch { alarms.deleteTaskAlarms(id); repository.deleteTask(id) }
     fun canScheduleExactAlarms(): Boolean = alarms.canScheduleExactAlarms()
     fun exactAlarmSettingsIntent() = alarms.exactAlarmSettingsIntent()

@@ -131,7 +131,7 @@ fun TimaNavHost(
         composable(Routes.WEEK) { PlannedScreen(R.string.screen_week, PlannedGroup.CALENDAR, onBack = back) }
         composable(Routes.YEAR) { PlannedScreen(R.string.screen_year, PlannedGroup.CALENDAR, onBack = back) }
         composable(Routes.HOLIDAYS) { PlannedScreen(R.string.screen_holidays, PlannedGroup.CALENDAR, onBack = back) }
-        composable(Routes.ADD_TASK) { PlannedScreen(R.string.screen_add_task, PlannedGroup.TASKS, onBack = back) }
+        composable(Routes.ADD_TASK) { TasksScreen(tasksViewModel, settings.calendarType, onBackHome = back, initiallyOpenEditor = true) }
         composable(
             Routes.EDIT_TASK_PATTERN,
             arguments = listOf(navArgument(Routes.TASK_ID_ARG) { type = NavType.LongType }),

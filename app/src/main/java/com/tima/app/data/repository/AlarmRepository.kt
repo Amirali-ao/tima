@@ -100,6 +100,14 @@ class AlarmRepository(
         alarms.forTask(taskId).filter { it.enabled }.forEach(scheduler::schedule)
     }
 
+    suspend fun setTaskAlarmsEnabled(taskId: Long, enabled: Boolean) {
+        alarms.forTask(taskId).forEach { alarm ->
+            val updated = alarm.copy(enabled = enabled)
+            alarms.update(updated)
+            if (enabled) scheduler.schedule(updated) else scheduler.cancel(updated.id)
+        }
+    }
+
     suspend fun rescheduleEnabled() {
         alarms.getEnabled().forEach(scheduler::schedule)
     }
