@@ -63,6 +63,7 @@ fun RemindersScreen(
     tasksViewModel: TasksViewModel,
     plannerViewModel: PlannerViewModel,
     calendarType: CalendarType,
+    use24Hour: Boolean,
     onBack: () -> Unit,
     onOpenTasks: () -> Unit,
 ) {
@@ -146,12 +147,12 @@ fun RemindersScreen(
                                 Text(
                                     stringResource(
                                         R.string.reminders_at_time,
-                                        TimaDates.time(row.reminderAt, language, true),
+                                        TimaDates.time(row.reminderAt, language, use24Hour),
                                         TimaDates.time(
                                             LocalDate.ofEpochDay(row.dateEpochDay).atTime(row.activityMinute / 60, row.activityMinute % 60)
                                                 .atZone(ZoneId.systemDefault()).toInstant().toEpochMilli(),
                                             language,
-                                            true,
+                                            use24Hour,
                                         ),
                                     ),
                                     style = MaterialTheme.typography.labelMedium,
