@@ -35,7 +35,10 @@ object CalendarMath {
         }
 
     fun month(anchor: LocalDate, type: CalendarType, languageTag: String): CalendarMonth {
-        val cal = calendar(anchor.withDayOfMonth(1), languageTag, type)
+        // The anchor can be the first day of a Jalali month, which is not necessarily
+        // Gregorian day 1. Let ICU normalize the selected calendar instead.
+        val cal = calendar(anchor, languageTag, type)
+        cal.set(Calendar.DAY_OF_MONTH, 1)
         val formatter = SimpleDateFormat("MMMM y", locale(languageTag, type))
         val dayFormatter = SimpleDateFormat("d", locale(languageTag, type))
         val title = formatter.format(Date(cal.timeInMillis))
