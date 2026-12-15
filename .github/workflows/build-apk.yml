@@ -100,6 +100,9 @@ jobs:
 
       - name: Android API 34 emulator integration tests
         uses: reactivecircus/android-emulator-runner@v2
+        env:
+          # Hosted runner does not expose KVM to this job; explicitly allow QEMU TCG fallback.
+          ANDROID_I_WANT_MY_TCG: "yes"
         with:
           api-level: 34
           target: default
