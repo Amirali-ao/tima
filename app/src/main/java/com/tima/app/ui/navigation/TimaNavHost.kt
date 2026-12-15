@@ -18,6 +18,8 @@ import com.tima.app.domain.model.DaySummary
 import com.tima.app.ui.home.HomeScreen
 import com.tima.app.ui.planned.PlannedGroup
 import com.tima.app.ui.planned.PlannedScreen
+import com.tima.app.ui.planned.PlannerViewModel
+import com.tima.app.ui.planned.MonthlyPlannerScreen
 import com.tima.app.ui.settings.LanguageScreen
 import com.tima.app.ui.settings.SettingsScreen
 import com.tima.app.ui.settings.SettingsViewModel
@@ -37,6 +39,7 @@ fun TimaNavHost(
     settings: AppSettings,
     viewModel: SettingsViewModel,
     tasksViewModel: TasksViewModel,
+    plannerViewModel: PlannerViewModel,
     modifier: Modifier = Modifier,
 ) {
     val back: () -> Unit = { navController.popBackStack() }
@@ -100,7 +103,7 @@ fun TimaNavHost(
         }
 
         // Tab screens (no back button)
-        composable(Routes.MONTH) { PlannedScreen(R.string.screen_month, PlannedGroup.CALENDAR) }
+        composable(Routes.MONTH) { MonthlyPlannerScreen(settings.calendarType, viewModel::setCalendarType, plannerViewModel) }
         composable(Routes.ALARMS) { PlannedScreen(R.string.screen_alarms, PlannedGroup.ALARMS) }
         composable(Routes.STATS) { PlannedScreen(R.string.screen_stats, PlannedGroup.STATS) }
 
