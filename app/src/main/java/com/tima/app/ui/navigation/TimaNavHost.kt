@@ -28,6 +28,8 @@ import com.tima.app.ui.splash.SplashScreen
 import com.tima.app.ui.tasks.TasksScreen
 import com.tima.app.ui.alarms.AlarmScreen
 import com.tima.app.ui.alarms.AlarmViewModel
+import com.tima.app.ui.stats.ProductivityScreen
+import com.tima.app.ui.stats.ProductivityViewModel
 import com.tima.app.ui.tasks.TasksViewModel
 
 private fun isTop(entry: NavBackStackEntry): Boolean {
@@ -43,6 +45,7 @@ fun TimaNavHost(
     tasksViewModel: TasksViewModel,
     plannerViewModel: PlannerViewModel,
     alarmViewModel: AlarmViewModel,
+    productivityViewModel: ProductivityViewModel,
     modifier: Modifier = Modifier,
 ) {
     val back: () -> Unit = { navController.popBackStack() }
@@ -108,7 +111,7 @@ fun TimaNavHost(
         // Tab screens (no back button)
         composable(Routes.MONTH) { MonthlyPlannerScreen(settings.calendarType, { type -> viewModel.setCalendarType(type) }, plannerViewModel) }
         composable(Routes.ALARMS) { AlarmScreen(alarmViewModel) }
-        composable(Routes.STATS) { PlannedScreen(R.string.screen_stats, PlannedGroup.STATS) }
+        composable(Routes.STATS) { ProductivityScreen(productivityViewModel) }
 
         // Routed now, implemented in the stage shown on each screen
         composable(Routes.DAILY) { TasksScreen(tasksViewModel, onBackHome = { navController.navigate(Routes.HOME) { popUpTo(Routes.HOME) { inclusive = false }; launchSingleTop = true } }) }
