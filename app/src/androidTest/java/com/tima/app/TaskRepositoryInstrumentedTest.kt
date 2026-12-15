@@ -75,6 +75,7 @@ class TaskRepositoryInstrumentedTest {
             assertEquals(1, counts.incomplete)
 
             repository.deleteTask(taskId)
+            assertTrue(database.alarmDao().forTask(taskId).isEmpty())
             counts = database.taskDao().observeCounts(day, day).first()
             assertEquals(0, counts.total)
             assertEquals(0, counts.completed)
