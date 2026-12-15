@@ -13,6 +13,7 @@ import com.tima.app.platform.ReminderScheduler
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
+import kotlinx.coroutines.runBlocking
 import java.time.LocalDateTime
 import java.time.LocalTime
 
@@ -38,9 +39,9 @@ class AlarmPlatformInstrumentedTest {
     }
 
     @Test
-    fun taskReminderUsesExactAlarmManagerApi() {
+    fun taskReminderUsesAlarmManagerWithPermissionFallback() = runBlocking {
         val scheduler = ReminderScheduler(context)
-        val activityTime = LocalDateTime.now().plusMinutes(25)
+        val activityTime = LocalDateTime.now().plusDays(2)
         val task = TaskEntity(
             id = 991_002L,
             title = "Instrumented reminder",
@@ -49,14 +50,14 @@ class AlarmPlatformInstrumentedTest {
             createdAt = System.currentTimeMillis(),
             updatedAt = System.currentTimeMillis(),
         )
-        assertEquals(AlarmScheduler(context).canScheduleExactAlarms(), scheduler.scheduleTask(task))
+        assertEquals(true, scheduler.scheduleTask(task))
         scheduler.cancelTask(task.id)
     }
 
     @Test
-    fun eventReminderUsesExactAlarmManagerApi() {
+    fun eventReminderUsesAlarmManagerWithPermissionFallback() = runBlocking {
         val scheduler = ReminderScheduler(context)
-        val activityTime = LocalDateTime.now().plusMinutes(25)
+        val activityTime = LocalDateTime.now().plusDays(2)
         val event = EventEntity(
             id = 991_003L,
             title = "Instrumented event",
@@ -66,7 +67,7 @@ class AlarmPlatformInstrumentedTest {
             createdAt = System.currentTimeMillis(),
             updatedAt = System.currentTimeMillis(),
         )
-        assertEquals(AlarmScheduler(context).canScheduleExactAlarms(), scheduler.scheduleEvent(event))
+        assertEquals(true, scheduler.scheduleEvent(event))
         scheduler.cancelEvent(event.id)
     }
 }

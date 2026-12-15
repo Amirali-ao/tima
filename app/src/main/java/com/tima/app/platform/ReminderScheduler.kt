@@ -36,8 +36,17 @@ class ReminderScheduler(context: Context) {
             return false
         }
         val preferences = settings.settings.first()
-        val lead = if (event.repeatsYearly) preferences.yearlyReminderLeadMinutes else preferences.monthlyReminderLeadMinutes
-        return schedule(KIND_EVENT, event.id, event.dateEpochDay, event.startMinute, lead.toLong())
+        val lead = when {
+            event.repeatsYearly -> preferences.yearlyReminderLeadMinutes
+            event.repeatsMonthly -> preferences.monthlyReminderLeadMinutes
+            else -> preferences.dailyReminderLeadMinutes
+        }
+        val activityAt = ReminderTimeCalculator.nextEventActivityAtMillis(
+            event.dateEpochDay, event.startMinute, System.currentTimeMillis(), lead.toLong(),
+            event.repeatsMonthly, event.repeatsYearly,
+        ) ?: run { cancelEvent(event.id); return false }
+        cancelEvent(event.id)
+        return scheduleAt(KIND_EVENT, event.id, activityAt, lead.toLong())
     }
 
     fun cancelTask(id: Long) = cancel(KIND_TASK, id)
@@ -58,6 +67,10 @@ class ReminderScheduler(context: Context) {
             LocalDate.ofEpochDay(epochDay).atTime(LocalTime.of(startMinute / 60, startMinute % 60))
                 .atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
         }.getOrNull() ?: return false
+        return scheduleAt(kind, id, activityAt, leadMinutes)
+    }
+
+    private fun scheduleAt(kind: String, id: Long, activityAt: Long, leadMinutes: Long): Boolean {
         val reminderAt = ReminderTimeCalculator.reminderAtMillis(activityAt, leadMinutes)
         if (reminderAt < System.currentTimeMillis()) return false
         val intent = Intent(appContext, ReminderReceiver::class.java)

@@ -33,4 +33,15 @@ class CalendarPlatformInstrumentedTest {
         assertTrue(month.title.contains("اردیبهشت"))
         assertTrue(month.days.any { it?.date == next })
     }
+
+    @Test
+    fun weeklyCalendarContainsSevenConsecutiveDatesAroundSelection() {
+        val selected = LocalDate.of(2025, 3, 21)
+        val week = CalendarMath.week(selected, CalendarType.PERSIAN, "fa")
+        assertEquals(7, week.days.size)
+        assertTrue(week.days.any { it?.date == selected })
+        val dates = week.days.mapNotNull { it?.date }
+        assertEquals(6L, java.time.temporal.ChronoUnit.DAYS.between(dates.first(), dates.last()))
+    }
+
 }

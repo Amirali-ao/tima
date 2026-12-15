@@ -45,4 +45,17 @@ class ReminderTimeCalculatorTest {
         ))
     }
 
+
+    @Test fun configuredLeadTimeIsAppliedInMinutes() {
+        val activityAt = 1_800_000_000_000L
+        assertEquals(activityAt - 30 * 60_000L, ReminderTimeCalculator.reminderAtMillis(activityAt, 30))
+        assertEquals(activityAt, ReminderTimeCalculator.reminderAtMillis(activityAt, 0))
+    }
+
+    @Test fun leadTimeIsClampedToOneYear() {
+        val activityAt = 1_800_000_000_000L
+        assertEquals(activityAt - 365L * 24L * 60L * 60_000L,
+            ReminderTimeCalculator.reminderAtMillis(activityAt, Long.MAX_VALUE))
+    }
+
 }
