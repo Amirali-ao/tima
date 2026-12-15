@@ -172,6 +172,10 @@ val ChristmasExtras = TimaExtras(
     priorityHigh = Color(0xFFC46A24),
     priorityMedium = Color(0xFF176B45),
     priorityLow = Color(0xFF718477),
+    holiday = Color(0xFFB4233D),
+    personalEvent = Color(0xFF176B45),
+    importantEvent = Color(0xFFC99A2E),
+    success = Color(0xFF2E8B57),
     heroGradient = listOf(Color(0xFF2E8B57), Color(0xFF176B45), Color(0xFF0F4930)),
 )
 
