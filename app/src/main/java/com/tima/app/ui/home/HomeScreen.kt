@@ -145,7 +145,7 @@ fun HomeScreen(
             val activityAt = ReminderTimeCalculator.nextEventActivityAtMillis(
                 event.dateEpochDay, minute, now, lead.toLong(), event.repeatsMonthly, event.repeatsYearly,
             )
-            event.kind != 1 && activityAt?.let { ReminderTimeCalculator.reminderAtMillis(it, lead.toLong()) >= now } == true
+            event.kind != 1 && activityAt?.let { ReminderTimeCalculator.scheduledReminderAtMillis(it, now, lead.toLong()) != null } == true
         }
         taskCount + eventCount
     }
@@ -295,7 +295,7 @@ private fun HomeEntryRow(entry: EventEntity) {
 private fun reminderAtMillis(epochDay: Long, startMinute: Int, leadMinutes: Int): Long {
     val activityAt = LocalDate.ofEpochDay(epochDay).atTime(startMinute / 60, startMinute % 60)
         .atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()
-    return ReminderTimeCalculator.reminderAtMillis(activityAt, leadMinutes.toLong())
+    return ReminderTimeCalculator.scheduledReminderAtMillis(activityAt, System.currentTimeMillis(), leadMinutes.toLong()) ?: Long.MIN_VALUE
 }
 
 @Composable

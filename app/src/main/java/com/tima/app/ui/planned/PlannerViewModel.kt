@@ -44,7 +44,7 @@ class PlannerViewModel(
 
     fun deleteEntry(id: Long) = viewModelScope.launch { events.delete(id) }
 
-    fun saveTask(existing: TaskWithDetails?, title: String, description: String, date: LocalDate, startMinute: Int?, endMinute: Int?, priority: Priority, categoryId: Long?, alarmEnabled: Boolean, alarmHour: Int?, alarmMinute: Int?) =
+    fun saveTask(existing: TaskWithDetails?, title: String, description: String, date: LocalDate, startMinute: Int?, endMinute: Int?, priority: Priority, categoryId: Long?, reminderEnabled: Boolean, alarmEnabled: Boolean, alarmHour: Int?, alarmMinute: Int?) =
         viewModelScope.launch {
             val previousAlarmMessage = existing?.alarms?.firstOrNull()?.label
                 ?.takeUnless { it == existing?.task?.title }.orEmpty()
@@ -58,7 +58,7 @@ class PlannerViewModel(
                 endMinute = endMinute,
                 priority = priority,
                 categoryId = categoryId,
-                reminderOffsets = existing?.reminders?.map { it.minutesBefore }?.toSet().orEmpty(),
+                reminderOffsets = if (reminderEnabled) existing?.reminders?.filter { it.enabled }?.map { it.minutesBefore }?.toSet()?.ifEmpty { setOf(10) } ?: setOf(10) else emptySet(),
             )
             when {
                 alarmEnabled && alarmHour != null && alarmMinute != null -> alarms.saveTaskAlarm(savedId, alarmHour, alarmMinute, previousAlarmMessage)

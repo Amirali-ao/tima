@@ -29,7 +29,6 @@ class ReminderReceiver : BroadcastReceiver() {
         val kind = intent.getStringExtra(ReminderScheduler.EXTRA_KIND) ?: return
         val id = intent.getLongExtra(ReminderScheduler.EXTRA_ID, -1L)
         val expectedActivityAt = intent.getLongExtra(ReminderScheduler.EXTRA_ACTIVITY_AT, -1L)
-        val leadMinutes = intent.getLongExtra(ReminderScheduler.EXTRA_LEAD_MINUTES, ReminderTimeCalculator.DEFAULT_LEAD_MINUTES)
         if (id <= 0L || expectedActivityAt <= 0L) return
         val pending = goAsync()
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
@@ -65,13 +64,14 @@ class ReminderReceiver : BroadcastReceiver() {
                 }
                 if (actualActivityAt != expectedActivityAt) return@launch
 
+                val minutesUntil = ((actualActivityAt - System.currentTimeMillis()).coerceAtLeast(0L) + 59_999L) / 60_000L
                 val deliveryKey = "$kind:$id:$expectedActivityAt"
                 val delivered = context.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE)
                 val userName = SettingsRepository(context).settings.first().userName
                 synchronized(DELIVERY_LOCK) {
                     if (delivered.getBoolean(deliveryKey, false)) return@synchronized
                     if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) return@synchronized
-                    if (postNotification(context, id, kind, title, userName, customMessage, leadMinutes)) {
+                    if (postNotification(context, id, kind, title, userName, customMessage, minutesUntil)) {
                         delivered.edit().putBoolean(deliveryKey, true).apply()
                     }
                 }

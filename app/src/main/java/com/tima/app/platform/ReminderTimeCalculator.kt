@@ -10,11 +10,18 @@ object ReminderTimeCalculator {
     const val DEFAULT_LEAD_MINUTES = 10L
     const val LEAD_MINUTES = DEFAULT_LEAD_MINUTES
     const val LEAD_MILLIS = DEFAULT_LEAD_MINUTES * 60_000L
+    private const val MAX_LEAD_MINUTES = 365L * 24L * 60L
 
     fun reminderAtMillis(activityAtMillis: Long): Long = reminderAtMillis(activityAtMillis, DEFAULT_LEAD_MINUTES)
 
     fun reminderAtMillis(activityAtMillis: Long, leadMinutes: Long): Long =
-        activityAtMillis - leadMinutes.coerceIn(0L, 365L * 24L * 60L) * 60_000L
+        activityAtMillis - leadMinutes.coerceIn(0L, MAX_LEAD_MINUTES) * 60_000L
+
+    /** Schedules immediately when an item is created inside its lead-time window. */
+    fun scheduledReminderAtMillis(activityAtMillis: Long, nowMillis: Long, leadMinutes: Long): Long? {
+        if (activityAtMillis <= nowMillis) return null
+        return maxOf(reminderAtMillis(activityAtMillis, leadMinutes), nowMillis + 1_000L)
+    }
 
     fun nextEventActivityAtMillis(
         dateEpochDay: Long,
@@ -28,10 +35,9 @@ object ReminderTimeCalculator {
         if (startMinute !in 0..1439) return null
         val baseDate = runCatching { LocalDate.ofEpochDay(dateEpochDay) }.getOrNull() ?: return null
         val time = LocalTime.of(startMinute / 60, startMinute % 60)
-        val leadMillis = leadMinutes.coerceIn(0L, 365L * 24L * 60L) * 60_000L
         if (!repeatsMonthly && !repeatsYearly) {
             val candidate = baseDate.atTime(time).atZone(zone).toInstant().toEpochMilli()
-            return candidate.takeIf { it - leadMillis >= nowMillis }
+            return candidate.takeIf { it > nowMillis }
         }
         val limit = if (repeatsYearly) 120 else 2400
         for (offset in 0..limit) {
@@ -39,7 +45,7 @@ object ReminderTimeCalculator {
             else YearMonth.from(baseDate).plusMonths(offset.toLong())
             val date = yearMonth.atDay(minOf(baseDate.dayOfMonth, yearMonth.lengthOfMonth()))
             val candidate = date.atTime(time).atZone(zone).toInstant().toEpochMilli()
-            if (candidate - leadMillis >= nowMillis) return candidate
+            if (candidate > nowMillis) return candidate
         }
         return null
     }

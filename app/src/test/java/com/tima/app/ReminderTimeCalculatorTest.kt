@@ -58,4 +58,16 @@ class ReminderTimeCalculatorTest {
             ReminderTimeCalculator.reminderAtMillis(activityAt, Long.MAX_VALUE))
     }
 
+
+    @Test fun reminderSchedulesImmediatelyWhenInsideLeadWindow() {
+        val now = 1_800_000_000_000L
+        assertEquals(now + 1_000L,
+            ReminderTimeCalculator.scheduledReminderAtMillis(now + 5 * 60_000L, now, 10))
+    }
+
+    @Test fun reminderIsNotScheduledAfterActivityHasPassed() {
+        val now = 1_800_000_000_000L
+        assertEquals(null, ReminderTimeCalculator.scheduledReminderAtMillis(now - 1, now, 10))
+    }
+
 }

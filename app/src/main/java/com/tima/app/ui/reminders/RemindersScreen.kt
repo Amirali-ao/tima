@@ -92,8 +92,7 @@ fun RemindersScreen(
             if (item.task.isCompleted || item.reminders.none { it.enabled }) return@mapNotNull null
             val activityAt = LocalDate.ofEpochDay(item.task.dateEpochDay).atTime(minute / 60, minute % 60)
                 .atZone(zone).toInstant().toEpochMilli()
-            val reminderAt = ReminderTimeCalculator.reminderAtMillis(activityAt, settings.dailyReminderLeadMinutes.toLong())
-            if (reminderAt < now) return@mapNotNull null
+            val reminderAt = ReminderTimeCalculator.scheduledReminderAtMillis(activityAt, now, settings.dailyReminderLeadMinutes.toLong()) ?: return@mapNotNull null
             val message = item.alarms.firstOrNull()?.label
                 ?.takeIf { it.isNotBlank() && it != item.task.title } ?: item.task.title
             ReminderRow("task-${item.task.id}", item.task.title, message, item.task.dateEpochDay, minute, reminderAt, false)
@@ -109,7 +108,7 @@ fun RemindersScreen(
             val activityAt = ReminderTimeCalculator.nextEventActivityAtMillis(
                 entry.dateEpochDay, minute, now, lead.toLong(), entry.repeatsMonthly, entry.repeatsYearly, zone,
             ) ?: return@mapNotNull null
-            val reminderAt = ReminderTimeCalculator.reminderAtMillis(activityAt, lead.toLong())
+            val reminderAt = ReminderTimeCalculator.scheduledReminderAtMillis(activityAt, now, lead.toLong()) ?: return@mapNotNull null
             val nextDate = java.time.Instant.ofEpochMilli(activityAt).atZone(zone).toLocalDate()
             ReminderRow("event-${entry.id}", entry.title, entry.title, nextDate.toEpochDay(), minute, reminderAt, true)
         }

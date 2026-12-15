@@ -71,8 +71,7 @@ class ReminderScheduler(context: Context) {
     }
 
     private fun scheduleAt(kind: String, id: Long, activityAt: Long, leadMinutes: Long): Boolean {
-        val reminderAt = ReminderTimeCalculator.reminderAtMillis(activityAt, leadMinutes)
-        if (reminderAt < System.currentTimeMillis()) return false
+        val reminderAt = ReminderTimeCalculator.scheduledReminderAtMillis(activityAt, System.currentTimeMillis(), leadMinutes) ?: return false
         val intent = Intent(appContext, ReminderReceiver::class.java)
             .setAction(ACTION_REMIND)
             .setData(Uri.parse("tima://reminder/$kind/$id"))

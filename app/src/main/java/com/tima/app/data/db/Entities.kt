@@ -1,6 +1,7 @@
 package com.tima.app.data.db
 
 import androidx.room.Embedded
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
@@ -102,7 +103,7 @@ data class EventEntity(
     val endMinute: Int? = null,
     /** 0 event, 1 note, 2 plan */
     val kind: Int = 0,
-    val repeatsMonthly: Boolean = false,
+    @ColumnInfo(defaultValue = "0") val repeatsMonthly: Boolean = false,
     val repeatsYearly: Boolean = false,
     val createdAt: Long,
     val updatedAt: Long,
