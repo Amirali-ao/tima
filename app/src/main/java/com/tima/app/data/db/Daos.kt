@@ -120,6 +120,12 @@ interface AlarmDao {
     @Query("DELETE FROM alarms WHERE id = :id")
     suspend fun delete(id: Long)
 
+    @Query("SELECT * FROM alarms WHERE id = :id")
+    suspend fun get(id: Long): AlarmEntity?
+
+    @Query("SELECT * FROM alarms WHERE enabled = 1")
+    suspend fun getEnabled(): List<AlarmEntity>
+
     @Query("DELETE FROM alarms WHERE taskId = :taskId")
     suspend fun deleteForTask(taskId: Long)
 

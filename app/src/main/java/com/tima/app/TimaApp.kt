@@ -4,6 +4,8 @@ import android.app.Application
 import com.tima.app.data.db.TimaDatabase
 import com.tima.app.data.repository.TaskRepository
 import com.tima.app.data.repository.EventRepository
+import com.tima.app.data.repository.AlarmRepository
+import com.tima.app.platform.AlarmScheduler
 import com.tima.app.data.settings.SettingsRepository
 
 class TimaApp : Application() {
@@ -11,4 +13,6 @@ class TimaApp : Application() {
     val database: TimaDatabase by lazy { TimaDatabase.build(this) }
     val taskRepository: TaskRepository by lazy { TaskRepository(database) }
     val eventRepository: EventRepository by lazy { EventRepository(database) }
+    val alarmScheduler: AlarmScheduler by lazy { AlarmScheduler(this) }
+    val alarmRepository: AlarmRepository by lazy { AlarmRepository(database, alarmScheduler) }
 }
