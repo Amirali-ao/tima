@@ -101,6 +101,23 @@ interface TaskDao {
 
     @Query("SELECT categoryId, COUNT(*) AS count FROM tasks GROUP BY categoryId")
     fun observeCategoryCounts(): Flow<List<CategoryCount>>
+
+    @Query("""
+        SELECT COUNT(*) AS total,
+               COUNT(CASE WHEN isCompleted = 1 THEN 1 END) AS completed,
+               COUNT(CASE WHEN isCompleted = 0 THEN 1 END) AS incomplete
+        FROM tasks WHERE dateEpochDay BETWEEN :fromDay AND :toDay
+    """)
+    fun observeCounts(fromDay: Long, toDay: Long): Flow<TaskCounts>
+
+    @Query("""
+        SELECT dateEpochDay, COUNT(*) AS total,
+               COUNT(CASE WHEN isCompleted = 1 THEN 1 END) AS completed,
+               COUNT(CASE WHEN isCompleted = 0 THEN 1 END) AS incomplete
+        FROM tasks WHERE dateEpochDay BETWEEN :fromDay AND :toDay
+        GROUP BY dateEpochDay ORDER BY dateEpochDay
+    """)
+    fun observeDailyStats(fromDay: Long, toDay: Long): Flow<List<DailyTaskStats>>
 }
 
 @Dao
