@@ -93,6 +93,7 @@ class TaskRepository(private val database: TimaDatabase) {
                     ReminderEntity(taskId = savedId, minutesBefore = offset)
                 })
             }
+            database.alarmDao().setDateForTask(savedId, date.toEpochDay())
             savedId
         }
     }
