@@ -242,7 +242,7 @@
     <string name="tasks_save">ذخیره کار</string>
     <string name="tasks_delete">حذف</string>
     <string name="tasks_cancel">لغو</string>
-    <string name="home_reminder_count">%1$d یادآوری زمان‌بندی‌شده</string>
+    <string name="home_reminder_count">%1$d یادآوری پیش‌رو</string>
     <string name="tasks_back">بازگشت</string>
     <string name="reminders_title">یادآوری‌های پیش‌رو</string>
     <string name="reminders_subtitle">اعلان خودکار ده دقیقه پیش از فعالیت‌های زمان‌بندی‌شده</string>

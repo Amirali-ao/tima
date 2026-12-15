@@ -245,7 +245,7 @@
     <string name="tasks_save">Save task</string>
     <string name="tasks_delete">Delete</string>
     <string name="tasks_cancel">Cancel</string>
-    <string name="home_reminder_count">%1$d scheduled</string>
+    <string name="home_reminder_count">%1$d upcoming</string>
     <string name="tasks_back">Back</string>
     <string name="reminders_title">Upcoming reminders</string>
     <string name="reminders_subtitle">Automatic alerts ten minutes before scheduled activities</string>
