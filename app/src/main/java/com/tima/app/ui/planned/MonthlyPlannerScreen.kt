@@ -38,6 +38,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.Switch
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -202,8 +203,8 @@ fun MonthlyPlannerScreen(
             initial = editingTask,
             categories = categories,
             onDismiss = { showTaskEditor = false; editingTask = null },
-            onSave = { title, description, startMinute, endMinute, priority, categoryId ->
-                viewModel.saveTask(editingTask, title, description, selectedDate, startMinute, endMinute, priority, categoryId)
+            onSave = { title, description, startMinute, endMinute, priority, categoryId, alarmEnabled, alarmHour, alarmMinute ->
+                viewModel.saveTask(editingTask, title, description, selectedDate, startMinute, endMinute, priority, categoryId, alarmEnabled, alarmHour, alarmMinute)
                 showTaskEditor = false
                 editingTask = null
             },
@@ -245,7 +246,7 @@ private fun PlannerTaskDialog(
     initial: TaskWithDetails?,
     categories: List<CategoryEntity>,
     onDismiss: () -> Unit,
-    onSave: (String, String, Int?, Int?, Priority, Long?) -> Unit,
+    onSave: (String, String, Int?, Int?, Priority, Long?, Boolean, Int?, Int?) -> Unit,
     onDelete: () -> Unit,
 ) {
     var title by remember(initial) { mutableStateOf(initial?.task?.title.orEmpty()) }
@@ -255,10 +256,14 @@ private fun PlannerTaskDialog(
     var priority by remember(initial) { mutableStateOf(Priority.fromValue(initial?.task?.priority ?: Priority.MEDIUM.value)) }
     var categoryId by remember(initial) { mutableStateOf(initial?.task?.categoryId) }
     var categoryMenu by remember { mutableStateOf(false) }
+    var alarmEnabled by remember(initial) { mutableStateOf(initial?.alarms?.any { it.enabled } ?: false) }
+    var alarmTime by remember(initial) { mutableStateOf(initial?.alarms?.firstOrNull { it.enabled }?.let { "%02d:%02d".format(it.hour, it.minute) } ?: initial?.task?.startMinute?.let(PlannerTime::formatClock).orEmpty()) }
     val startMinute = PlannerTime.parseClock(startTime)
     val endMinute = PlannerTime.parseClock(endTime)
     val timeFieldsValid = (startTime.isBlank() || startMinute != null) && (endTime.isBlank() || endMinute != null) && PlannerTime.isValidRange(startMinute, endMinute)
     val selectedCategory = categories.firstOrNull { it.id == categoryId }
+    val alarmMinuteOfDay = PlannerTime.parseClock(alarmTime)
+    val alarmTimeValid = !alarmEnabled || alarmMinuteOfDay != null
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(if (initial == null) R.string.planner_new_task else R.string.planner_edit_task)) },
@@ -282,10 +287,15 @@ private fun PlannerTaskDialog(
                 }
                 OutlinedTextField(startTime, { startTime = it.take(5) }, label = { Text(stringResource(R.string.planner_start_time)) }, placeholder = { Text("09:30") }, singleLine = true)
                 OutlinedTextField(endTime, { endTime = it.take(5) }, label = { Text(stringResource(R.string.planner_end_time)) }, placeholder = { Text("10:30") }, singleLine = true)
-                if (!timeFieldsValid) Text(stringResource(R.string.planner_invalid_time), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(R.string.alarm_task_toggle), Modifier.weight(1f))
+                    Switch(checked = alarmEnabled, onCheckedChange = { alarmEnabled = it })
+                }
+                if (alarmEnabled) OutlinedTextField(alarmTime, { alarmTime = it.take(5) }, label = { Text(stringResource(R.string.alarm_time)) }, placeholder = { Text("08:30") }, singleLine = true)
+                if (!timeFieldsValid || !alarmTimeValid) Text(stringResource(R.string.planner_invalid_time), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
             }
         },
-        confirmButton = { Button(onClick = { if (title.isNotBlank() && timeFieldsValid) onSave(title, description, startMinute, endMinute, priority, categoryId) }, enabled = title.isNotBlank() && timeFieldsValid) { Text(stringResource(R.string.common_save)) } },
+        confirmButton = { Button(onClick = { if (title.isNotBlank() && timeFieldsValid) onSave(title, description, startMinute, endMinute, priority, categoryId, alarmEnabled, alarmMinuteOfDay?.div(60), alarmMinuteOfDay?.rem(60)) }, enabled = title.isNotBlank() && timeFieldsValid && alarmTimeValid) { Text(stringResource(R.string.common_save)) } },
         dismissButton = { Row { if (initial != null) TextButton(onClick = onDelete) { Text(stringResource(R.string.common_delete)) }; TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_cancel)) } } },
     )
 }

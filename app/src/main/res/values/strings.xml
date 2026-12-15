@@ -63,6 +63,7 @@
     <string name="alarm_task_notification">Task: %1$s</string>
     <string name="alarm_screen_subtitle">Exact alarms that keep working when TIMA is closed</string>
     <string name="alarm_add">Add alarm</string>
+    <string name="alarm_task_toggle">Set an independent alarm for this task</string>
     <string name="alarm_permissions_title">Allow alarm permissions</string>
     <string name="alarm_exact_permission_explanation">Exact alarm access lets TIMA ring at the time you choose, including while the phone is idle.</string>
     <string name="alarm_notification_permission_explanation">Notifications are needed to show the alarm when it rings.</string>
