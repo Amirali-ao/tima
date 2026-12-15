@@ -16,6 +16,7 @@ import org.junit.runner.RunWith
 import kotlinx.coroutines.runBlocking
 import java.time.LocalDateTime
 import java.time.LocalTime
+import java.time.ZoneId
 
 @RunWith(AndroidJUnit4::class)
 class AlarmPlatformInstrumentedTest {
@@ -70,4 +71,25 @@ class AlarmPlatformInstrumentedTest {
         assertEquals(true, scheduler.scheduleEvent(event))
         scheduler.cancelEvent(event.id)
     }
+
+    @Test
+    fun deliveredTaskReminderIsNotScheduledAgainOnResume() = runBlocking {
+        val activityTime = LocalDateTime.now().plusDays(2).withSecond(0).withNano(0)
+        val activityAt = activityTime.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
+        val taskId = 991_004L
+        val key = "task:$taskId:$activityAt"
+        val prefs = context.getSharedPreferences("tima_reminder_deliveries", Context.MODE_PRIVATE)
+        prefs.edit().putBoolean(key, true).commit()
+        val task = TaskEntity(
+            id = taskId,
+            title = "Already delivered",
+            dateEpochDay = activityTime.toLocalDate().toEpochDay(),
+            startMinute = activityTime.hour * 60 + activityTime.minute,
+            createdAt = System.currentTimeMillis(),
+            updatedAt = System.currentTimeMillis(),
+        )
+        assertEquals(false, ReminderScheduler(context).scheduleTask(task))
+        prefs.edit().remove(key).commit()
+    }
+
 }

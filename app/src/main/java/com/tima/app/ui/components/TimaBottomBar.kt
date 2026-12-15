@@ -55,7 +55,7 @@ fun TimaBottomBar(
         Row(
             Modifier
                 .fillMaxWidth()
-                .shadow(16.dp, shape, ambientColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.12f), spotColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.16f))
+                .shadow(16.dp, shape, ambientColor = Color.Black.copy(alpha = 0.12f), spotColor = Color.Black.copy(alpha = 0.16f))
                 .clip(shape)
                 .background(MaterialTheme.colorScheme.surface)
                 .border(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f), shape)

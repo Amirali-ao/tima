@@ -75,6 +75,9 @@ class ReminderScheduler(context: Context) {
             LocalDate.ofEpochDay(epochDay).atTime(LocalTime.of(startMinute / 60, startMinute % 60))
                 .atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
         }.getOrNull() ?: return false
+        if (kind == KIND_TASK && appContext.getSharedPreferences(DELIVERY_PREFERENCES, Context.MODE_PRIVATE)
+                .getBoolean("$KIND_TASK:$id:$activityAt", false)
+        ) return false
         return scheduleAt(kind, id, activityAt, leadMinutes)
     }
 
