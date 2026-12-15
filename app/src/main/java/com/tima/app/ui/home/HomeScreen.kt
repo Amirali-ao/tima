@@ -197,6 +197,14 @@ fun HomeScreen(
                                     Text(dayLabel, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                     Text(dayNumber, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold,
                                         color = if (date == selectedDate) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface)
+                                    Row(horizontalArrangement = Arrangement.spacedBy(3.dp), modifier = Modifier.height(6.dp)) {
+                                        if (allTasks.any { it.task.dateEpochDay == date.toEpochDay() }) {
+                                            Box(Modifier.size(4.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary))
+                                        }
+                                        if (entries.any { date.toEpochDay() in it.dateEpochDay..(it.endDateEpochDay ?: it.dateEpochDay) }) {
+                                            Box(Modifier.size(4.dp).clip(CircleShape).background(MaterialTheme.colorScheme.tertiary))
+                                        }
+                                    }
                                 }
                             }
                         }
