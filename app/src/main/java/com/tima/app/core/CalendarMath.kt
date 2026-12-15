@@ -39,6 +39,7 @@ object CalendarMath {
         val formatter = SimpleDateFormat("MMMM y", locale(languageTag, type))
         val dayFormatter = SimpleDateFormat("d", locale(languageTag, type))
         val title = formatter.format(Date(cal.timeInMillis))
+        cal.set(Calendar.DAY_OF_MONTH, 1)
         val count = cal.getActualMaximum(Calendar.DAY_OF_MONTH)
         // Respect the calendar locale: Persian calendars commonly start on Saturday,
         // while English locales may start on Sunday or Monday.
