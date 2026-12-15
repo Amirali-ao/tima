@@ -78,6 +78,11 @@
     <string name="planner_edit_entry">Edit planner entry</string>
     <string name="planner_title">Title</string>
     <string name="planner_notes">Notes</string>
+    <string name="planner_start_time">Start time (HH:mm)</string>
+    <string name="planner_end_time">End time (HH:mm)</string>
+    <string name="planner_invalid_time">Enter valid times; end time must be after start time.</string>
+    <string name="planner_all_day">All day</string>
+    <string name="planner_time_range">%1$s – %2$s</string>
 
     <string name="language_title">Language</string>
     <string name="language_note">Persian switches the whole app to a right-to-left layout.</string>
