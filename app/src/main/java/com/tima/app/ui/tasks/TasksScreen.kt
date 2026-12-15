@@ -231,10 +231,10 @@ fun TasksScreen(
             calendarType = calendarType,
             language = language,
             onDismiss = { editor = false; editing = null; presetStartMinute = null },
-            onSave = { title, description, selectedDate, start, end, priority, category, alarmEnabled, alarmMinute, message ->
+            onSave = { title, description, selectedDate, start, end, priority, category, reminderEnabled, alarmEnabled, alarmMinute, message ->
                 viewModel.save(
                     editing?.task?.id, title, description, editing?.task?.notes.orEmpty(),
-                    selectedDate, start, end, priority, category, alarmEnabled, alarmMinute, message,
+                    selectedDate, start, end, priority, category, reminderEnabled, alarmEnabled, alarmMinute, message,
                 )
                 date = selectedDate
                 editor = false
@@ -321,7 +321,7 @@ private fun TaskDialog(
     calendarType: CalendarType,
     language: String,
     onDismiss: () -> Unit,
-    onSave: (String, String, LocalDate, Int?, Int?, Priority, Long?, Boolean, Int?, String) -> Unit,
+    onSave: (String, String, LocalDate, Int?, Int?, Priority, Long?, Boolean, Boolean, Int?, String) -> Unit,
     onDelete: () -> Unit,
 ) {
     var title by remember(initial) { mutableStateOf(initial?.task?.title.orEmpty()) }
@@ -336,6 +336,7 @@ private fun TaskDialog(
     }
     var endText by remember(initial) { mutableStateOf(initial?.task?.endMinute?.let(PlannerTime::formatClock).orEmpty()) }
     val existingAlarm = initial?.alarms?.firstOrNull()
+    var reminderEnabled by remember(initial) { mutableStateOf(initial?.reminders?.any { it.enabled } == true) }
     var alarmEnabled by remember(initial) { mutableStateOf(existingAlarm?.enabled == true) }
     var alarmTime by remember(initial, presetStartMinute) {
         mutableStateOf(existingAlarm?.let { "%02d:%02d".format(it.hour, it.minute) }
@@ -395,6 +396,10 @@ private fun TaskDialog(
                 }
                 HorizontalDivider()
                 Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(R.string.tasks_reminder_enabled), Modifier.weight(1f))
+                    Switch(checked = reminderEnabled, onCheckedChange = { reminderEnabled = it })
+                }
+                Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Rounded.Alarm, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                     Text(stringResource(R.string.tasks_task_alarm), Modifier.weight(1f).padding(start = 8.dp))
                     Switch(checked = alarmEnabled, onCheckedChange = {
@@ -410,7 +415,7 @@ private fun TaskDialog(
         },
         confirmButton = {
             Button(
-                onClick = { if (titleValid && timeValid) onSave(title, description, selectedDate, start, end, priority, category, alarmEnabled, alarm, alarmMessage) },
+                onClick = { if (titleValid && timeValid) onSave(title, description, selectedDate, start, end, priority, category, reminderEnabled, alarmEnabled, alarm, alarmMessage) },
                 enabled = titleValid && timeValid,
             ) { Text(stringResource(R.string.tasks_save)) }
         },

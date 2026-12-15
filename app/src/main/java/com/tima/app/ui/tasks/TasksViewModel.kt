@@ -31,10 +31,11 @@ class TasksViewModel(private val repository: TaskRepository, private val alarms:
     fun save(
         id: Long?, title: String, description: String, notes: String, date: LocalDate,
         startMinute: Int?, endMinute: Int?, priority: Priority, categoryId: Long?,
-        alarmEnabled: Boolean, alarmMinute: Int?, alarmMessage: String,
+        reminderEnabled: Boolean, alarmEnabled: Boolean, alarmMinute: Int?, alarmMessage: String,
     ) = viewModelScope.launch {
         val existingReminders = id?.let { repository.getTaskDetails(it)?.reminders?.map { reminder -> reminder.minutesBefore }?.toSet() }.orEmpty()
-        val savedId = repository.saveTask(id, title, description, notes, date, startMinute, endMinute, priority, categoryId, existingReminders)
+        val reminderOffsets = if (reminderEnabled) existingReminders.ifEmpty { setOf(10) } else emptySet()
+        val savedId = repository.saveTask(id, title, description, notes, date, startMinute, endMinute, priority, categoryId, reminderOffsets)
         if (alarmEnabled && alarmMinute != null) {
             alarms.saveTaskAlarm(savedId, alarmMinute / 60, alarmMinute % 60, alarmMessage)
         } else {

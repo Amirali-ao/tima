@@ -239,6 +239,7 @@
     <string name="tasks_start_time">Start (HH:mm)</string>
     <string name="tasks_end_time">End (HH:mm)</string>
     <string name="tasks_invalid_time">Enter valid times; the end must be after the start.</string>
+    <string name="tasks_reminder_enabled">Enable task reminder</string>
     <string name="tasks_task_alarm">Task alarm</string>
     <string name="tasks_alarm_time">Alarm time (HH:mm)</string>
     <string name="tasks_alarm_message">Custom reminder message</string>

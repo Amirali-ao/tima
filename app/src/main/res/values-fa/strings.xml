@@ -236,6 +236,7 @@
     <string name="tasks_start_time">شروع (HH:mm)</string>
     <string name="tasks_end_time">پایان (HH:mm)</string>
     <string name="tasks_invalid_time">زمان معتبر وارد کنید؛ زمان پایان باید بعد از شروع باشد.</string>
+    <string name="tasks_reminder_enabled">فعال‌سازی یادآور کار</string>
     <string name="tasks_task_alarm">آلارم اختصاصی کار</string>
     <string name="tasks_alarm_time">زمان آلارم (HH:mm)</string>
     <string name="tasks_alarm_message">پیام دلخواه یادآوری</string>
