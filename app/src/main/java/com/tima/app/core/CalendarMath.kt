@@ -63,7 +63,10 @@ object CalendarMath {
     }
 
     fun shiftMonth(date: LocalDate, amount: Int, type: CalendarType, languageTag: String): LocalDate {
-        val cal = calendar(date.withDayOfMonth(1), languageTag, type)
+        val cal = calendar(date, languageTag, type)
+        // The anchor may be a non-Gregorian month start (e.g. Solar Hijri day 1),
+        // so never truncate it using Gregorian LocalDate.withDayOfMonth(1).
+        cal.set(Calendar.DAY_OF_MONTH, 1)
         cal.add(Calendar.MONTH, amount)
         return Instant.ofEpochMilli(cal.timeInMillis).atZone(ZoneOffset.UTC).toLocalDate()
     }
