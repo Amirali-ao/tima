@@ -1,0 +1,73 @@
+package com.tima.app.core
+
+import android.icu.text.SimpleDateFormat
+import android.icu.util.Calendar
+import android.icu.util.ULocale
+import com.tima.app.domain.model.CalendarType
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneOffset
+import java.util.Date
+import java.util.TimeZone
+
+data class CalendarDay(
+    val date: LocalDate,
+    val dayNumber: String,
+)
+
+data class CalendarMonth(
+    val title: String,
+    val weekdayLabels: List<String>,
+    val days: List<CalendarDay?>,
+)
+
+/**
+ * Calendar display is a projection over Gregorian LocalDate values. The date stored by the app
+ * never changes when the user switches between Gregorian and Solar Hijri presentation.
+ */
+object CalendarMath {
+    private fun locale(languageTag: String, type: CalendarType) =
+        ULocale("$languageTag@calendar=${if (type == CalendarType.PERSIAN) "persian" else "gregorian"}")
+
+    private fun calendar(date: LocalDate, languageTag: String, type: CalendarType): Calendar =
+        Calendar.getInstance(TimeZone.getTimeZone("UTC"), locale(languageTag, type)).apply {
+            timeInMillis = date.atStartOfDay().toInstant(ZoneOffset.UTC).toEpochMilli()
+        }
+
+    fun month(anchor: LocalDate, type: CalendarType, languageTag: String): CalendarMonth {
+        val cal = calendar(anchor.withDayOfMonth(1), languageTag, type)
+        val formatter = SimpleDateFormat("MMMM y", locale(languageTag, type))
+        val dayFormatter = SimpleDateFormat("d", locale(languageTag, type))
+        val title = formatter.format(Date(cal.timeInMillis))
+        val count = cal.getActualMaximum(Calendar.DAY_OF_MONTH)
+        // Monday-first grid, independent of the device's first-day-of-week preference.
+        val leading = (cal.get(Calendar.DAY_OF_WEEK) + 5) % 7
+        val days = MutableList<CalendarDay?>(leading) { null }
+        for (day in 1..count) {
+            cal.set(Calendar.DAY_OF_MONTH, day)
+            val millis = cal.timeInMillis
+            val date = Instant.ofEpochMilli(millis).atZone(ZoneOffset.UTC).toLocalDate()
+            days += CalendarDay(date, dayFormatter.format(Date(millis)))
+        }
+        while (days.size % 7 != 0) days += null
+        val weekdayFormatter = SimpleDateFormat("EEEEE", locale(languageTag, type))
+        val weekdayLabels = (0..6).map { offset ->
+            val weekday = LocalDate.of(2024, 1, 1).plusDays(offset.toLong())
+            weekdayFormatter.format(Date(weekday.atStartOfDay().toInstant(ZoneOffset.UTC).toEpochMilli()))
+        }
+        return CalendarMonth(title, weekdayLabels, days)
+    }
+
+    fun shiftMonth(date: LocalDate, amount: Int, type: CalendarType, languageTag: String): LocalDate {
+        val cal = calendar(date.withDayOfMonth(1), languageTag, type)
+        cal.add(Calendar.MONTH, amount)
+        return Instant.ofEpochMilli(cal.timeInMillis).atZone(ZoneOffset.UTC).toLocalDate()
+    }
+
+    fun displayDate(date: LocalDate, type: CalendarType, languageTag: String): String {
+        val pattern = "EEEE d MMMM y"
+        return SimpleDateFormat(pattern, locale(languageTag, type)).format(
+            Date(date.atStartOfDay().toInstant(ZoneOffset.UTC).toEpochMilli()),
+        )
+    }
+}
