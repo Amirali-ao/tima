@@ -127,6 +127,9 @@ interface ReminderDao {
 
     @Query("DELETE FROM reminders WHERE taskId = :taskId")
     suspend fun deleteForTask(taskId: Long)
+
+    @Query("SELECT * FROM reminders WHERE taskId = :taskId ORDER BY minutesBefore DESC")
+    suspend fun getForTask(taskId: Long): List<ReminderEntity>
 }
 
 @Dao

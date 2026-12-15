@@ -12,45 +12,52 @@ import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
 
-/** Exact ten-minute reminders. PendingIntent identity is stable per record and record type. */
+/** Schedules one reminder per opted-in task or timed planner event. */
 class ReminderScheduler(context: Context) {
     private val appContext = context.applicationContext
     private val manager = appContext.getSystemService(Context.ALARM_SERVICE) as AlarmManager
     private val exactAlarms = AlarmScheduler(appContext)
 
-    fun scheduleTask(task: TaskEntity): Boolean {
+    fun scheduleTask(task: TaskEntity, leadMinutes: Long = ReminderTimeCalculator.DEFAULT_LEAD_MINUTES): Boolean {
         if (task.isCompleted || task.startMinute == null) {
             cancelTask(task.id)
             return false
         }
-        return schedule(KIND_TASK, task.id, task.dateEpochDay, task.startMinute)
+        return schedule(KIND_TASK, task.id, task.dateEpochDay, task.startMinute, leadMinutes)
     }
 
-    fun scheduleEvent(event: EventEntity): Boolean {
+    fun scheduleEvent(event: EventEntity, leadMinutes: Long = ReminderTimeCalculator.DEFAULT_LEAD_MINUTES): Boolean {
         if (event.kind == 1 || event.startMinute == null) {
             cancelEvent(event.id)
             return false
         }
-        return schedule(KIND_EVENT, event.id, event.dateEpochDay, event.startMinute)
+        return schedule(KIND_EVENT, event.id, event.dateEpochDay, event.startMinute, leadMinutes)
     }
 
     fun cancelTask(id: Long) = cancel(KIND_TASK, id)
     fun cancelEvent(id: Long) = cancel(KIND_EVENT, id)
 
     suspend fun rescheduleAll(database: TimaDatabase) {
-        if (!exactAlarms.canScheduleExactAlarms()) return
-        database.taskDao().getAll().forEach(::scheduleTask)
+        // Inexact allow-while-idle alarms remain available when exact-alarm access is denied.
+        database.taskDao().getAll().forEach { task ->
+            if (database.reminderDao().getForTask(task.id).any { it.enabled }) {
+                val lead = database.reminderDao().getForTask(task.id).filter { it.enabled }.maxOfOrNull { it.minutesBefore }?.toLong()
+                    ?: ReminderTimeCalculator.DEFAULT_LEAD_MINUTES
+                scheduleTask(task, lead)
+            } else cancelTask(task.id)
+        }
         database.eventDao().getAll().forEach(::scheduleEvent)
     }
 
-    private fun schedule(kind: String, id: Long, epochDay: Long, startMinute: Int): Boolean {
+    private fun schedule(kind: String, id: Long, epochDay: Long, startMinute: Int, leadMinutes: Long): Boolean {
         cancel(kind, id)
-        if (!exactAlarms.canScheduleExactAlarms()) return false
         if (startMinute !in 0..1439) return false
-        val activityAt = LocalDate.ofEpochDay(epochDay)
-            .atTime(LocalTime.of(startMinute / 60, startMinute % 60))
-            .atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
-        val reminderAt = ReminderTimeCalculator.reminderAtMillis(activityAt)
+        val activityAt = runCatching {
+            LocalDate.ofEpochDay(epochDay)
+                .atTime(LocalTime.of(startMinute / 60, startMinute % 60))
+                .atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
+        }.getOrNull() ?: return false
+        val reminderAt = ReminderTimeCalculator.reminderAtMillis(activityAt, leadMinutes)
         if (reminderAt < System.currentTimeMillis()) return false
 
         val intent = Intent(appContext, ReminderReceiver::class.java)
@@ -60,13 +67,15 @@ class ReminderScheduler(context: Context) {
             .putExtra(EXTRA_ID, id)
             .putExtra(EXTRA_ACTIVITY_AT, activityAt)
         val operation = PendingIntent.getBroadcast(
-            appContext,
-            id.toInt(),
-            intent,
+            appContext, id.toInt(), intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
         return runCatching {
-            manager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, reminderAt, operation)
+            if (exactAlarms.canScheduleExactAlarms()) {
+                manager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, reminderAt, operation)
+            } else {
+                manager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, reminderAt, operation)
+            }
             true
         }.getOrDefault(false)
     }
@@ -76,9 +85,7 @@ class ReminderScheduler(context: Context) {
             .setAction(ACTION_REMIND)
             .setData(Uri.parse("tima://reminder/$kind/$id"))
         val operation = PendingIntent.getBroadcast(
-            appContext,
-            id.toInt(),
-            intent,
+            appContext, id.toInt(), intent,
             PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE,
         ) ?: return
         manager.cancel(operation)
