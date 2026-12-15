@@ -56,6 +56,11 @@
     <string name="settings_version">Version %1$s</string>
     <string name="settings_about_desc">A smart daily planner, calendar and alarm companion.</string>
 
+    <string name="alarm_notification_channel">TIMA alarms</string>
+    <string name="alarm_notification_description">Scheduled alarms from TIMA</string>
+    <string name="alarm_default_label">Alarm</string>
+    <string name="alarm_notification_text">It is time.</string>
+    <string name="alarm_task_notification">Task: %1$s</string>
     <string name="calendar_gregorian">Gregorian</string>
     <string name="calendar_persian">Solar Hijri</string>
     <string name="calendar_previous_month">Previous month</string>

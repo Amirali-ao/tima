@@ -55,6 +55,11 @@
     <string name="settings_version">نسخه %1$s</string>
     <string name="settings_about_desc">برنامه‌ریز روزانه، تقویم و همراه آلارم شما.</string>
 
+    <string name="alarm_notification_channel">آلارم‌های تیما</string>
+    <string name="alarm_notification_description">آلارم‌های زمان‌بندی‌شدهٔ تیما</string>
+    <string name="alarm_default_label">آلارم</string>
+    <string name="alarm_notification_text">زمان انجام برنامه است.</string>
+    <string name="alarm_task_notification">کار: %1$s</string>
     <string name="calendar_gregorian">میلادی</string>
     <string name="calendar_persian">شمسی</string>
     <string name="calendar_previous_month">ماه قبل</string>
