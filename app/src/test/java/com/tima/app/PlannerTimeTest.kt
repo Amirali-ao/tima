@@ -3,6 +3,7 @@ package com.tima.app
 import com.tima.app.core.PlannerTime
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -15,9 +16,9 @@ class PlannerTimeTest {
     }
 
     @Test fun rejectsMalformedClockValues() {
-        assertEquals(null, PlannerTime.parseClock("9:30"))
-        assertEquals(null, PlannerTime.parseClock("24:00"))
-        assertEquals(null, PlannerTime.parseClock("noon"))
+        assertNull(PlannerTime.parseClock("9:30"))
+        assertNull(PlannerTime.parseClock("24:00"))
+        assertNull(PlannerTime.parseClock("noon"))
     }
 
     @Test fun validatesAllDayAndTimedRanges() {
