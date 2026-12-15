@@ -131,12 +131,21 @@ fun HomeScreen(
     }
     val alarmSummary = nextAlarmAt?.let { TimaDates.time(it, locale.language, settings.use24Hour) }
         ?: stringResource(R.string.home_no_alarm)
-    val reminderCount = remember(allTasks, entries, now) {
+    val reminderCount = remember(allTasks, entries, now, settings.dailyReminderLeadMinutes, settings.monthlyReminderLeadMinutes, settings.yearlyReminderLeadMinutes) {
         val taskCount = allTasks.count { item ->
-            !item.task.isCompleted && item.task.startMinute?.let { reminderAtMillis(item.task.dateEpochDay, it) >= now } == true
+            !item.task.isCompleted && item.reminders.any { it.enabled } && item.task.startMinute?.let { reminderAtMillis(item.task.dateEpochDay, it, settings.dailyReminderLeadMinutes) >= now } == true
         }
         val eventCount = entries.count { event ->
-            event.kind != 1 && event.startMinute?.let { reminderAtMillis(event.dateEpochDay, it) >= now } == true
+            val minute = event.startMinute ?: return@count false
+            val lead = when {
+                event.repeatsYearly -> settings.yearlyReminderLeadMinutes
+                event.repeatsMonthly -> settings.monthlyReminderLeadMinutes
+                else -> settings.dailyReminderLeadMinutes
+            }
+            val activityAt = ReminderTimeCalculator.nextEventActivityAtMillis(
+                event.dateEpochDay, minute, now, lead.toLong(), event.repeatsMonthly, event.repeatsYearly,
+            )
+            event.kind != 1 && activityAt?.let { ReminderTimeCalculator.reminderAtMillis(it, lead.toLong()) >= now } == true
         }
         taskCount + eventCount
     }
@@ -283,9 +292,11 @@ private fun HomeEntryRow(entry: EventEntity) {
     }
 }
 
-private fun reminderAtMillis(epochDay: Long, startMinute: Int): Long =
-    LocalDate.ofEpochDay(epochDay).atTime(startMinute / 60, startMinute % 60)
-        .minusMinutes(ReminderTimeCalculator.LEAD_MINUTES).atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()
+private fun reminderAtMillis(epochDay: Long, startMinute: Int, leadMinutes: Int): Long {
+    val activityAt = LocalDate.ofEpochDay(epochDay).atTime(startMinute / 60, startMinute % 60)
+        .atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()
+    return ReminderTimeCalculator.reminderAtMillis(activityAt, leadMinutes.toLong())
+}
 
 @Composable
 private fun HomeHeader(now: Long, settings: AppSettings, locale: Locale) {

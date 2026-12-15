@@ -101,11 +101,17 @@ fun RemindersScreen(
         val eventRows = entries.mapNotNull { entry ->
             if (entry.kind == 1) return@mapNotNull null
             val minute = entry.startMinute ?: return@mapNotNull null
-            val activityAt = LocalDate.ofEpochDay(entry.dateEpochDay).atTime(minute / 60, minute % 60)
-                .atZone(zone).toInstant().toEpochMilli()
-            val reminderAt = activityAt - 10 * 60_000L
-            if (reminderAt < now) return@mapNotNull null
-            ReminderRow("event-${entry.id}", entry.title, entry.title, entry.dateEpochDay, minute, reminderAt, true)
+            val lead = when {
+                entry.repeatsYearly -> settings.yearlyReminderLeadMinutes
+                entry.repeatsMonthly -> settings.monthlyReminderLeadMinutes
+                else -> settings.dailyReminderLeadMinutes
+            }
+            val activityAt = ReminderTimeCalculator.nextEventActivityAtMillis(
+                entry.dateEpochDay, minute, now, lead.toLong(), entry.repeatsMonthly, entry.repeatsYearly, zone,
+            ) ?: return@mapNotNull null
+            val reminderAt = ReminderTimeCalculator.reminderAtMillis(activityAt, lead.toLong())
+            val nextDate = java.time.Instant.ofEpochMilli(activityAt).atZone(zone).toLocalDate()
+            ReminderRow("event-${entry.id}", entry.title, entry.title, nextDate.toEpochDay(), minute, reminderAt, true)
         }
         (taskRows + eventRows).sortedBy { it.reminderAt }
     }

@@ -59,6 +59,7 @@ import com.tima.app.core.PlannerTime
 import com.tima.app.data.db.CategoryEntity
 import com.tima.app.data.db.EventEntity
 import com.tima.app.domain.model.CalendarType
+import com.tima.app.domain.model.CalendarViewMode
 import com.tima.app.domain.model.Priority
 import com.tima.app.data.db.TaskWithDetails
 import com.tima.app.ui.components.ScreenHeader
@@ -68,6 +69,8 @@ import java.time.LocalDate
 fun MonthlyPlannerScreen(
     settingsCalendar: CalendarType,
     onCalendarTypeChange: (CalendarType) -> Unit,
+    calendarViewMode: CalendarViewMode,
+    onCalendarViewModeChange: (CalendarViewMode) -> Unit,
     viewModel: PlannerViewModel,
     modifier: Modifier = Modifier,
 ) {
@@ -84,6 +87,10 @@ fun MonthlyPlannerScreen(
     val month = remember(monthAnchor, settingsCalendar, language) {
         CalendarMath.month(monthAnchor, settingsCalendar, language)
     }
+    val calendarModel = remember(selectedDate, month, calendarViewMode, settingsCalendar, language) {
+        if (calendarViewMode == CalendarViewMode.WEEK) CalendarMath.week(selectedDate, settingsCalendar, language) else month
+    }
+    val calendarDays = calendarModel.days
     val dayTasks = tasks.filter { it.task.dateEpochDay == selectedDate.toEpochDay() }
     val dayEntries = entries.filter { selectedDate.toEpochDay() in it.dateEpochDay..(it.endDateEpochDay ?: it.dateEpochDay) }
 
@@ -101,24 +108,32 @@ fun MonthlyPlannerScreen(
                 label = { Text(stringResource(R.string.calendar_persian)) },
             )
         }
+        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FilterChip(selected = calendarViewMode == CalendarViewMode.MONTH, onClick = { monthAnchor = CalendarMath.month(selectedDate, settingsCalendar, language).days.firstOrNull { it != null }?.date ?: selectedDate; onCalendarViewModeChange(CalendarViewMode.MONTH) }, label = { Text(stringResource(R.string.calendar_view_month)) })
+            FilterChip(selected = calendarViewMode == CalendarViewMode.WEEK, onClick = { onCalendarViewModeChange(CalendarViewMode.WEEK) }, label = { Text(stringResource(R.string.calendar_view_week)) })
+        }
         Row(
             Modifier.fillMaxWidth().padding(horizontal = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             IconButton(onClick = {
-                monthAnchor = CalendarMath.shiftMonth(monthAnchor, -1, settingsCalendar, language)
-                selectedDate = monthAnchor
+                if (calendarViewMode == CalendarViewMode.WEEK) selectedDate = selectedDate.minusWeeks(1) else {
+                    monthAnchor = CalendarMath.shiftMonth(monthAnchor, -1, settingsCalendar, language)
+                    selectedDate = monthAnchor
+                }
             }) { Icon(Icons.Rounded.ChevronLeft, contentDescription = stringResource(R.string.calendar_previous_month)) }
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(month.title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+                Text(calendarModel.title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
                 TextButton(onClick = { selectedDate = LocalDate.now(); monthAnchor = LocalDate.now().withDayOfMonth(1) }) {
                     Text(stringResource(R.string.calendar_today))
                 }
             }
             IconButton(onClick = {
-                monthAnchor = CalendarMath.shiftMonth(monthAnchor, 1, settingsCalendar, language)
-                selectedDate = monthAnchor
+                if (calendarViewMode == CalendarViewMode.WEEK) selectedDate = selectedDate.plusWeeks(1) else {
+                    monthAnchor = CalendarMath.shiftMonth(monthAnchor, 1, settingsCalendar, language)
+                    selectedDate = monthAnchor
+                }
             }) { Icon(Icons.Rounded.ChevronRight, contentDescription = stringResource(R.string.calendar_next_month)) }
         }
         Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp)) {
@@ -130,10 +145,10 @@ fun MonthlyPlannerScreen(
         }
         LazyVerticalGrid(
             columns = GridCells.Fixed(7),
-            modifier = Modifier.fillMaxWidth().height((month.days.size / 7 * 44).dp).padding(horizontal = 8.dp),
+            modifier = Modifier.fillMaxWidth().height((calendarDays.size / 7 * 44).dp).padding(horizontal = 8.dp),
             userScrollEnabled = false,
         ) {
-            items(month.days) { day ->
+            items(calendarDays) { day ->
                 if (day == null) {
                     Box(Modifier.padding(2.dp).aspectRatio(1f))
                 } else {
@@ -203,8 +218,8 @@ fun MonthlyPlannerScreen(
             initial = editingTask,
             categories = categories,
             onDismiss = { showTaskEditor = false; editingTask = null },
-            onSave = { title, description, startMinute, endMinute, priority, categoryId, alarmEnabled, alarmHour, alarmMinute ->
-                viewModel.saveTask(editingTask, title, description, selectedDate, startMinute, endMinute, priority, categoryId, alarmEnabled, alarmHour, alarmMinute)
+            onSave = { title, description, startMinute, endMinute, priority, categoryId, reminderEnabled, alarmEnabled, alarmHour, alarmMinute ->
+                viewModel.saveTask(editingTask, title, description, selectedDate, startMinute, endMinute, priority, categoryId, reminderEnabled, alarmEnabled, alarmHour, alarmMinute)
                 showTaskEditor = false
                 editingTask = null
             },
@@ -216,8 +231,8 @@ fun MonthlyPlannerScreen(
         PlannerEntryDialog(
             initial = editing,
             onDismiss = { showEditor = false; editing = null },
-            onSave = { title, notes, kind, startMinute, endMinute ->
-                viewModel.saveEntry(editing?.id, title, notes, selectedDate, kind, startMinute, endMinute)
+            onSave = { title, notes, kind, startMinute, endMinute, repeatsMonthly, repeatsYearly ->
+                viewModel.saveEntry(editing?.id, title, notes, selectedDate, kind, startMinute, endMinute, repeatsMonthly, repeatsYearly)
                 showEditor = false
                 editing = null
             },
@@ -246,7 +261,7 @@ private fun PlannerTaskDialog(
     initial: TaskWithDetails?,
     categories: List<CategoryEntity>,
     onDismiss: () -> Unit,
-    onSave: (String, String, Int?, Int?, Priority, Long?, Boolean, Int?, Int?) -> Unit,
+    onSave: (String, String, Int?, Int?, Priority, Long?, Boolean, Boolean, Int?, Int?) -> Unit,
     onDelete: () -> Unit,
 ) {
     var title by remember(initial) { mutableStateOf(initial?.task?.title.orEmpty()) }
@@ -256,6 +271,7 @@ private fun PlannerTaskDialog(
     var priority by remember(initial) { mutableStateOf(Priority.fromValue(initial?.task?.priority ?: Priority.MEDIUM.value)) }
     var categoryId by remember(initial) { mutableStateOf(initial?.task?.categoryId) }
     var categoryMenu by remember { mutableStateOf(false) }
+    var reminderEnabled by remember(initial) { mutableStateOf(initial?.reminders?.any { it.enabled } == true) }
     var alarmEnabled by remember(initial) { mutableStateOf(initial?.alarms?.any { it.enabled } ?: false) }
     var alarmTime by remember(initial) { mutableStateOf(initial?.alarms?.firstOrNull { it.enabled }?.let { "%02d:%02d".format(it.hour, it.minute) } ?: initial?.task?.startMinute?.let(PlannerTime::formatClock).orEmpty()) }
     val startMinute = PlannerTime.parseClock(startTime)
@@ -288,6 +304,10 @@ private fun PlannerTaskDialog(
                 OutlinedTextField(startTime, { startTime = it.take(5) }, label = { Text(stringResource(R.string.planner_start_time)) }, placeholder = { Text("09:30") }, singleLine = true)
                 OutlinedTextField(endTime, { endTime = it.take(5) }, label = { Text(stringResource(R.string.planner_end_time)) }, placeholder = { Text("10:30") }, singleLine = true)
                 Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(R.string.tasks_reminder_enabled), Modifier.weight(1f))
+                    Switch(checked = reminderEnabled, onCheckedChange = { reminderEnabled = it })
+                }
+                Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(stringResource(R.string.alarm_task_toggle), Modifier.weight(1f))
                     Switch(checked = alarmEnabled, onCheckedChange = { alarmEnabled = it })
                 }
@@ -295,7 +315,7 @@ private fun PlannerTaskDialog(
                 if (!timeFieldsValid || !alarmTimeValid) Text(stringResource(R.string.planner_invalid_time), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
             }
         },
-        confirmButton = { Button(onClick = { if (title.isNotBlank() && timeFieldsValid) onSave(title, description, startMinute, endMinute, priority, categoryId, alarmEnabled, alarmMinuteOfDay?.div(60), alarmMinuteOfDay?.rem(60)) }, enabled = title.isNotBlank() && timeFieldsValid && alarmTimeValid) { Text(stringResource(R.string.common_save)) } },
+        confirmButton = { Button(onClick = { if (title.isNotBlank() && timeFieldsValid) onSave(title, description, startMinute, endMinute, priority, categoryId, reminderEnabled, alarmEnabled, alarmMinuteOfDay?.div(60), alarmMinuteOfDay?.rem(60)) }, enabled = title.isNotBlank() && timeFieldsValid && alarmTimeValid) { Text(stringResource(R.string.common_save)) } },
         dismissButton = { Row { if (initial != null) TextButton(onClick = onDelete) { Text(stringResource(R.string.common_delete)) }; TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_cancel)) } } },
     )
 }
@@ -326,7 +346,7 @@ private fun PlannerEntryCard(entry: EventEntity, onEdit: () -> Unit, onDelete: (
 private fun PlannerEntryDialog(
     initial: EventEntity?,
     onDismiss: () -> Unit,
-    onSave: (String, String, Int, Int?, Int?) -> Unit,
+    onSave: (String, String, Int, Int?, Int?, Boolean, Boolean) -> Unit,
     onDelete: () -> Unit,
 ) {
     var title by remember(initial) { mutableStateOf(initial?.title.orEmpty()) }
@@ -334,6 +354,8 @@ private fun PlannerEntryDialog(
     var kind by remember(initial) { mutableStateOf(initial?.kind ?: 0) }
     var startTime by remember(initial) { mutableStateOf(initial?.startMinute?.let(PlannerTime::formatClock).orEmpty()) }
     var endTime by remember(initial) { mutableStateOf(initial?.endMinute?.let(PlannerTime::formatClock).orEmpty()) }
+    var repeatsMonthly by remember(initial) { mutableStateOf(initial?.repeatsMonthly == true) }
+    var repeatsYearly by remember(initial) { mutableStateOf(initial?.repeatsYearly == true) }
     val startMinute = PlannerTime.parseClock(startTime)
     val endMinute = PlannerTime.parseClock(endTime)
     val timeFieldsValid = (startTime.isBlank() || startMinute != null) &&
@@ -349,6 +371,14 @@ private fun PlannerEntryDialog(
                 OutlinedTextField(startTime, { startTime = it.take(5) }, label = { Text(stringResource(R.string.planner_start_time)) }, placeholder = { Text("09:30") }, singleLine = true)
                 OutlinedTextField(endTime, { endTime = it.take(5) }, label = { Text(stringResource(R.string.planner_end_time)) }, placeholder = { Text("10:30") }, singleLine = true)
                 if (!timeFieldsValid) Text(stringResource(R.string.planner_invalid_time), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(R.string.planner_repeat_monthly), Modifier.weight(1f))
+                    Switch(checked = repeatsMonthly, onCheckedChange = { repeatsMonthly = it; if (it) repeatsYearly = false })
+                }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(R.string.planner_repeat_yearly), Modifier.weight(1f))
+                    Switch(checked = repeatsYearly, onCheckedChange = { repeatsYearly = it; if (it) repeatsMonthly = false })
+                }
                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     listOf(0, 1, 2).forEach { value ->
                         FilterChip(
@@ -362,7 +392,7 @@ private fun PlannerEntryDialog(
         },
         confirmButton = {
             Button(
-                onClick = { if (title.isNotBlank() && timeFieldsValid) onSave(title, notes, kind, startMinute, endMinute) },
+                onClick = { if (title.isNotBlank() && timeFieldsValid) onSave(title, notes, kind, startMinute, endMinute, repeatsMonthly, repeatsYearly) },
                 enabled = title.isNotBlank() && timeFieldsValid,
             ) {
                 Text(stringResource(R.string.common_save))

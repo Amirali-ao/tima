@@ -117,6 +117,10 @@
     <string name="calendar_persian">شمسی</string>
     <string name="calendar_previous_month">ماه قبل</string>
     <string name="calendar_next_month">ماه بعد</string>
+    <string name="calendar_view_month">ماهانه</string>
+    <string name="calendar_view_week">هفتگی</string>
+    <string name="planner_repeat_monthly">تکرار ماهانه</string>
+    <string name="planner_repeat_yearly">تکرار سالانه</string>
     <string name="calendar_today">امروز</string>
     <string name="planner_day_summary">%1$d کار · %2$d مورد</string>
     <string name="planner_add">افزودن</string>

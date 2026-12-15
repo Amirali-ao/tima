@@ -38,7 +38,9 @@ class PlannerViewModel(
         kind: Int,
         startMinute: Int?,
         endMinute: Int?,
-    ) = viewModelScope.launch { events.save(id, title, notes, date, kind, startMinute, endMinute) }
+        repeatsMonthly: Boolean,
+        repeatsYearly: Boolean,
+    ) = viewModelScope.launch { events.save(id, title, notes, date, kind, startMinute, endMinute, repeatsMonthly, repeatsYearly) }
 
     fun deleteEntry(id: Long) = viewModelScope.launch { events.delete(id) }
 

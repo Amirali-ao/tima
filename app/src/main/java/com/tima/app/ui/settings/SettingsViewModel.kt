@@ -11,6 +11,7 @@ import com.tima.app.data.db.TimaDatabase
 import com.tima.app.platform.ReminderScheduler
 import com.tima.app.domain.model.AppSettings
 import com.tima.app.domain.model.CalendarType
+import com.tima.app.domain.model.CalendarViewMode
 import com.tima.app.domain.model.ThemeMode
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -36,6 +37,7 @@ class SettingsViewModel(
     fun setDailyReminderLeadMinutes(value: Int) = viewModelScope.launch { repository.setDailyReminderLeadMinutes(value); reminderScheduler.rescheduleAll(database) }
     fun setMonthlyReminderLeadMinutes(value: Int) = viewModelScope.launch { repository.setMonthlyReminderLeadMinutes(value); reminderScheduler.rescheduleAll(database) }
     fun setYearlyReminderLeadMinutes(value: Int) = viewModelScope.launch { repository.setYearlyReminderLeadMinutes(value); reminderScheduler.rescheduleAll(database) }
+    fun setCalendarViewMode(value: CalendarViewMode) = viewModelScope.launch { repository.setCalendarViewMode(value) }
 
     companion object {
         val Factory = viewModelFactory {

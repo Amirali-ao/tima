@@ -20,6 +20,8 @@ class EventRepository(database: TimaDatabase, private val reminderScheduler: Rem
         kind: Int,
         startMinute: Int?,
         endMinute: Int?,
+        repeatsMonthly: Boolean = false,
+        repeatsYearly: Boolean = false,
     ): Long {
         val cleanTitle = title.trim()
         require(cleanTitle.isNotEmpty()) { "A title is required." }
@@ -40,7 +42,8 @@ class EventRepository(database: TimaDatabase, private val reminderScheduler: Rem
             startMinute = startMinute,
             endMinute = endMinute,
             kind = kind,
-            repeatsYearly = existing?.repeatsYearly ?: false,
+            repeatsMonthly = repeatsMonthly,
+            repeatsYearly = repeatsYearly,
             createdAt = existing?.createdAt ?: now,
             updatedAt = now,
         )

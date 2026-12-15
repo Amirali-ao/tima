@@ -114,6 +114,10 @@
     <string name="calendar_persian">Solar Hijri</string>
     <string name="calendar_previous_month">Previous month</string>
     <string name="calendar_next_month">Next month</string>
+    <string name="calendar_view_month">Month</string>
+    <string name="calendar_view_week">Week</string>
+    <string name="planner_repeat_monthly">Repeat every month</string>
+    <string name="planner_repeat_yearly">Repeat every year</string>
     <string name="calendar_today">Today</string>
     <string name="planner_day_summary">%1$d tasks · %2$d entries</string>
     <string name="planner_add">Add</string>

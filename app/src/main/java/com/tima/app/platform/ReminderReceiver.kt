@@ -12,6 +12,7 @@ import androidx.core.app.NotificationManagerCompat
 import com.tima.app.MainActivity
 import com.tima.app.R
 import com.tima.app.data.db.TimaDatabase
+import com.tima.app.data.db.EventEntity
 import com.tima.app.data.settings.SettingsRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -38,6 +39,7 @@ class ReminderReceiver : BroadcastReceiver() {
                 val title: String
                 val actualActivityAt: Long
                 var customMessage = ""
+                var recurringEvent: EventEntity? = null
                 when (kind) {
                     ReminderScheduler.KIND_TASK -> {
                         val task = database.taskDao().get(id) ?: return@launch
@@ -50,8 +52,14 @@ class ReminderReceiver : BroadcastReceiver() {
                     ReminderScheduler.KIND_EVENT -> {
                         val event = database.eventDao().get(id) ?: return@launch
                         if (event.kind == 1 || event.startMinute == null) return@launch
+                        if (!ReminderTimeCalculator.matchesEventOccurrence(
+                                event.dateEpochDay, event.startMinute, expectedActivityAt,
+                                event.repeatsMonthly, event.repeatsYearly,
+                            )
+                        ) return@launch
                         title = event.title
-                        actualActivityAt = activityTime(event.dateEpochDay, event.startMinute)
+                        actualActivityAt = expectedActivityAt
+                        if (event.repeatsMonthly || event.repeatsYearly) recurringEvent = event
                     }
                     else -> return@launch
                 }
@@ -67,6 +75,7 @@ class ReminderReceiver : BroadcastReceiver() {
                         delivered.edit().putBoolean(deliveryKey, true).apply()
                     }
                 }
+                recurringEvent?.let { ReminderScheduler(context).scheduleEvent(it) }
             } finally {
                 database?.close()
                 pending.finish()

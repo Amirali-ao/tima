@@ -14,6 +14,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import com.tima.app.R
 import com.tima.app.domain.model.AppSettings
+import com.tima.app.domain.model.CalendarViewMode
 import com.tima.app.ui.home.HomeScreen
 import com.tima.app.ui.planned.PlannedGroup
 import com.tima.app.ui.planned.PlannedScreen
@@ -124,7 +125,7 @@ fun TimaNavHost(
         }
 
         // Tab screens (no back button)
-        composable(Routes.MONTH) { MonthlyPlannerScreen(settings.calendarType, { type -> viewModel.setCalendarType(type) }, plannerViewModel) }
+        composable(Routes.MONTH) { MonthlyPlannerScreen(settings.calendarType, { type -> viewModel.setCalendarType(type) }, settings.calendarViewMode, viewModel::setCalendarViewMode, plannerViewModel) }
         composable(Routes.ALARMS) { AlarmScreen(alarmViewModel) }
         composable(Routes.STATS) { ProductivityScreen(productivityViewModel) }
 

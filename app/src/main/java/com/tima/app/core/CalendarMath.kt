@@ -65,6 +65,26 @@ object CalendarMath {
         return CalendarMonth(title, weekdayLabels, days)
     }
 
+
+    /** Returns the seven dates in the selected calendar's locale-specific week. */
+    fun week(anchor: LocalDate, type: CalendarType, languageTag: String): CalendarMonth {
+        val cal = calendar(anchor, languageTag, type)
+        val firstDayOfWeek = cal.firstDayOfWeek
+        val dayOfWeek = cal.get(Calendar.DAY_OF_WEEK)
+        val daysBefore = (dayOfWeek - firstDayOfWeek + 7) % 7
+        val start = anchor.minusDays(daysBefore.toLong())
+        val monthInfo = month(anchor, type, languageTag)
+        val dayFormatter = SimpleDateFormat("d", locale(languageTag, type)).apply {
+            timeZone = TimeZone.getTimeZone("UTC")
+        }
+        val days = (0..6).map { offset ->
+            val date = start.plusDays(offset.toLong())
+            val millis = date.atStartOfDay().toInstant(ZoneOffset.UTC).toEpochMilli()
+            CalendarDay(date, dayFormatter.format(Date(millis)))
+        }
+        return CalendarMonth(monthInfo.title, monthInfo.weekdayLabels, days)
+    }
+
     fun shiftMonth(date: LocalDate, amount: Int, type: CalendarType, languageTag: String): LocalDate {
         val cal = calendar(date, languageTag, type)
         // The anchor may be a non-Gregorian month start (e.g. Solar Hijri day 1),

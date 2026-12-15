@@ -4,6 +4,8 @@ enum class ThemeMode { SYSTEM, LIGHT, DARK, SAKURA }
 
 enum class CalendarType { GREGORIAN, PERSIAN }
 
+enum class CalendarViewMode { MONTH, WEEK }
+
 enum class AppLanguage(val tag: String) {
     ENGLISH("en"),
     PERSIAN("fa"),
@@ -18,6 +20,7 @@ data class AppSettings(
     val dailyReminderLeadMinutes: Int = 10,
     val monthlyReminderLeadMinutes: Int = 10,
     val yearlyReminderLeadMinutes: Int = 10,
+    val calendarViewMode: CalendarViewMode = CalendarViewMode.MONTH,
 )
 
 enum class DayPeriod {
