@@ -45,7 +45,7 @@ class PlannerViewModel(
     fun saveTask(existing: TaskWithDetails?, title: String, description: String, date: LocalDate, startMinute: Int?, endMinute: Int?, priority: Priority, categoryId: Long?, alarmEnabled: Boolean, alarmHour: Int?, alarmMinute: Int?) =
         viewModelScope.launch {
             val previousAlarmMessage = existing?.alarms?.firstOrNull()?.label
-                ?.takeUnless { it == existing.task.title }.orEmpty()
+                ?.takeUnless { it == existing?.task?.title }.orEmpty()
             val savedId = tasks.saveTask(
                 id = existing?.task?.id,
                 title = title,
