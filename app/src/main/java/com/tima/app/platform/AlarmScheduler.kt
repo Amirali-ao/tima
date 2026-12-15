@@ -31,8 +31,10 @@ class AlarmScheduler(context: Context) {
             Intent(appContext, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
-        manager.setAlarmClock(AlarmManager.AlarmClockInfo(triggerAt, showIntent), operation)
-        return true
+        return runCatching {
+            manager.setAlarmClock(AlarmManager.AlarmClockInfo(triggerAt, showIntent), operation)
+            true
+        }.getOrDefault(false)
     }
 
     fun cancel(id: Long) {
