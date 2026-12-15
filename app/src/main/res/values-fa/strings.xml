@@ -80,7 +80,7 @@
     <string name="productivity_incomplete">انجام‌نشده</string>
     <string name="productivity_completion_rate">درصد انجام</string>
     <string name="productivity_progress_caption">%1$d از %2$d کار در این بازه انجام شده</string>
-    <string name="productivity_history">۱۴ روز گذشته</string>
+    <string name="productivity_history">سوابق روزانه</string>
     <string name="productivity_daily_records">عملکرد روزانه</string>
     <string name="productivity_daily_completed">%1$d از %2$d کار انجام شده</string>
     <string name="alarm_ringing_channel">آلارم‌های در حال زنگ</string>

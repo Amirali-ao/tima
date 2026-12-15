@@ -81,7 +81,7 @@
     <string name="productivity_incomplete">Incomplete</string>
     <string name="productivity_completion_rate">Completion rate</string>
     <string name="productivity_progress_caption">%1$d of %2$d tasks completed in this period</string>
-    <string name="productivity_history">Last 14 days</string>
+    <string name="productivity_history">Daily history</string>
     <string name="productivity_daily_records">Daily performance</string>
     <string name="productivity_daily_completed">%1$d of %2$d tasks completed</string>
     <string name="alarm_ringing_channel">Ringing alarms</string>

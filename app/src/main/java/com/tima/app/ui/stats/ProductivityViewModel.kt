@@ -42,17 +42,17 @@ class ProductivityViewModel(
         val range = ProductivityMath.range(date, p)
         Triple(p, date, range)
     }.flatMapLatest { (p, date, range) ->
-        val historyStart = range.end.minusDays(13)
+        val historyStart = if (p == ProductivityPeriod.MONTH) range.start else date.minusDays(13)
         combine(
             app.productivityRepository.observeCounts(range.start, range.end),
-            app.productivityRepository.observeDailyStats(historyStart, range.end),
+            app.productivityRepository.observeDailyStats(historyStart, date),
         ) { counts, daily ->
             ProductivityUiState(
                 period = p,
                 selectedDate = date,
                 range = range,
                 counts = counts,
-                history = ProductivityMath.fillHistory(daily, historyStart, range.end),
+                history = ProductivityMath.fillHistory(daily, historyStart, date),
             )
         }
     }.stateIn(
