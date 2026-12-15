@@ -1,0 +1,262 @@
+package com.tima.app.ui.planned
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.ChevronLeft
+import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.tima.app.R
+import com.tima.app.core.CalendarMath
+import com.tima.app.data.db.EventEntity
+import com.tima.app.domain.model.CalendarType
+import com.tima.app.domain.model.TaskWithDetails
+import com.tima.app.ui.components.ScreenHeader
+import java.time.LocalDate
+
+@Composable
+fun MonthlyPlannerScreen(
+    settingsCalendar: CalendarType,
+    onCalendarTypeChange: (CalendarType) -> Unit,
+    viewModel: PlannerViewModel,
+    modifier: Modifier = Modifier,
+) {
+    var selectedDate by remember { mutableStateOf(LocalDate.now()) }
+    var monthAnchor by remember { mutableStateOf(LocalDate.now().withDayOfMonth(1)) }
+    var editing by remember { mutableStateOf<EventEntity?>(null) }
+    var showEditor by remember { mutableStateOf(false) }
+    val tasks by viewModel.allTasks.collectAsStateWithLifecycle()
+    val entries by viewModel.allEntries.collectAsStateWithLifecycle()
+    val language = if (java.util.Locale.getDefault().language == "fa") "fa" else "en"
+    val month = remember(monthAnchor, settingsCalendar, language) {
+        CalendarMath.month(monthAnchor, settingsCalendar, language)
+    }
+    val dayTasks = tasks.filter { it.task.dateEpochDay == selectedDate.toEpochDay() }
+    val dayEntries = entries.filter { it.dateEpochDay == selectedDate.toEpochDay() }
+
+    Column(modifier.fillMaxSize()) {
+        ScreenHeader(stringResource(R.string.screen_month))
+        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FilterChip(
+                selected = settingsCalendar == CalendarType.GREGORIAN,
+                onClick = { onCalendarTypeChange(CalendarType.GREGORIAN) },
+                label = { Text(stringResource(R.string.calendar_gregorian)) },
+            )
+            FilterChip(
+                selected = settingsCalendar == CalendarType.PERSIAN,
+                onClick = { onCalendarTypeChange(CalendarType.PERSIAN) },
+                label = { Text(stringResource(R.string.calendar_persian)) },
+            )
+        }
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            IconButton(onClick = {
+                monthAnchor = CalendarMath.shiftMonth(monthAnchor, -1, settingsCalendar, language)
+                selectedDate = monthAnchor
+            }) { Icon(Icons.Rounded.ChevronLeft, contentDescription = stringResource(R.string.calendar_previous_month)) }
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(month.title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+                TextButton(onClick = { selectedDate = LocalDate.now(); monthAnchor = LocalDate.now().withDayOfMonth(1) }) {
+                    Text(stringResource(R.string.calendar_today))
+                }
+            }
+            IconButton(onClick = {
+                monthAnchor = CalendarMath.shiftMonth(monthAnchor, 1, settingsCalendar, language)
+                selectedDate = monthAnchor
+            }) { Icon(Icons.Rounded.ChevronRight, contentDescription = stringResource(R.string.calendar_next_month)) }
+        }
+        Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp)) {
+            month.weekdayLabels.forEach { label ->
+                Box(Modifier.weight(1f).padding(vertical = 5.dp), contentAlignment = Alignment.Center) {
+                    Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+        }
+        LazyVerticalGrid(
+            columns = GridCells.Fixed(7),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
+            userScrollEnabled = false,
+        ) {
+            items(month.days) { day ->
+                if (day == null) {
+                    Box(Modifier.padding(2.dp).aspectRatio(1f))
+                } else {
+                    val hasTasks = tasks.any { it.task.dateEpochDay == day.date.toEpochDay() }
+                    val hasEntries = entries.any { it.dateEpochDay == day.date.toEpochDay() }
+                    val selected = selectedDate == day.date
+                    Column(
+                        Modifier.padding(2.dp).aspectRatio(1f).clip(RoundedCornerShape(12.dp))
+                            .background(if (selected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent)
+                            .clickable {
+                                selectedDate = day.date
+                                if (day.date.month != monthAnchor.month || day.date.year != monthAnchor.year) {
+                                    monthAnchor = day.date.withDayOfMonth(1)
+                                }
+                            },
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center,
+                    ) {
+                        Text(day.dayNumber, style = MaterialTheme.typography.bodyMedium, fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal)
+                        Row(horizontalArrangement = Arrangement.spacedBy(3.dp), modifier = Modifier.height(6.dp)) {
+                            if (hasTasks) Box(Modifier.size(4.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary))
+                            if (hasEntries) Box(Modifier.size(4.dp).clip(CircleShape).background(MaterialTheme.colorScheme.tertiary))
+                        }
+                    }
+                }
+            }
+        }
+        Row(
+            Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(CalendarMath.displayDate(selectedDate, settingsCalendar, language), style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.planner_day_summary, dayTasks.size, dayEntries.size), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            Button(onClick = { editing = null; showEditor = true }) {
+                Icon(Icons.Rounded.Add, contentDescription = null)
+                Text(stringResource(R.string.planner_add))
+            }
+        }
+        LazyColumn(
+            Modifier.weight(1f).fillMaxWidth().padding(horizontal = 14.dp),
+            verticalArrangement = Arrangement.spacedBy(7.dp),
+        ) {
+            if (dayTasks.isEmpty() && dayEntries.isEmpty()) {
+                item {
+                    Text(stringResource(R.string.planner_empty_day), modifier = Modifier.padding(16.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+            items(dayTasks.size) { index -> PlannerTaskCard(dayTasks[index]) }
+            items(dayEntries.size) { index ->
+                PlannerEntryCard(dayEntries[index], onEdit = { editing = dayEntries[index]; showEditor = true }, onDelete = { viewModel.deleteEntry(dayEntries[index].id) })
+            }
+        }
+    }
+
+    if (showEditor) {
+        PlannerEntryDialog(
+            initial = editing,
+            onDismiss = { showEditor = false; editing = null },
+            onSave = { title, notes, kind ->
+                viewModel.saveEntry(editing?.id, title, notes, selectedDate, kind)
+                showEditor = false
+                editing = null
+            },
+            onDelete = { editing?.let { viewModel.deleteEntry(it.id) }; showEditor = false; editing = null },
+        )
+    }
+}
+
+@Composable
+private fun PlannerTaskCard(task: TaskWithDetails) {
+    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
+        Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(8.dp).clip(CircleShape).background(if (task.task.isCompleted) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.primary))
+            Column(Modifier.padding(start = 10.dp).weight(1f)) {
+                Text(task.task.title, style = MaterialTheme.typography.titleSmall)
+                Text(stringResource(if (task.task.isCompleted) R.string.planner_task_done else R.string.planner_task_open), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+    }
+}
+
+@Composable
+private fun PlannerEntryCard(entry: EventEntity, onEdit: () -> Unit, onDelete: () -> Unit) {
+    Card(Modifier.fillMaxWidth().clickable(onClick = onEdit), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)) {
+        Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(entry.title, style = MaterialTheme.typography.titleSmall)
+                Text(stringResource(when (entry.kind) { 1 -> R.string.planner_note; 2 -> R.string.planner_plan; else -> R.string.planner_event }), style = MaterialTheme.typography.bodySmall)
+                if (entry.notes.isNotBlank()) Text(entry.notes, style = MaterialTheme.typography.bodySmall, maxLines = 2)
+            }
+            TextButton(onClick = onDelete) { Text(stringResource(R.string.common_delete)) }
+        }
+    }
+}
+
+@Composable
+private fun PlannerEntryDialog(
+    initial: EventEntity?,
+    onDismiss: () -> Unit,
+    onSave: (String, String, Int) -> Unit,
+    onDelete: () -> Unit,
+) {
+    var title by remember(initial) { mutableStateOf(initial?.title.orEmpty()) }
+    var notes by remember(initial) { mutableStateOf(initial?.notes.orEmpty()) }
+    var kind by remember(initial) { mutableStateOf(initial?.kind ?: 0) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(if (initial == null) R.string.planner_new_entry else R.string.planner_edit_entry)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(title, { title = it.take(100) }, label = { Text(stringResource(R.string.planner_title)) }, singleLine = true)
+                OutlinedTextField(notes, { notes = it.take(500) }, label = { Text(stringResource(R.string.planner_notes)) }, minLines = 2)
+                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    listOf(0, 1, 2).forEach { value ->
+                        FilterChip(
+                            selected = kind == value,
+                            onClick = { kind = value },
+                            label = { Text(stringResource(when (value) { 1 -> R.string.planner_note; 2 -> R.string.planner_plan; else -> R.string.planner_event })) },
+                        )
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            Button(onClick = { if (title.isNotBlank()) onSave(title, notes, kind) }, enabled = title.isNotBlank()) {
+                Text(stringResource(R.string.common_save))
+            }
+        },
+        dismissButton = {
+            Row {
+                if (initial != null) TextButton(onClick = onDelete) { Text(stringResource(R.string.common_delete)) }
+                TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_cancel)) }
+            }
+        },
+    )
+}
