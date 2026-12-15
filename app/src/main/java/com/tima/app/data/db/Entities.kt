@@ -100,7 +100,7 @@ data class EventEntity(
     val endDateEpochDay: Long? = null,
     val startMinute: Int? = null,
     val endMinute: Int? = null,
-    /** 0 personal, 1 important, 2 anniversary */
+    /** 0 event, 1 note, 2 plan */
     val kind: Int = 0,
     val repeatsYearly: Boolean = false,
     val createdAt: Long,
