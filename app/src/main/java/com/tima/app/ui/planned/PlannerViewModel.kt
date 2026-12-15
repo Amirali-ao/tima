@@ -26,8 +26,15 @@ class PlannerViewModel(
     val allEntries: StateFlow<List<EventEntity>> =
         events.observeAll().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
-    fun saveEntry(id: Long?, title: String, notes: String, date: LocalDate, kind: Int) =
-        viewModelScope.launch { events.save(id, title, notes, date, kind) }
+    fun saveEntry(
+        id: Long?,
+        title: String,
+        notes: String,
+        date: LocalDate,
+        kind: Int,
+        startMinute: Int?,
+        endMinute: Int?,
+    ) = viewModelScope.launch { events.save(id, title, notes, date, kind, startMinute, endMinute) }
 
     fun deleteEntry(id: Long) = viewModelScope.launch { events.delete(id) }
 
