@@ -107,7 +107,7 @@ fun TasksScreen(
                 Text(stringResource(R.string.tasks_title), style = MaterialTheme.typography.headlineMedium)
                 Text(stringResource(R.string.tasks_subtitle), color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            TextButton(onClick = onBackHome) { Text(stringResource(R.string.home_title)) }
+            TextButton(onClick = onBackHome) { Text(stringResource(R.string.nav_home)) }
         }
         Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer), shape = RoundedCornerShape(22.dp)) {
             Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
