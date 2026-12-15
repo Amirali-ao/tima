@@ -5,6 +5,7 @@
     <string name="common_back">Back</string>
     <string name="common_cancel">Cancel</string>
     <string name="common_save">Save</string>
+    <string name="common_delete">Delete</string>
 
     <string name="nav_home">Home</string>
     <string name="nav_calendar">Calendar</string>
@@ -57,6 +58,21 @@
 
     <string name="calendar_gregorian">Gregorian</string>
     <string name="calendar_persian">Solar Hijri</string>
+    <string name="calendar_previous_month">Previous month</string>
+    <string name="calendar_next_month">Next month</string>
+    <string name="calendar_today">Today</string>
+    <string name="planner_day_summary">%1$d tasks · %2$d entries</string>
+    <string name="planner_add">Add</string>
+    <string name="planner_empty_day">Nothing planned for this day yet.</string>
+    <string name="planner_task_done">Completed task</string>
+    <string name="planner_task_open">Open task</string>
+    <string name="planner_event">Event</string>
+    <string name="planner_note">Note</string>
+    <string name="planner_plan">Plan</string>
+    <string name="planner_new_entry">New planner entry</string>
+    <string name="planner_edit_entry">Edit planner entry</string>
+    <string name="planner_title">Title</string>
+    <string name="planner_notes">Notes</string>
 
     <string name="language_title">Language</string>
     <string name="language_note">Persian switches the whole app to a right-to-left layout.</string>
