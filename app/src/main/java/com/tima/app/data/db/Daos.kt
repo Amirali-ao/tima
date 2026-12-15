@@ -148,6 +148,12 @@ interface EventDao {
     @Query("DELETE FROM events WHERE id = :id")
     suspend fun delete(id: Long)
 
+    @Query("SELECT * FROM events WHERE id = :id")
+    suspend fun get(id: Long): EventEntity?
+
+    @Query("SELECT * FROM events ORDER BY dateEpochDay, COALESCE(startMinute, 100000), id")
+    fun observeAll(): Flow<List<EventEntity>>
+
     @Query("SELECT * FROM events WHERE dateEpochDay BETWEEN :from AND :to ORDER BY dateEpochDay, COALESCE(startMinute, 100000)")
     fun observeRange(from: Long, to: Long): Flow<List<EventEntity>>
 }
