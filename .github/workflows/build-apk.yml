@@ -98,7 +98,7 @@ jobs:
         # Serialize KSP/Room schema processing: all variants export to the same schema directory.
         run: gradle test assembleDebug assembleRelease --max-workers=1 --stacktrace $GRADLE_VERSION_ARGS
 
-      - name: Android API 35 emulator integration tests
+      - name: Android API 34 emulator integration tests
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
