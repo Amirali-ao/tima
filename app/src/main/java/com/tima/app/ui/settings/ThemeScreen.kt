@@ -60,11 +60,15 @@ private fun ThemeMode.descRes(): Int = when (this) {
     ThemeMode.SYSTEM -> R.string.theme_system_desc
     ThemeMode.LIGHT -> R.string.theme_light_desc
     ThemeMode.DARK -> R.string.theme_dark_desc
+    ThemeMode.SAKURA -> R.string.theme_sakura_desc
 }
 
 private val LightBg = TimaBlue.Ice
 private val DarkBg = TimaBlue.Midnight
 private val DarkCard = Color(0xFF1A2742)
+private val SakuraBg = Color(0xFFFFF7FA)
+private val SakuraCard = Color(0xFFFFEAF2)
+private val SakuraAccent = Color(0xFFB83280)
 
 @Composable
 private fun ThemePreview(mode: ThemeMode) {
@@ -78,6 +82,7 @@ private fun ThemePreview(mode: ThemeMode) {
         when (mode) {
             ThemeMode.LIGHT -> MiniScreen(LightBg, Color.White)
             ThemeMode.DARK -> MiniScreen(DarkBg, DarkCard)
+            ThemeMode.SAKURA -> MiniScreen(SakuraBg, SakuraCard, SakuraAccent)
             ThemeMode.SYSTEM -> Row(Modifier.fillMaxSize()) {
                 Box(Modifier.weight(1f).fillMaxSize()) { MiniScreen(LightBg, Color.White) }
                 Box(Modifier.weight(1f).fillMaxSize()) { MiniScreen(DarkBg, DarkCard) }
@@ -87,12 +92,12 @@ private fun ThemePreview(mode: ThemeMode) {
 }
 
 @Composable
-private fun MiniScreen(bg: Color, card: Color) {
+private fun MiniScreen(bg: Color, card: Color, accent: Color = TimaBlue.Primary) {
     Column(
         Modifier.fillMaxSize().background(bg).padding(6.dp),
         verticalArrangement = Arrangement.spacedBy(5.dp),
     ) {
-        Box(Modifier.fillMaxWidth().height(10.dp).clip(RoundedCornerShape(4.dp)).background(TimaBlue.Primary))
+        Box(Modifier.fillMaxWidth().height(10.dp).clip(RoundedCornerShape(4.dp)).background(accent))
         Box(Modifier.fillMaxWidth().height(16.dp).clip(RoundedCornerShape(4.dp)).background(card))
         Box(Modifier.fillMaxWidth().height(16.dp).clip(RoundedCornerShape(4.dp)).background(card))
     }

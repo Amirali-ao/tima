@@ -158,6 +158,8 @@
     <string name="theme_light">Light</string>
     <string name="theme_light_desc">Bright and airy</string>
     <string name="theme_dark">Dark</string>
+    <string name="theme_sakura">Sakura</string>
+    <string name="theme_sakura_desc">Soft cherry-blossom pink with magenta accents</string>
     <string name="theme_dark_desc">Easy on the eyes at night</string>
 
     <string name="screen_daily">Daily timeline</string>
