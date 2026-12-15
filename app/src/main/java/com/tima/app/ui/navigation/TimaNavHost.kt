@@ -144,6 +144,6 @@ fun TimaNavHost(
         ) { PlannedScreen(R.string.screen_task_details, PlannedGroup.TASKS, onBack = back) }
         composable(Routes.CATEGORIES) { PlannedScreen(R.string.screen_categories, PlannedGroup.TASKS, onBack = back) }
         composable(Routes.ALARM_SOUNDS) { AlarmScreen(alarmViewModel) }
-        composable(Routes.REMINDERS) { PlannedScreen(R.string.screen_reminders, PlannedGroup.ALARMS, onBack = back) }
+        composable(Routes.REMINDERS) { RemindersScreen(tasksViewModel, plannerViewModel, settings.calendarType, settings.use24Hour, onBack = back, onOpenTasks = { open(Routes.DAILY) }) }
     }
 }
