@@ -39,8 +39,8 @@ object CalendarMath {
         // Gregorian day 1. Let ICU normalize the selected calendar instead.
         val cal = calendar(anchor, languageTag, type)
         cal.set(Calendar.DAY_OF_MONTH, 1)
-        val formatter = SimpleDateFormat("MMMM y", locale(languageTag, type))
-        val dayFormatter = SimpleDateFormat("d", locale(languageTag, type))
+        val formatter = SimpleDateFormat("MMMM y", locale(languageTag, type)).apply { timeZone = TimeZone.getTimeZone("UTC") }
+        val dayFormatter = SimpleDateFormat("d", locale(languageTag, type)).apply { timeZone = TimeZone.getTimeZone("UTC") }
         val title = formatter.format(Date(cal.timeInMillis))
         cal.set(Calendar.DAY_OF_MONTH, 1)
         val count = cal.getActualMaximum(Calendar.DAY_OF_MONTH)
@@ -56,7 +56,7 @@ object CalendarMath {
             days += CalendarDay(date, dayFormatter.format(Date(millis)))
         }
         while (days.size % 7 != 0) days += null
-        val weekdayFormatter = SimpleDateFormat("EEEEE", locale(languageTag, type))
+        val weekdayFormatter = SimpleDateFormat("EEEEE", locale(languageTag, type)).apply { timeZone = TimeZone.getTimeZone("UTC") }
         val firstDayOffsetFromMonday = CalendarGridMath.weekdayLabelStartOffset(firstDayOfWeek)
         val weekdayLabels = (0..6).map { offset ->
             val weekday = LocalDate.of(2024, 1, 1).plusDays(((firstDayOffsetFromMonday + offset) % 7).toLong())
