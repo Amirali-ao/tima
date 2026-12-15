@@ -18,11 +18,21 @@ import com.tima.app.ui.util.findActivity
 fun TimaTheme(themeMode: ThemeMode, content: @Composable () -> Unit) {
     val dark = when (themeMode) {
         ThemeMode.SYSTEM -> isSystemInDarkTheme()
-        ThemeMode.LIGHT -> false
+        ThemeMode.LIGHT, ThemeMode.SAKURA -> false
         ThemeMode.DARK -> true
     }
-    val scheme = (if (dark) DarkScheme else LightScheme).animated()
-    val extras = if (dark) DarkExtras else LightExtras
+    val scheme = when (themeMode) {
+        ThemeMode.SAKURA -> SakuraScheme.animated()
+        ThemeMode.DARK -> DarkScheme.animated()
+        ThemeMode.SYSTEM -> (if (dark) DarkScheme else LightScheme).animated()
+        ThemeMode.LIGHT -> LightScheme.animated()
+    }
+    val extras = when (themeMode) {
+        ThemeMode.SAKURA -> SakuraExtras
+        ThemeMode.DARK -> DarkExtras
+        ThemeMode.SYSTEM -> if (dark) DarkExtras else LightExtras
+        ThemeMode.LIGHT -> LightExtras
+    }
 
     val view = LocalView.current
     if (!view.isInEditMode) {

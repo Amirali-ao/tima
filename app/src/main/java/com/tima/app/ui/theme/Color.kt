@@ -45,6 +45,34 @@ val LightScheme = lightColorScheme(
     surfaceContainerHighest = Color(0xFFE2EBFD),
 )
 
+val SakuraScheme = lightColorScheme(
+    primary = Color(0xFFE7A3BE),
+    onPrimary = Color(0xFF4A1830),
+    primaryContainer = Color(0xFFFFDCE9),
+    onPrimaryContainer = Color(0xFF6B2044),
+    secondary = Color(0xFFB83280),
+    onSecondary = Color.White,
+    secondaryContainer = Color(0xFFF8D5E6),
+    onSecondaryContainer = Color(0xFF6A1745),
+    tertiary = Color(0xFFC94C8B),
+    onTertiary = Color.White,
+    background = Color(0xFFFFF7FA),
+    onBackground = Color(0xFF4A1830),
+    surface = Color(0xFFFFFCFD),
+    onSurface = Color(0xFF4A1830),
+    surfaceVariant = Color(0xFFF8E8EF),
+    onSurfaceVariant = Color(0xFF7D3B5B),
+    outline = Color(0xFFBE8CA3),
+    outlineVariant = Color(0xFFEBD0DC),
+    error = Color(0xFFB4234B),
+    onError = Color.White,
+    surfaceContainerLowest = Color.White,
+    surfaceContainerLow = Color(0xFFFFF8FB),
+    surfaceContainer = Color(0xFFFFEFF5),
+    surfaceContainerHigh = Color(0xFFFBE4ED),
+    surfaceContainerHighest = Color(0xFFF6D9E5),
+)
+
 val DarkScheme = darkColorScheme(
     primary = TimaBlue.Accent,
     onPrimary = TimaBlue.Midnight,
@@ -97,6 +125,18 @@ val LightExtras = TimaExtras(
     importantEvent = Color(0xFFF59E0B),
     success = Color(0xFF16A34A),
     heroGradient = listOf(Color(0xFF3B82F6), Color(0xFF1D4ED8), Color(0xFF1E3A8A)),
+)
+
+val SakuraExtras = TimaExtras(
+    priorityCritical = Color(0xFFB4234B),
+    priorityHigh = Color(0xFFCE5B77),
+    priorityMedium = Color(0xFFB83280),
+    priorityLow = Color(0xFF8D6680),
+    holiday = Color(0xFFC94C8B),
+    personalEvent = Color(0xFFB83280),
+    importantEvent = Color(0xFFE18A9D),
+    success = Color(0xFF438A68),
+    heroGradient = listOf(Color(0xFFF3B8CE), Color(0xFFD96B9E), Color(0xFF9D3F70)),
 )
 
 val DarkExtras = TimaExtras(
