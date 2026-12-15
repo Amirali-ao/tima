@@ -18,20 +18,20 @@ class ReminderScheduler(context: Context) {
     private val manager = appContext.getSystemService(Context.ALARM_SERVICE) as AlarmManager
     private val exactAlarms = AlarmScheduler(appContext)
 
-    fun scheduleTask(task: TaskEntity) {
+    fun scheduleTask(task: TaskEntity): Boolean {
         if (task.isCompleted || task.startMinute == null) {
             cancelTask(task.id)
-            return
+            return false
         }
-        schedule(KIND_TASK, task.id, task.dateEpochDay, task.startMinute)
+        return schedule(KIND_TASK, task.id, task.dateEpochDay, task.startMinute)
     }
 
-    fun scheduleEvent(event: EventEntity) {
+    fun scheduleEvent(event: EventEntity): Boolean {
         if (event.kind == 1 || event.startMinute == null) {
             cancelEvent(event.id)
-            return
+            return false
         }
-        schedule(KIND_EVENT, event.id, event.dateEpochDay, event.startMinute)
+        return schedule(KIND_EVENT, event.id, event.dateEpochDay, event.startMinute)
     }
 
     fun cancelTask(id: Long) = cancel(KIND_TASK, id)
@@ -43,15 +43,15 @@ class ReminderScheduler(context: Context) {
         database.eventDao().getAll().forEach(::scheduleEvent)
     }
 
-    private fun schedule(kind: String, id: Long, epochDay: Long, startMinute: Int) {
+    private fun schedule(kind: String, id: Long, epochDay: Long, startMinute: Int): Boolean {
         cancel(kind, id)
-        if (!exactAlarms.canScheduleExactAlarms()) return
-        if (startMinute !in 0..1439) return
+        if (!exactAlarms.canScheduleExactAlarms()) return false
+        if (startMinute !in 0..1439) return false
         val activityAt = LocalDate.ofEpochDay(epochDay)
             .atTime(LocalTime.of(startMinute / 60, startMinute % 60))
             .atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
         val reminderAt = ReminderTimeCalculator.reminderAtMillis(activityAt)
-        if (reminderAt < System.currentTimeMillis()) return
+        if (reminderAt < System.currentTimeMillis()) return false
 
         val intent = Intent(appContext, ReminderReceiver::class.java)
             .setAction(ACTION_REMIND)
@@ -65,7 +65,10 @@ class ReminderScheduler(context: Context) {
             intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
-        runCatching { manager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, reminderAt, operation) }
+        return runCatching {
+            manager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, reminderAt, operation)
+            true
+        }.getOrDefault(false)
     }
 
     private fun cancel(kind: String, id: Long) {
