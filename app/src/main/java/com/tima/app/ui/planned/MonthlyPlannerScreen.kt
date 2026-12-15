@@ -118,7 +118,7 @@ fun MonthlyPlannerScreen(
         }
         LazyVerticalGrid(
             columns = GridCells.Fixed(7),
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
+            modifier = Modifier.fillMaxWidth().height((month.days.size / 7 * 44).dp).padding(horizontal = 8.dp),
             userScrollEnabled = false,
         ) {
             items(month.days) { day ->
@@ -133,9 +133,6 @@ fun MonthlyPlannerScreen(
                             .background(if (selected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent)
                             .clickable {
                                 selectedDate = day.date
-                                if (day.date.month != monthAnchor.month || day.date.year != monthAnchor.year) {
-                                    monthAnchor = day.date.withDayOfMonth(1)
-                                }
                             },
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.Center,
