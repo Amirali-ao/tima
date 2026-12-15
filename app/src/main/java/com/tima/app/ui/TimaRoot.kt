@@ -60,7 +60,7 @@ fun TimaRoot(settings: AppSettings, viewModel: SettingsViewModel) {
                 }
                 dragDistance = 0f
             },
-            onHorizontalDragCancel = { dragDistance = 0f },
+            onDragCancel = { dragDistance = 0f },
         )
     } else Modifier
 
