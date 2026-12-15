@@ -10,7 +10,6 @@ import com.tima.app.data.db.EventEntity
 import com.tima.app.data.db.CategoryEntity
 import com.tima.app.data.db.TaskWithDetails
 import com.tima.app.domain.model.Priority
-import kotlinx.coroutines.flow.StateFlow
 import com.tima.app.data.repository.EventRepository
 import com.tima.app.data.repository.TaskRepository
 import kotlinx.coroutines.flow.SharingStarted
