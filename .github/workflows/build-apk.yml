@@ -74,7 +74,13 @@ jobs:
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
           EVENT: ${{ github.event_name }}
         run: |
-          if [ -n "$KEYSTORE_BASE64" ] && [ -n "$KEYSTORE_PASSWORD" ] && [ -n "$KEY_ALIAS" ] && [ -n "$KEY_PASSWORD" ]; then
+          # Report missing secret NAMES only; never print or persist secret values.
+          MISSING_SECRETS=""
+          [ -n "$KEYSTORE_BASE64" ] || MISSING_SECRETS="$MISSING_SECRETS KEYSTORE_BASE64"
+          [ -n "$KEYSTORE_PASSWORD" ] || MISSING_SECRETS="$MISSING_SECRETS KEYSTORE_PASSWORD"
+          [ -n "$KEY_ALIAS" ] || MISSING_SECRETS="$MISSING_SECRETS KEY_ALIAS"
+          [ -n "$KEY_PASSWORD" ] || MISSING_SECRETS="$MISSING_SECRETS KEY_PASSWORD"
+          if [ -z "$MISSING_SECRETS" ]; then
             echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/tima-release.jks"
             cat > keystore.properties <<PROPS
           storeFile=$RUNNER_TEMP/tima-release.jks
@@ -85,10 +91,10 @@ jobs:
             echo "Using the release keystore from repository secrets."
           else
             if [ "$EVENT" = "release" ]; then
-              echo "::error::A permanent production keystore is required before publishing a GitHub Release. Configure KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS and KEY_PASSWORD."
+              echo "::error::Missing required production signing secrets:$MISSING_SECRETS"
               exit 1
             fi
-            echo "::warning::No complete keystore secret set found. This APK is signed with a TEMPORARY key: it installs, but neither a normal update nor the in-app updater can replace it with a later build (Android requires the same signing key). Add the keystore secrets described in the README before publishing releases to real users."
+            echo "::warning::Missing production signing secrets:$MISSING_SECRETS. This non-release APK is signed with a TEMPORARY key: it installs, but neither a normal update nor the in-app updater can replace it with a later build (Android requires the same signing key)."
             mkdir -p ~/.android
             keytool -genkeypair -v -keystore ~/.android/debug.keystore -storepass android \
               -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 \
