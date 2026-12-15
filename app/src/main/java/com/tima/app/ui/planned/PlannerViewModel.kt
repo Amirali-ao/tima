@@ -7,8 +7,10 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.tima.app.TimaApp
 import com.tima.app.data.db.EventEntity
+import com.tima.app.data.db.CategoryEntity
 import com.tima.app.data.db.TaskWithDetails
 import com.tima.app.domain.model.Priority
+import kotlinx.coroutines.flow.StateFlow
 import com.tima.app.data.repository.EventRepository
 import com.tima.app.data.repository.TaskRepository
 import kotlinx.coroutines.flow.SharingStarted
@@ -21,6 +23,7 @@ class PlannerViewModel(
     private val tasks: TaskRepository,
     private val events: EventRepository,
 ) : ViewModel() {
+    val categories: StateFlow<List<CategoryEntity>> = tasks.categories.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
     val allTasks: StateFlow<List<TaskWithDetails>> =
         tasks.observeAllTasks().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
     val allEntries: StateFlow<List<EventEntity>> =
@@ -38,7 +41,7 @@ class PlannerViewModel(
 
     fun deleteEntry(id: Long) = viewModelScope.launch { events.delete(id) }
 
-    fun saveTask(existing: TaskWithDetails?, title: String, description: String, date: LocalDate) =
+    fun saveTask(existing: TaskWithDetails?, title: String, description: String, date: LocalDate, startMinute: Int?, endMinute: Int?, priority: Priority, categoryId: Long?) =
         viewModelScope.launch {
             tasks.saveTask(
                 id = existing?.task?.id,
@@ -46,10 +49,10 @@ class PlannerViewModel(
                 description = description,
                 notes = existing?.task?.notes.orEmpty(),
                 date = date,
-                startMinute = existing?.task?.startMinute,
-                endMinute = existing?.task?.endMinute,
-                priority = Priority.fromValue(existing?.task?.priority ?: Priority.MEDIUM.value),
-                categoryId = existing?.task?.categoryId,
+                startMinute = startMinute,
+                endMinute = endMinute,
+                priority = priority,
+                categoryId = categoryId,
                 reminderOffsets = existing?.reminders?.map { it.minutesBefore }?.toSet().orEmpty(),
             )
         }
