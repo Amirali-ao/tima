@@ -58,6 +58,11 @@
             android:exported="false" />
 
         <receiver
+            android:name=".platform.ReminderReceiver"
+            android:enabled="true"
+            android:exported="false" />
+
+        <receiver
             android:name=".platform.AlarmBootReceiver"
             android:enabled="true"
             android:exported="true">

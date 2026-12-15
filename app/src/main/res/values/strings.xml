@@ -64,6 +64,12 @@
     <string name="alarm_screen_subtitle">Exact alarms that keep working when TIMA is closed</string>
     <string name="alarm_add">Add alarm</string>
     <string name="alarm_task_toggle">Set an independent alarm for this task</string>
+    <string name="reminder_channel">Scheduled reminders</string>
+    <string name="reminder_channel_description">Ten-minute reminders for your scheduled tasks and events</string>
+    <string name="reminder_task_title">Upcoming task</string>
+    <string name="reminder_event_title">Upcoming event</string>
+    <string name="reminder_notification_text">%1$s starts in 10 minutes.</string>
+    <string name="reminder_notification_text_named">%1$s, %2$s starts in 10 minutes.</string>
     <string name="alarm_ringing_channel">Ringing alarms</string>
     <string name="alarm_ringing_description">Active TIMA alarm playback</string>
     <string name="alarm_ringing_text">Your alarm is ringing. Tap Stop when you are ready.</string>

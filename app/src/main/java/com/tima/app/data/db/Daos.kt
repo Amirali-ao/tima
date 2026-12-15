@@ -53,6 +53,9 @@ interface TaskDao {
     @Query("SELECT * FROM tasks WHERE id = :id")
     suspend fun get(id: Long): TaskEntity?
 
+    @Query("SELECT * FROM tasks")
+    suspend fun getAll(): List<TaskEntity>
+
     @Transaction
     @Query("SELECT * FROM tasks WHERE id = :id")
     suspend fun getDetails(id: Long): TaskWithDetails?
@@ -156,6 +159,9 @@ interface EventDao {
 
     @Query("SELECT * FROM events WHERE id = :id")
     suspend fun get(id: Long): EventEntity?
+
+    @Query("SELECT * FROM events")
+    suspend fun getAll(): List<EventEntity>
 
     @Query("SELECT * FROM events ORDER BY dateEpochDay, COALESCE(startMinute, 100000), id")
     fun observeAll(): Flow<List<EventEntity>>
