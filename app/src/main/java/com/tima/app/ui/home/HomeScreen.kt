@@ -87,7 +87,6 @@ import com.tima.app.ui.components.SectionHeader
 import com.tima.app.ui.components.TimaLogo
 import com.tima.app.ui.components.TimaSurface
 import com.tima.app.ui.theme.Radius
-import com.tima.app.ui.theme.TimaBlue
 import com.tima.app.ui.theme.TimaTheme
 import com.tima.app.ui.util.currentLocale
 import com.tima.app.ui.util.formatNumber
@@ -316,7 +315,7 @@ private fun HomeHeader(now: Long, settings: AppSettings, locale: Locale) {
         Text(time, style = MaterialTheme.typography.displayMedium, color = MaterialTheme.colorScheme.onBackground)
         Spacer(Modifier.height(4.dp))
         DateLine(if (persianFirst) persian else gregorian, MaterialTheme.colorScheme.primary, strong = true)
-        DateLine(if (persianFirst) gregorian else persian, TimaBlue.Accent, strong = false)
+        DateLine(if (persianFirst) gregorian else persian, MaterialTheme.colorScheme.tertiary, strong = false)
     }
 }
 
@@ -340,7 +339,7 @@ private fun ProgressHero(summary: DaySummary, locale: Locale) {
     Row(
         Modifier
             .fillMaxWidth()
-            .shadow(14.dp, shape, ambientColor = TimaBlue.Primary, spotColor = TimaBlue.Primary)
+            .shadow(14.dp, shape, ambientColor = MaterialTheme.colorScheme.primary, spotColor = MaterialTheme.colorScheme.primary)
             .clip(shape)
             .background(Brush.linearGradient(gradient))
             .drawBehind {
