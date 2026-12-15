@@ -2,13 +2,13 @@ package com.tima.app.core
 
 import android.icu.text.SimpleDateFormat
 import android.icu.util.Calendar
+import android.icu.util.TimeZone
 import android.icu.util.ULocale
 import com.tima.app.domain.model.CalendarType
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
 import java.util.Date
-import java.util.TimeZone
 
 data class CalendarDay(
     val date: LocalDate,

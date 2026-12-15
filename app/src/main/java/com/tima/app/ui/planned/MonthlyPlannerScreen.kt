@@ -54,7 +54,7 @@ import com.tima.app.core.CalendarMath
 import com.tima.app.core.LanguageManager
 import com.tima.app.data.db.EventEntity
 import com.tima.app.domain.model.CalendarType
-import com.tima.app.domain.model.TaskWithDetails
+import com.tima.app.data.db.TaskWithDetails
 import com.tima.app.ui.components.ScreenHeader
 import java.time.LocalDate
 import java.time.LocalTime
