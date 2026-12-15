@@ -250,6 +250,11 @@
     <string name="reminders_empty_title">یادآوری پیش‌رویی وجود ندارد</string>
     <string name="reminders_empty_body">برای مشاهده یادآوری، یک کار یا رویداد زمان‌دار اضافه کنید.</string>
     <string name="reminders_open_tasks">رفتن به کارها</string>
+    <string name="reminders_lead_settings">زمان پیش‌آگاهی یادآورها (دقیقه)</string>
+    <string name="reminders_daily_lead">یادآورهای روزانه</string>
+    <string name="reminders_monthly_lead">یادآورهای ماهانه</string>
+    <string name="reminders_yearly_lead">یادآورهای سالانه</string>
+    <string name="reminders_minutes_range">۰ تا %1$d دقیقه</string>
     <string name="reminders_count">%1$d یادآوری پیش‌رو</string>
     <string name="reminders_at_time">یادآوری %1$s · فعالیت %2$s</string>
 </resources>

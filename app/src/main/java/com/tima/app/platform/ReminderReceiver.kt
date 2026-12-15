@@ -28,6 +28,7 @@ class ReminderReceiver : BroadcastReceiver() {
         val kind = intent.getStringExtra(ReminderScheduler.EXTRA_KIND) ?: return
         val id = intent.getLongExtra(ReminderScheduler.EXTRA_ID, -1L)
         val expectedActivityAt = intent.getLongExtra(ReminderScheduler.EXTRA_ACTIVITY_AT, -1L)
+        val leadMinutes = intent.getLongExtra(ReminderScheduler.EXTRA_LEAD_MINUTES, ReminderTimeCalculator.DEFAULT_LEAD_MINUTES)
         if (id <= 0L || expectedActivityAt <= 0L) return
         val pending = goAsync()
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
@@ -41,6 +42,7 @@ class ReminderReceiver : BroadcastReceiver() {
                     ReminderScheduler.KIND_TASK -> {
                         val task = database.taskDao().get(id) ?: return@launch
                         if (task.isCompleted || task.startMinute == null) return@launch
+                        if (database.reminderDao().getForTask(id).none { it.enabled }) return@launch
                         title = task.title
                         customMessage = database.alarmDao().forTask(id).firstOrNull()?.label.orEmpty()
                         actualActivityAt = activityTime(task.dateEpochDay, task.startMinute)
@@ -61,7 +63,7 @@ class ReminderReceiver : BroadcastReceiver() {
                 synchronized(DELIVERY_LOCK) {
                     if (delivered.getBoolean(deliveryKey, false)) return@synchronized
                     if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) return@synchronized
-                    if (postNotification(context, id, kind, title, userName, customMessage)) {
+                    if (postNotification(context, id, kind, title, userName, customMessage, leadMinutes)) {
                         delivered.edit().putBoolean(deliveryKey, true).apply()
                     }
                 }
@@ -76,7 +78,7 @@ class ReminderReceiver : BroadcastReceiver() {
         LocalDate.ofEpochDay(epochDay).atTime(LocalTime.of(minute / 60, minute % 60))
             .atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
 
-    private fun postNotification(context: Context, id: Long, kind: String, title: String, userName: String, customMessage: String): Boolean {
+    private fun postNotification(context: Context, id: Long, kind: String, title: String, userName: String, customMessage: String, leadMinutes: Long): Boolean {
         val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && manager.getNotificationChannel(CHANNEL_ID) == null) {
             manager.createNotificationChannel(
@@ -87,9 +89,9 @@ class ReminderReceiver : BroadcastReceiver() {
         }
         val message = customMessage.ifBlank { title }
         val content = if (userName.isBlank()) {
-            context.getString(R.string.reminder_notification_text, message)
+            context.getString(R.string.reminder_notification_text, message, leadMinutes)
         } else {
-            context.getString(R.string.reminder_notification_text_named, userName, message)
+            context.getString(R.string.reminder_notification_text_named, userName, message, leadMinutes)
         }
         val open = PendingIntent.getActivity(
             context, 42001,

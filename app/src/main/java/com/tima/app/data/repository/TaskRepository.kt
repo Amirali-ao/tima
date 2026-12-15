@@ -9,7 +9,6 @@ import com.tima.app.data.db.TimaDatabase
 import com.tima.app.domain.model.DefaultCategories
 import com.tima.app.domain.model.Priority
 import com.tima.app.platform.ReminderScheduler
-import com.tima.app.platform.ReminderTimeCalculator
 import kotlinx.coroutines.flow.Flow
 import java.time.LocalDate
 
@@ -60,7 +59,7 @@ class TaskRepository(private val database: TimaDatabase, private val reminderSch
         val saved = tasks.get(savedId)
         val activeOffsets = reminders.getForTask(savedId).filter { it.enabled }.map { it.minutesBefore }
         if (saved != null && activeOffsets.isNotEmpty()) {
-            reminderScheduler.scheduleTask(saved, activeOffsets.maxOrNull()?.toLong() ?: ReminderTimeCalculator.DEFAULT_LEAD_MINUTES)
+            reminderScheduler.scheduleTask(saved)
         } else reminderScheduler.cancelTask(savedId)
         return savedId
     }
@@ -71,7 +70,7 @@ class TaskRepository(private val database: TimaDatabase, private val reminderSch
         if (completed) reminderScheduler.cancelTask(id) else {
             val enabled = reminders.getForTask(id).filter { it.enabled }
             val task = tasks.get(id)
-            if (task != null && enabled.isNotEmpty()) reminderScheduler.scheduleTask(task, enabled.maxOf { it.minutesBefore }.toLong())
+            if (task != null && enabled.isNotEmpty()) reminderScheduler.scheduleTask(task)
         }
     }
     suspend fun deleteTask(id: Long) { reminderScheduler.cancelTask(id); tasks.delete(id) }

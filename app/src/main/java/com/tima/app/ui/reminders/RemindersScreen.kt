@@ -23,6 +23,9 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.ui.text.input.KeyboardOptions
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -41,6 +44,7 @@ import com.tima.app.core.LanguageManager
 import com.tima.app.core.TimaDates
 import com.tima.app.data.db.TaskWithDetails
 import com.tima.app.domain.model.CalendarType
+import com.tima.app.domain.model.AppSettings
 import com.tima.app.ui.planned.PlannerViewModel
 import com.tima.app.ui.tasks.TasksViewModel
 import com.tima.app.platform.ReminderTimeCalculator
@@ -64,6 +68,10 @@ fun RemindersScreen(
     plannerViewModel: PlannerViewModel,
     calendarType: CalendarType,
     use24Hour: Boolean,
+    settings: AppSettings,
+    onDailyLeadChange: (Int) -> Unit,
+    onMonthlyLeadChange: (Int) -> Unit,
+    onYearlyLeadChange: (Int) -> Unit,
     onBack: () -> Unit,
     onOpenTasks: () -> Unit,
 ) {
@@ -81,10 +89,10 @@ fun RemindersScreen(
         val zone = ZoneId.systemDefault()
         val taskRows = tasks.mapNotNull { item ->
             val minute = item.task.startMinute ?: return@mapNotNull null
-            if (item.task.isCompleted) return@mapNotNull null
+            if (item.task.isCompleted || item.reminders.none { it.enabled }) return@mapNotNull null
             val activityAt = LocalDate.ofEpochDay(item.task.dateEpochDay).atTime(minute / 60, minute % 60)
                 .atZone(zone).toInstant().toEpochMilli()
-            val reminderAt = ReminderTimeCalculator.reminderAtMillis(activityAt)
+            val reminderAt = ReminderTimeCalculator.reminderAtMillis(activityAt, settings.dailyReminderLeadMinutes.toLong())
             if (reminderAt < now) return@mapNotNull null
             val message = item.alarms.firstOrNull()?.label
                 ?.takeIf { it.isNotBlank() && it != item.task.title } ?: item.task.title
@@ -108,6 +116,38 @@ fun RemindersScreen(
             Column(Modifier.weight(1f)) {
                 Text(stringResource(R.string.reminders_title), style = MaterialTheme.typography.headlineMedium)
                 Text(stringResource(R.string.reminders_subtitle), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+        Card(
+            Modifier.fillMaxWidth().padding(bottom = 12.dp),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+        ) {
+            Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(stringResource(R.string.reminders_lead_settings), style = MaterialTheme.typography.titleSmall)
+                OutlinedTextField(
+                    value = settings.dailyReminderLeadMinutes.toString(),
+                    onValueChange = { it.toIntOrNull()?.takeIf { value -> value in 0..1440 }?.let(onDailyLeadChange) },
+                    label = { Text(stringResource(R.string.reminders_daily_lead)) },
+                    supportingText = { Text(stringResource(R.string.reminders_minutes_range, 1440)) },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    singleLine = true, modifier = Modifier.fillMaxWidth(),
+                )
+                OutlinedTextField(
+                    value = settings.monthlyReminderLeadMinutes.toString(),
+                    onValueChange = { it.toIntOrNull()?.takeIf { value -> value in 0..43200 }?.let(onMonthlyLeadChange) },
+                    label = { Text(stringResource(R.string.reminders_monthly_lead)) },
+                    supportingText = { Text(stringResource(R.string.reminders_minutes_range, 43200)) },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    singleLine = true, modifier = Modifier.fillMaxWidth(),
+                )
+                OutlinedTextField(
+                    value = settings.yearlyReminderLeadMinutes.toString(),
+                    onValueChange = { it.toIntOrNull()?.takeIf { value -> value in 0..525600 }?.let(onYearlyLeadChange) },
+                    label = { Text(stringResource(R.string.reminders_yearly_lead)) },
+                    supportingText = { Text(stringResource(R.string.reminders_minutes_range, 525600)) },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    singleLine = true, modifier = Modifier.fillMaxWidth(),
+                )
             }
         }
         if (rows.isEmpty()) {

@@ -27,6 +27,9 @@ class SettingsViewModel(private val repository: SettingsRepository) : ViewModel(
     fun setCalendarType(type: CalendarType) = viewModelScope.launch { repository.setCalendarType(type) }
     fun setUse24Hour(value: Boolean) = viewModelScope.launch { repository.setUse24Hour(value) }
     fun setUserName(name: String) = viewModelScope.launch { repository.setUserName(name) }
+    fun setDailyReminderLeadMinutes(value: Int) = viewModelScope.launch { repository.setDailyReminderLeadMinutes(value) }
+    fun setMonthlyReminderLeadMinutes(value: Int) = viewModelScope.launch { repository.setMonthlyReminderLeadMinutes(value) }
+    fun setYearlyReminderLeadMinutes(value: Int) = viewModelScope.launch { repository.setYearlyReminderLeadMinutes(value) }
 
     companion object {
         val Factory = viewModelFactory {

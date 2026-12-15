@@ -253,6 +253,11 @@
     <string name="reminders_empty_title">No upcoming reminders</string>
     <string name="reminders_empty_body">Add a task or timed event to see its reminder here.</string>
     <string name="reminders_open_tasks">Open tasks</string>
+    <string name="reminders_lead_settings">Reminder lead times (minutes)</string>
+    <string name="reminders_daily_lead">Daily reminders</string>
+    <string name="reminders_monthly_lead">Monthly reminders</string>
+    <string name="reminders_yearly_lead">Yearly reminders</string>
+    <string name="reminders_minutes_range">0–%1$d minutes</string>
     <string name="reminders_count">%1$d upcoming reminders</string>
     <string name="reminders_at_time">Reminder %1$s · Activity %2$s</string>
 </resources>

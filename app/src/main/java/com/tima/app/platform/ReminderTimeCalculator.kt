@@ -8,5 +8,5 @@ object ReminderTimeCalculator {
     fun reminderAtMillis(activityAtMillis: Long): Long = reminderAtMillis(activityAtMillis, DEFAULT_LEAD_MINUTES)
 
     fun reminderAtMillis(activityAtMillis: Long, leadMinutes: Long): Long =
-        activityAtMillis - leadMinutes.coerceIn(0L, 7L * 24L * 60L) * 60_000L
+        activityAtMillis - leadMinutes.coerceIn(0L, 365L * 24L * 60L) * 60_000L
 }
