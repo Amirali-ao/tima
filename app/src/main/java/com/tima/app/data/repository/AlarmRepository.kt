@@ -64,6 +64,42 @@ class AlarmRepository(
         alarms.delete(id)
     }
 
+    /** Creates or updates the independent alarm linked to a task. */
+    suspend fun saveTaskAlarm(taskId: Long, hour: Int, minute: Int, soundId: String = "classic", vibrate: Boolean = true) {
+        require(hour in 0..23 && minute in 0..59)
+        val task = database.taskDao().get(taskId) ?: return
+        val previous = alarms.forTask(taskId).firstOrNull()
+        val alarm = AlarmEntity(
+            id = previous?.id ?: 0,
+            taskId = taskId,
+            label = task.title,
+            hour = hour,
+            minute = minute,
+            dateEpochDay = task.dateEpochDay,
+            repeatMask = 0,
+            enabled = true,
+            soundId = soundId,
+            vibrate = vibrate,
+            snoozeMinutes = previous?.snoozeMinutes ?: 10,
+            volumePercent = previous?.volumePercent ?: 100,
+            createdAt = previous?.createdAt ?: System.currentTimeMillis(),
+        )
+        val id = if (previous == null) alarms.insert(alarm) else {
+            alarms.update(alarm)
+            alarm.id
+        }
+        scheduler.schedule(alarm.copy(id = id))
+    }
+
+    suspend fun deleteTaskAlarms(taskId: Long) {
+        alarms.forTask(taskId).forEach { scheduler.cancel(it.id) }
+        alarms.deleteForTask(taskId)
+    }
+
+    suspend fun rescheduleTaskAlarms(taskId: Long) {
+        alarms.forTask(taskId).filter { it.enabled }.forEach(scheduler::schedule)
+    }
+
     suspend fun rescheduleEnabled() {
         alarms.getEnabled().forEach(scheduler::schedule)
     }
