@@ -11,6 +11,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -24,6 +28,8 @@ import com.tima.app.ui.navigation.Routes
 import com.tima.app.ui.navigation.TimaNavHost
 import com.tima.app.ui.navigation.TopLevel
 import com.tima.app.ui.settings.SettingsViewModel
+import com.tima.app.domain.model.ThemeMode
+import com.tima.app.ui.theme.SakuraPetalOverlay
 
 @Composable
 fun TimaRoot(settings: AppSettings, viewModel: SettingsViewModel) {
@@ -35,6 +41,28 @@ fun TimaRoot(settings: AppSettings, viewModel: SettingsViewModel) {
     val entry by navController.currentBackStackEntryAsState()
     val route = entry?.destination?.route
     val showBar = route != null && route in TopLevel.routes
+    val selectedTopLevel = TopLevel.entries.indexOfFirst { it.route == route }
+    val swipeModifier = if (selectedTopLevel >= 0) Modifier.pointerInput(route) {
+        var dragDistance = 0f
+        detectHorizontalDragGestures(
+            onHorizontalDrag = { _, amount -> dragDistance += amount },
+            onDragEnd = {
+                val destinationIndex = when {
+                    dragDistance < -90f -> (selectedTopLevel + 1).coerceAtMost(TopLevel.entries.lastIndex)
+                    dragDistance > 90f -> (selectedTopLevel - 1).coerceAtLeast(0)
+                    else -> selectedTopLevel
+                }
+                if (destinationIndex != selectedTopLevel) {
+                    navController.navigate(TopLevel.entries[destinationIndex].route) {
+                        popUpTo(Routes.HOME) { inclusive = false }
+                        launchSingleTop = true
+                    }
+                }
+                dragDistance = 0f
+            },
+            onHorizontalDragCancel = { dragDistance = 0f },
+        )
+    } else Modifier
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -56,6 +84,11 @@ fun TimaRoot(settings: AppSettings, viewModel: SettingsViewModel) {
             }
         },
     ) { inner ->
-        TimaNavHost(navController, settings, viewModel, tasksViewModel, plannerViewModel, alarmViewModel, productivityViewModel, Modifier.padding(inner))
+        Box(Modifier.padding(inner).fillMaxSize().then(swipeModifier)) {
+            TimaNavHost(navController, settings, viewModel, tasksViewModel, plannerViewModel, alarmViewModel, productivityViewModel, Modifier.fillMaxSize())
+            if (settings.themeMode == ThemeMode.SAKURA) {
+                SakuraPetalOverlay(Modifier.fillMaxSize())
+            }
+        }
     }
 }
