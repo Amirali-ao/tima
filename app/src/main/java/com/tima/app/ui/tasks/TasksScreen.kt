@@ -295,8 +295,15 @@ private fun TaskCard(item: TaskWithDetails, toggle: () -> Unit, edit: () -> Unit
                 Text(task.title, style = MaterialTheme.typography.titleSmall,
                     color = if (task.isCompleted) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface)
                 val detail = buildString {
-                    item.category?.let { append(it.name) }
-                    if (task.endMinute != null) append(" · %02d:%02d".format(task.endMinute / 60, task.endMinute % 60))
+                    task.startMinute?.let { append("%02d:%02d".format(it / 60, it % 60)) }
+                    if (task.endMinute != null) {
+                        if (isNotEmpty()) append(" – ")
+                        append("%02d:%02d".format(task.endMinute / 60, task.endMinute % 60))
+                    }
+                    item.category?.let { category ->
+                        if (isNotEmpty()) append(" · ")
+                        append(category.name)
+                    }
                 }
                 if (detail.isNotBlank()) Text(detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 if (task.description.isNotBlank()) Text(task.description, style = MaterialTheme.typography.bodySmall, maxLines = 1)
