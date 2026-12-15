@@ -1,1 +1,0 @@
-Calendar grid weekday alignment regression is covered by setting ICU calendar to day one before calculating leading cells.
