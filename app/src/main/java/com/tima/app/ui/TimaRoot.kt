@@ -85,10 +85,10 @@ fun TimaRoot(settings: AppSettings, viewModel: SettingsViewModel) {
         },
     ) { inner ->
         Box(Modifier.padding(inner).fillMaxSize().then(swipeModifier)) {
-            TimaNavHost(navController, settings, viewModel, tasksViewModel, plannerViewModel, alarmViewModel, productivityViewModel, Modifier.fillMaxSize())
             if (settings.themeMode == ThemeMode.SAKURA) {
                 SakuraPetalOverlay(Modifier.fillMaxSize())
             }
+            TimaNavHost(navController, settings, viewModel, tasksViewModel, plannerViewModel, alarmViewModel, productivityViewModel, Modifier.fillMaxSize())
         }
     }
 }
