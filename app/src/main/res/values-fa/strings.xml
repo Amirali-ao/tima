@@ -62,6 +62,11 @@
     <string name="calendar_today">امروز</string>
     <string name="planner_day_summary">%1$d کار · %2$d مورد</string>
     <string name="planner_add">افزودن</string>
+    <string name="planner_add_task">افزودن کار</string>
+    <string name="planner_add_entry">افزودن مورد</string>
+    <string name="planner_new_task">کار جدید</string>
+    <string name="planner_edit_task">ویرایش کار</string>
+    <string name="planner_description">توضیحات</string>
     <string name="planner_empty_day">برای این روز هنوز برنامه‌ای ثبت نشده است.</string>
     <string name="planner_task_done">کار انجام‌شده</string>
     <string name="planner_task_open">کار باز</string>
