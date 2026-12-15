@@ -1,0 +1,1 @@
+Planner UI delegates timed-entry range validation to PlannerTime.isValidRange.
