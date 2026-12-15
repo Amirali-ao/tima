@@ -16,7 +16,8 @@ class CalendarPlatformInstrumentedTest {
         val firstDay = LocalDate.of(2025, 3, 21)
         val month = CalendarMath.month(firstDay, CalendarType.PERSIAN, "fa")
         assertTrue(month.title.contains("فروردین"))
-        assertTrue(month.days.any { it?.date == firstDay && it.dayNumber == "1" })
+        assertTrue(month.days.any { it?.date == firstDay && it.dayNumber in setOf("1", "۱") })
+        assertTrue(CalendarMath.displayDate(firstDay, CalendarType.PERSIAN, "fa").contains("فروردین"))
     }
 
     @Test

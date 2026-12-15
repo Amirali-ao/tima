@@ -76,8 +76,8 @@ object CalendarMath {
 
     fun displayDate(date: LocalDate, type: CalendarType, languageTag: String): String {
         val pattern = "EEEE d MMMM y"
-        return SimpleDateFormat(pattern, locale(languageTag, type)).format(
-            Date(date.atStartOfDay().toInstant(ZoneOffset.UTC).toEpochMilli()),
-        )
+        return SimpleDateFormat(pattern, locale(languageTag, type)).apply {
+            timeZone = TimeZone.getTimeZone("UTC")
+        }.format(Date(date.atStartOfDay().toInstant(ZoneOffset.UTC).toEpochMilli()))
     }
 }
