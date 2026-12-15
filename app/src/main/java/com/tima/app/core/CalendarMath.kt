@@ -40,8 +40,10 @@ object CalendarMath {
         val dayFormatter = SimpleDateFormat("d", locale(languageTag, type))
         val title = formatter.format(Date(cal.timeInMillis))
         val count = cal.getActualMaximum(Calendar.DAY_OF_MONTH)
-        // Monday-first grid, independent of the device's first-day-of-week preference.
-        val leading = (cal.get(Calendar.DAY_OF_WEEK) + 5) % 7
+        // Respect the calendar locale: Persian calendars commonly start on Saturday,
+        // while English locales may start on Sunday or Monday.
+        val firstDayOfWeek = cal.firstDayOfWeek
+        val leading = (cal.get(Calendar.DAY_OF_WEEK) - firstDayOfWeek + 7) % 7
         val days = MutableList<CalendarDay?>(leading) { null }
         for (day in 1..count) {
             cal.set(Calendar.DAY_OF_MONTH, day)
@@ -51,8 +53,9 @@ object CalendarMath {
         }
         while (days.size % 7 != 0) days += null
         val weekdayFormatter = SimpleDateFormat("EEEEE", locale(languageTag, type))
+        val firstDayOffsetFromMonday = (firstDayOfWeek + 5) % 7
         val weekdayLabels = (0..6).map { offset ->
-            val weekday = LocalDate.of(2024, 1, 1).plusDays(offset.toLong())
+            val weekday = LocalDate.of(2024, 1, 1).plusDays(((firstDayOffsetFromMonday + offset) % 7).toLong())
             weekdayFormatter.format(Date(weekday.atStartOfDay().toInstant(ZoneOffset.UTC).toEpochMilli()))
         }
         return CalendarMonth(title, weekdayLabels, days)
