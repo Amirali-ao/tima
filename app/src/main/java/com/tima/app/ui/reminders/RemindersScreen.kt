@@ -43,6 +43,7 @@ import com.tima.app.data.db.TaskWithDetails
 import com.tima.app.domain.model.CalendarType
 import com.tima.app.ui.planned.PlannerViewModel
 import com.tima.app.ui.tasks.TasksViewModel
+import com.tima.app.platform.ReminderTimeCalculator
 import kotlinx.coroutines.delay
 import java.time.LocalDate
 import java.time.ZoneId
@@ -82,7 +83,7 @@ fun RemindersScreen(
             if (item.task.isCompleted) return@mapNotNull null
             val activityAt = LocalDate.ofEpochDay(item.task.dateEpochDay).atTime(minute / 60, minute % 60)
                 .atZone(zone).toInstant().toEpochMilli()
-            val reminderAt = activityAt - 10 * 60_000L
+            val reminderAt = ReminderTimeCalculator.reminderAtMillis(activityAt)
             if (reminderAt < now) return@mapNotNull null
             val message = item.alarms.firstOrNull()?.label
                 ?.takeIf { it.isNotBlank() && it != item.task.title } ?: item.task.title

@@ -73,6 +73,7 @@ import com.tima.app.data.db.EventEntity
 import com.tima.app.ui.tasks.TasksViewModel
 import com.tima.app.ui.alarms.AlarmViewModel
 import com.tima.app.platform.AlarmTimeCalculator
+import com.tima.app.platform.ReminderTimeCalculator
 import com.tima.app.ui.planned.PlannerViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.tima.app.domain.model.AppSettings
@@ -284,7 +285,7 @@ private fun HomeEntryRow(entry: EventEntity) {
 
 private fun reminderAtMillis(epochDay: Long, startMinute: Int): Long =
     LocalDate.ofEpochDay(epochDay).atTime(startMinute / 60, startMinute % 60)
-        .minusMinutes(10).atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()
+        .minusMinutes(ReminderTimeCalculator.LEAD_MINUTES).atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()
 
 @Composable
 private fun HomeHeader(now: Long, settings: AppSettings, locale: Locale) {
