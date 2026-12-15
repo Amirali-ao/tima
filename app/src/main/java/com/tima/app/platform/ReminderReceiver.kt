@@ -55,10 +55,10 @@ class ReminderReceiver : BroadcastReceiver() {
 
                 val deliveryKey = "$kind:$id:$expectedActivityAt"
                 val delivered = context.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE)
+                val userName = SettingsRepository(context).settings.first().userName
                 synchronized(DELIVERY_LOCK) {
                     if (delivered.getBoolean(deliveryKey, false)) return@synchronized
                     if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) return@synchronized
-                    val userName = SettingsRepository(context).settings.first().userName
                     if (postNotification(context, id, kind, title, userName)) {
                         delivered.edit().putBoolean(deliveryKey, true).apply()
                     }

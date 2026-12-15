@@ -23,7 +23,7 @@ class ReminderScheduler(context: Context) {
             cancelTask(task.id)
             return
         }
-        schedule(KIND_TASK, task.id, task.title, task.dateEpochDay, task.startMinute)
+        schedule(KIND_TASK, task.id, task.dateEpochDay, task.startMinute)
     }
 
     fun scheduleEvent(event: EventEntity) {
@@ -31,7 +31,7 @@ class ReminderScheduler(context: Context) {
             cancelEvent(event.id)
             return
         }
-        schedule(KIND_EVENT, event.id, event.title, event.dateEpochDay, event.startMinute)
+        schedule(KIND_EVENT, event.id, event.dateEpochDay, event.startMinute)
     }
 
     fun cancelTask(id: Long) = cancel(KIND_TASK, id)
@@ -43,7 +43,7 @@ class ReminderScheduler(context: Context) {
         database.eventDao().getAll().forEach(::scheduleEvent)
     }
 
-    private fun schedule(kind: String, id: Long, title: String, epochDay: Long, startMinute: Int) {
+    private fun schedule(kind: String, id: Long, epochDay: Long, startMinute: Int) {
         cancel(kind, id)
         if (!exactAlarms.canScheduleExactAlarms()) return
         if (startMinute !in 0..1439) return
@@ -51,14 +51,13 @@ class ReminderScheduler(context: Context) {
             .atTime(LocalTime.of(startMinute / 60, startMinute % 60))
             .atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
         val reminderAt = ReminderTimeCalculator.reminderAtMillis(activityAt)
-        if (reminderAt <= System.currentTimeMillis()) return
+        if (reminderAt < System.currentTimeMillis()) return
 
         val intent = Intent(appContext, ReminderReceiver::class.java)
             .setAction(ACTION_REMIND)
             .setData(Uri.parse("tima://reminder/$kind/$id"))
             .putExtra(EXTRA_KIND, kind)
             .putExtra(EXTRA_ID, id)
-            .putExtra(EXTRA_TITLE, title)
             .putExtra(EXTRA_ACTIVITY_AT, activityAt)
         val operation = PendingIntent.getBroadcast(
             appContext,
@@ -87,7 +86,6 @@ class ReminderScheduler(context: Context) {
         const val ACTION_REMIND = "com.tima.app.action.REMIND"
         const val EXTRA_KIND = "reminder_kind"
         const val EXTRA_ID = "reminder_id"
-        const val EXTRA_TITLE = "reminder_title"
         const val EXTRA_ACTIVITY_AT = "reminder_activity_at"
         const val KIND_TASK = "task"
         const val KIND_EVENT = "event"
