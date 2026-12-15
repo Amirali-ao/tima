@@ -56,13 +56,26 @@ fun TimaNavHost(
         startDestination = Routes.SPLASH,
         modifier = modifier,
         enterTransition = {
-            if (isTop(initialState) && isTop(targetState)) fadeIn(tween(260))
-            else fadeIn(tween(300)) + slideIntoContainer(
+            if (isTop(initialState) && isTop(targetState)) {
+                val from = TopLevel.entries.indexOfFirst { it.route == initialState.destination.route }
+                val to = TopLevel.entries.indexOfFirst { it.route == targetState.destination.route }
+                slideIntoContainer(
+                    if (to >= from) AnimatedContentTransitionScope.SlideDirection.Start else AnimatedContentTransitionScope.SlideDirection.End,
+                    tween(300),
+                ) + fadeIn(tween(180))
+            } else fadeIn(tween(300)) + slideIntoContainer(
                 AnimatedContentTransitionScope.SlideDirection.Start, tween(340), initialOffset = { it / 7 },
             )
         },
         exitTransition = {
-            if (isTop(initialState) && isTop(targetState)) fadeOut(tween(160)) else fadeOut(tween(220))
+            if (isTop(initialState) && isTop(targetState)) {
+                val from = TopLevel.entries.indexOfFirst { it.route == initialState.destination.route }
+                val to = TopLevel.entries.indexOfFirst { it.route == targetState.destination.route }
+                slideOutOfContainer(
+                    if (to >= from) AnimatedContentTransitionScope.SlideDirection.Start else AnimatedContentTransitionScope.SlideDirection.End,
+                    tween(300),
+                ) + fadeOut(tween(160))
+            } else fadeOut(tween(220))
         },
         popEnterTransition = { fadeIn(tween(300)) },
         popExitTransition = {
