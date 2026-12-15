@@ -94,6 +94,7 @@ fun TimaNavHost(
                 settings = settings,
                 tasksViewModel = tasksViewModel,
                 plannerViewModel = plannerViewModel,
+                alarmViewModel = alarmViewModel,
                 onAddTask = { open(Routes.ADD_TASK) },
                 onOpenDaily = { open(Routes.DAILY) },
                 onOpenAlarms = { open(Routes.ALARMS) },

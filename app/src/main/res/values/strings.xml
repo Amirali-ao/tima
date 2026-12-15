@@ -245,4 +245,5 @@
     <string name="tasks_save">Save task</string>
     <string name="tasks_delete">Delete</string>
     <string name="tasks_cancel">Cancel</string>
+    <string name="home_reminder_count">%1$d scheduled</string>
 </resources>

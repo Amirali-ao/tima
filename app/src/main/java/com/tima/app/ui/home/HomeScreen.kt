@@ -71,6 +71,8 @@ import com.tima.app.core.CalendarMath
 import com.tima.app.data.db.TaskWithDetails
 import com.tima.app.data.db.EventEntity
 import com.tima.app.ui.tasks.TasksViewModel
+import com.tima.app.ui.alarms.AlarmViewModel
+import com.tima.app.platform.AlarmTimeCalculator
 import com.tima.app.ui.planned.PlannerViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.tima.app.domain.model.AppSettings
@@ -102,6 +104,7 @@ fun HomeScreen(
     settings: AppSettings,
     tasksViewModel: TasksViewModel,
     plannerViewModel: PlannerViewModel,
+    alarmViewModel: AlarmViewModel,
     onAddTask: () -> Unit,
     onOpenDaily: () -> Unit,
     onOpenAlarms: () -> Unit,
@@ -119,6 +122,26 @@ fun HomeScreen(
     val todayTasks by remember(today) { tasksViewModel.observeDay(today) }.collectAsStateWithLifecycle(initialValue = emptyList())
     val selectedTasks by remember(selectedDate) { tasksViewModel.observeDay(selectedDate) }.collectAsStateWithLifecycle(initialValue = emptyList())
     val entries by plannerViewModel.allEntries.collectAsStateWithLifecycle()
+    val allTasks by tasksViewModel.allTasks.collectAsStateWithLifecycle()
+    val alarms by alarmViewModel.alarms.collectAsStateWithLifecycle()
+    val nextAlarmAt = remember(alarms, now) {
+        alarms.asSequence().filter { it.enabled }
+            .mapNotNull { AlarmTimeCalculator.nextTriggerMillis(it, now) }
+            .minOrNull()
+    }
+    val alarmSummary = nextAlarmAt?.let { TimaDates.time(it, locale.language, settings.use24Hour) }
+        ?: stringResource(R.string.home_no_alarm)
+    val reminderCount = remember(allTasks, entries, now) {
+        val taskCount = allTasks.count { item ->
+            !item.task.isCompleted && item.task.startMinute?.let { reminderAtMillis(item.task.dateEpochDay, it) >= now } == true
+        }
+        val eventCount = entries.count { event ->
+            event.kind != 1 && event.startMinute?.let { reminderAtMillis(event.dateEpochDay, it) >= now } == true
+        }
+        taskCount + eventCount
+    }
+    val remindersSummary = if (reminderCount == 0) stringResource(R.string.home_no_reminders)
+        else stringResource(R.string.home_reminder_count, reminderCount)
     val selectedEntries = entries.filter {
         val lastDay = it.endDateEpochDay ?: it.dateEpochDay
         selectedDate.toEpochDay() in it.dateEpochDay..lastDay
@@ -139,8 +162,8 @@ fun HomeScreen(
             item(key = "tiles") {
                 Reveal(2) {
                     Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                        InfoTile(Modifier.weight(1f), Icons.Rounded.Alarm, R.string.home_next_alarm, R.string.home_no_alarm, onOpenAlarms)
-                        InfoTile(Modifier.weight(1f), Icons.Rounded.NotificationsActive, R.string.home_reminders, R.string.home_no_reminders, onOpenReminders)
+                        InfoTile(Modifier.weight(1f), Icons.Rounded.Alarm, R.string.home_next_alarm, alarmSummary, onOpenAlarms)
+                        InfoTile(Modifier.weight(1f), Icons.Rounded.NotificationsActive, R.string.home_reminders, remindersSummary, onOpenReminders)
                     }
                 }
             }
@@ -252,6 +275,10 @@ private fun HomeEntryRow(entry: EventEntity) {
     }
 }
 
+private fun reminderAtMillis(epochDay: Long, startMinute: Int): Long =
+    LocalDate.ofEpochDay(epochDay).atTime(startMinute / 60, startMinute % 60)
+        .minusMinutes(10).atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()
+
 @Composable
 private fun HomeHeader(now: Long, settings: AppSettings, locale: Locale) {
     val lang = locale.language
@@ -362,7 +389,7 @@ private fun InfoTile(
     modifier: Modifier,
     icon: ImageVector,
     @StringRes title: Int,
-    @StringRes empty: Int,
+    value: String,
     onClick: () -> Unit,
 ) {
     TimaSurface(modifier, shape = RoundedCornerShape(Radius.Large), onClick = onClick) {
@@ -371,7 +398,7 @@ private fun InfoTile(
             Spacer(Modifier.height(14.dp))
             Text(stringResource(title), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.height(2.dp))
-            Text(stringResource(empty), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
+            Text(value, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
         }
     }
 }
