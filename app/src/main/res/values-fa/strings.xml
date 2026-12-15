@@ -67,6 +67,12 @@
     <string name="planner_new_task">کار جدید</string>
     <string name="planner_edit_task">ویرایش کار</string>
     <string name="planner_description">توضیحات</string>
+    <string name="planner_category">دسته‌بندی</string>
+    <string name="planner_no_category">بدون دسته‌بندی</string>
+    <string name="planner_priority">اولویت</string>
+    <string name="priority_high">زیاد</string>
+    <string name="priority_medium">متوسط</string>
+    <string name="priority_low">کم</string>
     <string name="planner_empty_day">برای این روز هنوز برنامه‌ای ثبت نشده است.</string>
     <string name="planner_task_done">کار انجام‌شده</string>
     <string name="planner_task_open">کار باز</string>

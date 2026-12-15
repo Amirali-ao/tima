@@ -68,6 +68,12 @@
     <string name="planner_new_task">New task</string>
     <string name="planner_edit_task">Edit task</string>
     <string name="planner_description">Description</string>
+    <string name="planner_category">Category</string>
+    <string name="planner_no_category">No category</string>
+    <string name="planner_priority">Priority</string>
+    <string name="priority_high">High</string>
+    <string name="priority_medium">Medium</string>
+    <string name="priority_low">Low</string>
     <string name="planner_empty_day">Nothing planned for this day yet.</string>
     <string name="planner_task_done">Completed task</string>
     <string name="planner_task_open">Open task</string>
