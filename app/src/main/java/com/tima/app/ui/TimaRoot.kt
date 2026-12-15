@@ -8,8 +8,10 @@ import androidx.compose.animation.slideOutVertically
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -31,9 +33,14 @@ import com.tima.app.ui.settings.SettingsViewModel
 import com.tima.app.domain.model.ThemeMode
 import com.tima.app.ui.theme.SakuraPetalOverlay
 import com.tima.app.ui.theme.ChristmasSnowOverlay
+import com.tima.app.platform.LauncherIconController
 
 @Composable
 fun TimaRoot(settings: AppSettings, viewModel: SettingsViewModel) {
+    val context = LocalContext.current
+    LaunchedEffect(settings.themeMode) {
+        LauncherIconController.apply(context, settings.themeMode == ThemeMode.CHRISTMAS)
+    }
     val navController = rememberNavController()
     val tasksViewModel: TasksViewModel = viewModel(factory = TasksViewModel.Factory)
     val plannerViewModel: PlannerViewModel = viewModel(factory = PlannerViewModel.Factory)
