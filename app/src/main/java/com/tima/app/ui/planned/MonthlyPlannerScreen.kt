@@ -23,12 +23,15 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.ChevronLeft
 import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.RadioButtonUnchecked
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -66,6 +69,8 @@ fun MonthlyPlannerScreen(
     var selectedDate by remember { mutableStateOf(LocalDate.now()) }
     var monthAnchor by remember { mutableStateOf(LocalDate.now().withDayOfMonth(1)) }
     var editing by remember { mutableStateOf<EventEntity?>(null) }
+    var editingTask by remember { mutableStateOf<TaskWithDetails?>(null) }
+    var showTaskEditor by remember { mutableStateOf(false) }
     var showEditor by remember { mutableStateOf(false) }
     val tasks by viewModel.allTasks.collectAsStateWithLifecycle()
     val entries by viewModel.allEntries.collectAsStateWithLifecycle()
@@ -155,9 +160,14 @@ fun MonthlyPlannerScreen(
                 Text(CalendarMath.displayDate(selectedDate, settingsCalendar, language), style = MaterialTheme.typography.titleMedium)
                 Text(stringResource(R.string.planner_day_summary, dayTasks.size, dayEntries.size), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            Button(onClick = { editing = null; showEditor = true }) {
-                Icon(Icons.Rounded.Add, contentDescription = null)
-                Text(stringResource(R.string.planner_add))
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                TextButton(onClick = { editingTask = null; showTaskEditor = true }) {
+                    Text(stringResource(R.string.planner_add_task))
+                }
+                Button(onClick = { editing = null; showEditor = true }) {
+                    Icon(Icons.Rounded.Add, contentDescription = null)
+                    Text(stringResource(R.string.planner_add_entry))
+                }
             }
         }
         LazyColumn(
@@ -169,11 +179,30 @@ fun MonthlyPlannerScreen(
                     Text(stringResource(R.string.planner_empty_day), modifier = Modifier.padding(16.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
-            items(dayTasks.size) { index -> PlannerTaskCard(dayTasks[index]) }
+            items(dayTasks.size) { index ->
+                PlannerTaskCard(
+                    dayTasks[index],
+                    onEdit = { editingTask = dayTasks[index]; showTaskEditor = true },
+                    onToggle = { viewModel.setTaskCompleted(dayTasks[index].task.id, !dayTasks[index].task.isCompleted) },
+                )
+            }
             items(dayEntries.size) { index ->
                 PlannerEntryCard(dayEntries[index], onEdit = { editing = dayEntries[index]; showEditor = true }, onDelete = { viewModel.deleteEntry(dayEntries[index].id) })
             }
         }
+    }
+
+    if (showTaskEditor) {
+        PlannerTaskDialog(
+            initial = editingTask,
+            onDismiss = { showTaskEditor = false; editingTask = null },
+            onSave = { title, description ->
+                viewModel.saveTask(editingTask, title, description, selectedDate)
+                showTaskEditor = false
+                editingTask = null
+            },
+            onDelete = { editingTask?.let { viewModel.deleteTask(it.task.id) }; showTaskEditor = false; editingTask = null },
+        )
     }
 
     if (showEditor) {
@@ -191,16 +220,50 @@ fun MonthlyPlannerScreen(
 }
 
 @Composable
-private fun PlannerTaskCard(task: TaskWithDetails) {
-    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
-        Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(8.dp).clip(CircleShape).background(if (task.task.isCompleted) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.primary))
-            Column(Modifier.padding(start = 10.dp).weight(1f)) {
+private fun PlannerTaskCard(task: TaskWithDetails, onEdit: () -> Unit, onToggle: () -> Unit) {
+    Card(Modifier.fillMaxWidth().clickable(onClick = onEdit), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
+        Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = onToggle) {
+                Icon(if (task.task.isCompleted) Icons.Rounded.CheckCircle else Icons.Rounded.RadioButtonUnchecked, contentDescription = stringResource(if (task.task.isCompleted) R.string.planner_task_done else R.string.planner_task_open))
+            }
+            Column(Modifier.padding(start = 6.dp).weight(1f)) {
                 Text(task.task.title, style = MaterialTheme.typography.titleSmall)
                 Text(stringResource(if (task.task.isCompleted) R.string.planner_task_done else R.string.planner_task_open), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }
+}
+
+@Composable
+private fun PlannerTaskDialog(
+    initial: TaskWithDetails?,
+    onDismiss: () -> Unit,
+    onSave: (String, String) -> Unit,
+    onDelete: () -> Unit,
+) {
+    var title by remember(initial) { mutableStateOf(initial?.task?.title.orEmpty()) }
+    var description by remember(initial) { mutableStateOf(initial?.task?.description.orEmpty()) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(if (initial == null) R.string.planner_new_task else R.string.planner_edit_task)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(title, { title = it.take(80) }, label = { Text(stringResource(R.string.planner_title)) }, singleLine = true)
+                OutlinedTextField(description, { description = it.take(240) }, label = { Text(stringResource(R.string.planner_description)) }, minLines = 2)
+            }
+        },
+        confirmButton = {
+            Button(onClick = { if (title.isNotBlank()) onSave(title, description) }, enabled = title.isNotBlank()) {
+                Text(stringResource(R.string.common_save))
+            }
+        },
+        dismissButton = {
+            Row {
+                if (initial != null) TextButton(onClick = onDelete) { Text(stringResource(R.string.common_delete)) }
+                TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_cancel)) }
+            }
+        },
+    )
 }
 
 @Composable
