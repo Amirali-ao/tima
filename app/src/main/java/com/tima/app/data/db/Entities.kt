@@ -90,7 +90,7 @@ data class AlarmEntity(
     val createdAt: Long,
 )
 
-/** Calendar events and important dates (used by the calendar in Stage 3). */
+/** Planner entry: 0 = event, 1 = note, 2 = plan. */
 @Entity(tableName = "events", indices = [Index("dateEpochDay")])
 data class EventEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,

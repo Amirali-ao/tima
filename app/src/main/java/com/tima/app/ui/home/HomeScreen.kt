@@ -272,9 +272,9 @@ private fun HomeEntryRow(entry: EventEntity) {
             Column(Modifier.weight(1f)) {
                 Text(entry.title, style = MaterialTheme.typography.titleSmall)
                 Text(stringResource(when (entry.kind) {
-                    1 -> R.string.planner_event
-                    2 -> R.string.planner_plan
-                    else -> R.string.planner_note
+                    0 -> R.string.planner_event
+                    1 -> R.string.planner_note
+                    else -> R.string.planner_plan
                 }), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             entry.startMinute?.let { Text("%02d:%02d".format(it / 60, it % 60), style = MaterialTheme.typography.labelMedium) }

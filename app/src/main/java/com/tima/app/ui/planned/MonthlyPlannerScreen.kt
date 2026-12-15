@@ -85,7 +85,7 @@ fun MonthlyPlannerScreen(
         CalendarMath.month(monthAnchor, settingsCalendar, language)
     }
     val dayTasks = tasks.filter { it.task.dateEpochDay == selectedDate.toEpochDay() }
-    val dayEntries = entries.filter { it.dateEpochDay == selectedDate.toEpochDay() }
+    val dayEntries = entries.filter { selectedDate.toEpochDay() in it.dateEpochDay..(it.endDateEpochDay ?: it.dateEpochDay) }
 
     Column(modifier.fillMaxSize()) {
         ScreenHeader(stringResource(R.string.screen_month))
@@ -138,7 +138,7 @@ fun MonthlyPlannerScreen(
                     Box(Modifier.padding(2.dp).aspectRatio(1f))
                 } else {
                     val hasTasks = tasks.any { it.task.dateEpochDay == day.date.toEpochDay() }
-                    val hasEntries = entries.any { it.dateEpochDay == day.date.toEpochDay() }
+                    val hasEntries = entries.any { day.date.toEpochDay() in it.dateEpochDay..(it.endDateEpochDay ?: it.dateEpochDay) }
                     val selected = selectedDate == day.date
                     Column(
                         Modifier.padding(2.dp).aspectRatio(1f).clip(RoundedCornerShape(12.dp))
