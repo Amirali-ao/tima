@@ -32,6 +32,9 @@ class SettingsRepository(context: Context) {
         val HOUR_24 = booleanPreferencesKey("use_24_hour")
         val NAME = stringPreferencesKey("user_name")
         val DEFAULT_PRIORITY = intPreferencesKey("default_priority")
+        val DAILY_REMINDER_LEAD = intPreferencesKey("daily_reminder_lead_minutes")
+        val MONTHLY_REMINDER_LEAD = intPreferencesKey("monthly_reminder_lead_minutes")
+        val YEARLY_REMINDER_LEAD = intPreferencesKey("yearly_reminder_lead_minutes")
     }
 
     private val defaultCalendar: CalendarType =
@@ -46,6 +49,9 @@ class SettingsRepository(context: Context) {
                 use24Hour = prefs[Keys.HOUR_24] ?: true,
                 userName = prefs[Keys.NAME].orEmpty(),
                 defaultPriority = Priority.fromValue(prefs[Keys.DEFAULT_PRIORITY] ?: Priority.MEDIUM.value),
+                dailyReminderLeadMinutes = (prefs[Keys.DAILY_REMINDER_LEAD] ?: 10).coerceIn(0, 1440),
+                monthlyReminderLeadMinutes = (prefs[Keys.MONTHLY_REMINDER_LEAD] ?: 10).coerceIn(0, 43200),
+                yearlyReminderLeadMinutes = (prefs[Keys.YEARLY_REMINDER_LEAD] ?: 10).coerceIn(0, 525600),
             )
         }
 
@@ -54,6 +60,9 @@ class SettingsRepository(context: Context) {
     suspend fun setUse24Hour(value: Boolean) = store.edit { it[Keys.HOUR_24] = value }
     suspend fun setDefaultPriority(p: Priority) = store.edit { it[Keys.DEFAULT_PRIORITY] = p.value }
     suspend fun setUserName(name: String) = store.edit { it[Keys.NAME] = name.trim().take(30) }
+    suspend fun setDailyReminderLeadMinutes(value: Int) = store.edit { it[Keys.DAILY_REMINDER_LEAD] = value.coerceIn(0, 1440) }
+    suspend fun setMonthlyReminderLeadMinutes(value: Int) = store.edit { it[Keys.MONTHLY_REMINDER_LEAD] = value.coerceIn(0, 43200) }
+    suspend fun setYearlyReminderLeadMinutes(value: Int) = store.edit { it[Keys.YEARLY_REMINDER_LEAD] = value.coerceIn(0, 525600) }
 
     private inline fun <reified E : Enum<E>> String?.toEnumOrNull(): E? =
         this?.let { value -> enumValues<E>().firstOrNull { it.name == value } }
