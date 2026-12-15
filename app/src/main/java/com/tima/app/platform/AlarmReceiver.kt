@@ -47,7 +47,7 @@ class AlarmReceiver : BroadcastReceiver() {
                 if (alarm.repeatMask == 0) {
                     dao.update(alarm.copy(enabled = false))
                 } else {
-                    AlarmScheduler(context).schedule(alarm)
+                    AlarmScheduler(context).scheduleAfterFiring(alarm)
                 }
             } finally {
                 database?.close()

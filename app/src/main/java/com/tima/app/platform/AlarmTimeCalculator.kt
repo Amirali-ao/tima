@@ -29,5 +29,12 @@ object AlarmTimeCalculator {
             if (candidate.isAfter(now)) return candidate.toInstant().toEpochMilli()
         }
         return null
-    }
+    } 
+    /** Moves past the minute that just fired so an early broadcast cannot re-arm itself. */
+    fun nextTriggerAfterFiring(
+        alarm: AlarmEntity,
+        firedAtMillis: Long,
+        zone: ZoneId = ZoneId.systemDefault(),
+    ): Long? = nextTriggerMillis(alarm, firedAtMillis + 60_000L, zone)
+
 }

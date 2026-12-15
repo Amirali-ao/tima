@@ -21,9 +21,19 @@ class AlarmScheduler(context: Context) {
     fun exactAlarmSettingsIntent(): Intent =
         Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:${appContext.packageName}"))
 
-    fun schedule(alarm: AlarmEntity): Boolean {
+    fun schedule(alarm: AlarmEntity): Boolean = scheduleAt(alarm, afterCurrentOccurrence = false)
+
+    /** Used only after a repeating alarm fires; skips the current minute even if delivery was early. */
+    fun scheduleAfterFiring(alarm: AlarmEntity): Boolean = scheduleAt(alarm, afterCurrentOccurrence = true)
+
+    private fun scheduleAt(alarm: AlarmEntity, afterCurrentOccurrence: Boolean): Boolean {
         if (!alarm.enabled || !canScheduleExactAlarms()) return false
-        val triggerAt = AlarmTimeCalculator.nextTriggerMillis(alarm, System.currentTimeMillis()) ?: return false
+        val now = System.currentTimeMillis()
+        val triggerAt = if (afterCurrentOccurrence) {
+            AlarmTimeCalculator.nextTriggerAfterFiring(alarm, now)
+        } else {
+            AlarmTimeCalculator.nextTriggerMillis(alarm, now)
+        } ?: return false
         val operation = alarmPendingIntent(alarm.id) ?: return false
         val showIntent = PendingIntent.getActivity(
             appContext,
@@ -38,7 +48,17 @@ class AlarmScheduler(context: Context) {
     }
 
     fun cancel(id: Long) {
-        alarmPendingIntent(id)?.let(manager::cancel)
+        val intent = Intent(appContext, AlarmReceiver::class.java)
+            .setAction(ACTION_FIRE_ALARM)
+            .putExtra(EXTRA_ALARM_ID, id)
+        val operation = PendingIntent.getBroadcast(
+            appContext,
+            id.toInt(),
+            intent,
+            PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE,
+        ) ?: return
+        manager.cancel(operation)
+        operation.cancel()
     }
 
     private fun alarmPendingIntent(id: Long): PendingIntent? {

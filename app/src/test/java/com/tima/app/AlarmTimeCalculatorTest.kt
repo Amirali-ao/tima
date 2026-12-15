@@ -42,4 +42,14 @@ class AlarmTimeCalculatorTest {
         val actual = AlarmTimeCalculator.nextTriggerMillis(alarm(7, 15, repeatMask = 2), millis(monday, 9, 0), utc)
         assertEquals(millis(monday.plusDays(1), 7, 15), actual)
     }
+    @Test fun recurringAlarmSkipsTheOccurrenceThatJustFiredEvenIfBroadcastWasEarly() {
+        val firedAt = millis(monday, 8, 30) - 500L
+        val actual = AlarmTimeCalculator.nextTriggerAfterFiring(
+            alarm(8, 30, repeatMask = 1),
+            firedAt,
+            utc,
+        )
+        assertEquals(millis(monday.plusWeeks(1), 8, 30), actual)
+    }
+
 }
