@@ -10,7 +10,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [main]
+    branches: [main, feature/planner-alarms-calendar-sakura]
   release:
     types: [published]
   workflow_dispatch:
