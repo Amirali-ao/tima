@@ -65,14 +65,14 @@ class AlarmRepository(
     }
 
     /** Creates or updates the independent alarm linked to a task. */
-    suspend fun saveTaskAlarm(taskId: Long, hour: Int, minute: Int, soundId: String = "classic", vibrate: Boolean = true) {
+    suspend fun saveTaskAlarm(taskId: Long, hour: Int, minute: Int, message: String = "", soundId: String = "classic", vibrate: Boolean = true) {
         require(hour in 0..23 && minute in 0..59)
         val task = database.taskDao().get(taskId) ?: return
         val previous = alarms.forTask(taskId).firstOrNull()
         val alarm = AlarmEntity(
             id = previous?.id ?: 0,
             taskId = taskId,
-            label = task.title,
+            label = message.trim().ifBlank { task.title },
             hour = hour,
             minute = minute,
             dateEpochDay = task.dateEpochDay,

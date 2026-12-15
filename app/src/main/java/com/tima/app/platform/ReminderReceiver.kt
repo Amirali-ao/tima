@@ -36,11 +36,13 @@ class ReminderReceiver : BroadcastReceiver() {
                 database = TimaDatabase.build(context)
                 val title: String
                 val actualActivityAt: Long
+                var customMessage = ""
                 when (kind) {
                     ReminderScheduler.KIND_TASK -> {
                         val task = database.taskDao().get(id) ?: return@launch
                         if (task.isCompleted || task.startMinute == null) return@launch
                         title = task.title
+                        customMessage = database.alarmDao().forTask(id).firstOrNull()?.label.orEmpty()
                         actualActivityAt = activityTime(task.dateEpochDay, task.startMinute)
                     }
                     ReminderScheduler.KIND_EVENT -> {
@@ -59,7 +61,7 @@ class ReminderReceiver : BroadcastReceiver() {
                 synchronized(DELIVERY_LOCK) {
                     if (delivered.getBoolean(deliveryKey, false)) return@synchronized
                     if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) return@synchronized
-                    if (postNotification(context, id, kind, title, userName)) {
+                    if (postNotification(context, id, kind, title, userName, customMessage)) {
                         delivered.edit().putBoolean(deliveryKey, true).apply()
                     }
                 }
@@ -74,7 +76,7 @@ class ReminderReceiver : BroadcastReceiver() {
         LocalDate.ofEpochDay(epochDay).atTime(LocalTime.of(minute / 60, minute % 60))
             .atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
 
-    private fun postNotification(context: Context, id: Long, kind: String, title: String, userName: String): Boolean {
+    private fun postNotification(context: Context, id: Long, kind: String, title: String, userName: String, customMessage: String): Boolean {
         val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && manager.getNotificationChannel(CHANNEL_ID) == null) {
             manager.createNotificationChannel(
@@ -83,10 +85,11 @@ class ReminderReceiver : BroadcastReceiver() {
                 },
             )
         }
+        val message = customMessage.ifBlank { title }
         val content = if (userName.isBlank()) {
-            context.getString(R.string.reminder_notification_text, title)
+            context.getString(R.string.reminder_notification_text, message)
         } else {
-            context.getString(R.string.reminder_notification_text_named, userName, title)
+            context.getString(R.string.reminder_notification_text_named, userName, message)
         }
         val open = PendingIntent.getActivity(
             context, 42001,
