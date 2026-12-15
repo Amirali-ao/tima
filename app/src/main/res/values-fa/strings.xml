@@ -63,6 +63,10 @@
     <string name="alarm_screen_subtitle">آلارم‌های دقیق حتی هنگام بسته بودن تیما</string>
     <string name="alarm_add">افزودن آلارم</string>
     <string name="alarm_task_toggle">تنظیم آلارم مستقل برای این کار</string>
+    <string name="alarm_ringing_channel">آلارم‌های در حال زنگ</string>
+    <string name="alarm_ringing_description">پخش آلارم فعال تیما</string>
+    <string name="alarm_ringing_text">آلارم شما در حال زنگ خوردن است. برای توقف، دکمهٔ توقف را بزنید.</string>
+    <string name="alarm_stop">توقف آلارم</string>
     <string name="alarm_permissions_title">اجازه‌های لازم برای آلارم</string>
     <string name="alarm_exact_permission_explanation">دسترسی آلارم دقیق به تیما اجازه می‌دهد در زمان انتخاب‌شده، حتی هنگام بی‌کاری گوشی، زنگ بزند.</string>
     <string name="alarm_notification_permission_explanation">برای نمایش آلارم هنگام زنگ خوردن، اعلان‌ها لازم هستند.</string>

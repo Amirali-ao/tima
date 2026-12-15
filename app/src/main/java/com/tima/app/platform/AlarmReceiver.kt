@@ -32,7 +32,18 @@ class AlarmReceiver : BroadcastReceiver() {
                 val alarm = dao.get(id) ?: return@launch
                 if (!alarm.enabled) return@launch
                 val task = alarm.taskId?.let { database.taskDao().get(it) }
-                postAlarmNotification(context, alarm, task?.title)
+                val serviceIntent = Intent(context, AlarmRingingService::class.java)
+                    .putExtra(AlarmRingingService.EXTRA_ID, alarm.id)
+                    .putExtra(AlarmRingingService.EXTRA_LABEL, alarm.label.ifBlank { task?.title.orEmpty() })
+                    .putExtra(AlarmRingingService.EXTRA_SOUND, alarm.soundId)
+                    .putExtra(AlarmRingingService.EXTRA_VOLUME, alarm.volumePercent)
+                    .putExtra(AlarmRingingService.EXTRA_VIBRATE, alarm.vibrate)
+                try {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) context.startForegroundService(serviceIntent)
+                    else context.startService(serviceIntent)
+                } catch (_: Exception) {
+                    postAlarmNotification(context, alarm, task?.title)
+                }
                 if (alarm.repeatMask == 0) {
                     dao.update(alarm.copy(enabled = false))
                 } else {
