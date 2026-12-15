@@ -271,7 +271,7 @@ private fun PlannerTaskDialog(
     var priority by remember(initial) { mutableStateOf(Priority.fromValue(initial?.task?.priority ?: Priority.MEDIUM.value)) }
     var categoryId by remember(initial) { mutableStateOf(initial?.task?.categoryId) }
     var categoryMenu by remember { mutableStateOf(false) }
-    var reminderEnabled by remember(initial) { mutableStateOf(initial?.reminders?.any { it.enabled } == true) }
+    var reminderEnabled by remember(initial) { mutableStateOf(initial?.reminders?.any { it.enabled } ?: true) }
     var alarmEnabled by remember(initial) { mutableStateOf(initial?.alarms?.any { it.enabled } ?: false) }
     var alarmTime by remember(initial) { mutableStateOf(initial?.alarms?.firstOrNull { it.enabled }?.let { "%02d:%02d".format(it.hour, it.minute) } ?: initial?.task?.startMinute?.let(PlannerTime::formatClock).orEmpty()) }
     val startMinute = PlannerTime.parseClock(startTime)
