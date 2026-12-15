@@ -1,0 +1,58 @@
+package com.tima.app.platform
+
+import android.app.AlarmManager
+import android.app.PendingIntent
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.provider.Settings
+import com.tima.app.MainActivity
+import com.tima.app.data.db.AlarmEntity
+
+/** Exact alarm scheduling backed by durable Room records. */
+class AlarmScheduler(context: Context) {
+    private val appContext = context.applicationContext
+    private val manager = appContext.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+
+    fun canScheduleExactAlarms(): Boolean =
+        Build.VERSION.SDK_INT < Build.VERSION_CODES.S || manager.canScheduleExactAlarms()
+
+    fun exactAlarmSettingsIntent(): Intent =
+        Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:${appContext.packageName}"))
+
+    fun schedule(alarm: AlarmEntity): Boolean {
+        if (!alarm.enabled || !canScheduleExactAlarms()) return false
+        val triggerAt = AlarmTimeCalculator.nextTriggerMillis(alarm, System.currentTimeMillis()) ?: return false
+        val operation = alarmPendingIntent(alarm.id) ?: return false
+        val showIntent = PendingIntent.getActivity(
+            appContext,
+            (alarm.id xor 0x5A5A5A5A).toInt(),
+            Intent(appContext, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+        manager.setAlarmClock(AlarmManager.AlarmClockInfo(triggerAt, showIntent), operation)
+        return true
+    }
+
+    fun cancel(id: Long) {
+        alarmPendingIntent(id)?.let(manager::cancel)
+    }
+
+    private fun alarmPendingIntent(id: Long): PendingIntent? {
+        val intent = Intent(appContext, AlarmReceiver::class.java)
+            .setAction(ACTION_FIRE_ALARM)
+            .putExtra(EXTRA_ALARM_ID, id)
+        return PendingIntent.getBroadcast(
+            appContext,
+            id.toInt(),
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+    }
+
+    companion object {
+        const val ACTION_FIRE_ALARM = "com.tima.app.action.FIRE_ALARM"
+        const val EXTRA_ALARM_ID = "com.tima.app.extra.ALARM_ID"
+    }
+}

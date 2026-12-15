@@ -1,0 +1,92 @@
+package com.tima.app.platform
+
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.media.AudioAttributes
+import android.net.Uri
+import android.os.Build
+import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
+import com.tima.app.R
+import com.tima.app.data.db.AlarmEntity
+import com.tima.app.data.db.TimaDatabase
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
+
+class AlarmReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        val id = intent.getLongExtra(AlarmScheduler.EXTRA_ALARM_ID, -1L)
+        if (id <= 0L) return
+        val pending = goAsync()
+        CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
+            var database: TimaDatabase? = null
+            try {
+                database = TimaDatabase.build(context)
+                val dao = database.alarmDao()
+                val alarm = dao.get(id) ?: return@launch
+                if (!alarm.enabled) return@launch
+                val task = alarm.taskId?.let { database.taskDao().get(it) }
+                postAlarmNotification(context, alarm, task?.title)
+                if (alarm.repeatMask == 0) {
+                    dao.update(alarm.copy(enabled = false))
+                } else {
+                    AlarmScheduler(context).schedule(alarm)
+                }
+            } finally {
+                database?.close()
+                pending.finish()
+            }
+        }
+    }
+
+    private fun postAlarmNotification(context: Context, alarm: AlarmEntity, taskTitle: String?) {
+        val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        val channelId = channelId(alarm.soundId)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && manager.getNotificationChannel(channelId) == null) {
+            val channel = NotificationChannel(
+                channelId,
+                context.getString(R.string.alarm_notification_channel),
+                NotificationManager.IMPORTANCE_HIGH,
+            ).apply {
+                description = context.getString(R.string.alarm_notification_description)
+                lockscreenVisibility = Notification.VISIBILITY_PUBLIC
+                enableVibration(alarm.vibrate)
+                if (alarm.vibrate) vibrationPattern = longArrayOf(0, 500, 250, 500)
+                setSound(soundUri(alarm.soundId), AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_ALARM)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                    .build())
+            }
+            manager.createNotificationChannel(channel)
+        }
+        val title = alarm.label.ifBlank { taskTitle ?: context.getString(R.string.alarm_default_label) }
+        val text = taskTitle?.let { context.getString(R.string.alarm_task_notification, it) }
+            ?: context.getString(R.string.alarm_notification_text)
+        val notification = NotificationCompat.Builder(context, channelId)
+            .setSmallIcon(R.drawable.ic_alarm_notification)
+            .setContentTitle(title)
+            .setContentText(text)
+            .setCategory(NotificationCompat.CATEGORY_ALARM)
+            .setPriority(NotificationCompat.PRIORITY_MAX)
+            .setAutoCancel(true)
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+            .build()
+        try {
+            NotificationManagerCompat.from(context).notify(alarm.id.toInt(), notification)
+        } catch (_: SecurityException) {
+            // Android 13+ notification access is requested by the Alarms screen.
+        }
+    }
+
+    private fun soundUri(soundId: String): Uri? =
+        if (soundId == "classic") android.provider.Settings.System.DEFAULT_ALARM_ALERT_URI
+        else runCatching { Uri.parse(soundId) }.getOrNull()
+
+    private fun channelId(soundId: String): String = "tima_alarm_${soundId.hashCode()}"
+}
