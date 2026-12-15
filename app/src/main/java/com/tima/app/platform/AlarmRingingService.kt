@@ -99,6 +99,7 @@ class AlarmRingingService : Service() {
     private fun createPlayer(uri: Uri, volume: Float, fallback: Uri?): MediaPlayer? {
         val candidate = MediaPlayer()
         return runCatching {
+            candidate.setWakeMode(this@AlarmRingingService, android.os.PowerManager.PARTIAL_WAKE_LOCK)
             candidate.setAudioAttributes(
                 AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM)
                     .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build(),

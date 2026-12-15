@@ -20,8 +20,9 @@ class AlarmBootReceiver : BroadcastReceiver() {
                 val scheduler = AlarmScheduler(context)
                 if (scheduler.canScheduleExactAlarms()) {
                     database.alarmDao().getEnabled().forEach(scheduler::schedule)
-                    ReminderScheduler(context).rescheduleAll(database)
                 }
+                // Reminders have an inexact fallback and must be restored even without exact-alarm access.
+                ReminderScheduler(context).rescheduleAll(database)
             } finally {
                 database?.close()
                 pending.finish()
