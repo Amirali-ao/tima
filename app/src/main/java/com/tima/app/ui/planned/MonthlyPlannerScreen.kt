@@ -52,12 +52,12 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.tima.app.R
 import com.tima.app.core.CalendarMath
 import com.tima.app.core.LanguageManager
+import com.tima.app.core.PlannerTime
 import com.tima.app.data.db.EventEntity
 import com.tima.app.domain.model.CalendarType
 import com.tima.app.data.db.TaskWithDetails
 import com.tima.app.ui.components.ScreenHeader
 import java.time.LocalDate
-import java.time.LocalTime
 
 @Composable
 fun MonthlyPlannerScreen(
@@ -273,8 +273,8 @@ private fun PlannerEntryCard(entry: EventEntity, onEdit: () -> Unit, onDelete: (
             Column(Modifier.weight(1f)) {
                 Text(entry.title, style = MaterialTheme.typography.titleSmall)
                 Text(stringResource(when (entry.kind) { 1 -> R.string.planner_note; 2 -> R.string.planner_plan; else -> R.string.planner_event }), style = MaterialTheme.typography.bodySmall)
-                val start = entry.startMinute?.let(::formatClock)
-                val end = entry.endMinute?.let(::formatClock)
+                val start = entry.startMinute?.let(PlannerTime::formatClock)
+                val end = entry.endMinute?.let(PlannerTime::formatClock)
                 val timeLabel = when {
                     start == null -> stringResource(R.string.planner_all_day)
                     end == null -> start
@@ -298,10 +298,10 @@ private fun PlannerEntryDialog(
     var title by remember(initial) { mutableStateOf(initial?.title.orEmpty()) }
     var notes by remember(initial) { mutableStateOf(initial?.notes.orEmpty()) }
     var kind by remember(initial) { mutableStateOf(initial?.kind ?: 0) }
-    var startTime by remember(initial) { mutableStateOf(initial?.startMinute?.let(::formatClock).orEmpty()) }
-    var endTime by remember(initial) { mutableStateOf(initial?.endMinute?.let(::formatClock).orEmpty()) }
-    val startMinute = parseClock(startTime)
-    val endMinute = parseClock(endTime)
+    var startTime by remember(initial) { mutableStateOf(initial?.startMinute?.let(PlannerTime::formatClock).orEmpty()) }
+    var endTime by remember(initial) { mutableStateOf(initial?.endMinute?.let(PlannerTime::formatClock).orEmpty()) }
+    val startMinute = PlannerTime.parseClock(startTime)
+    val endMinute = PlannerTime.parseClock(endTime)
     val timeFieldsValid = (startTime.isBlank() || startMinute != null) &&
         (endTime.isBlank() || endMinute != null) &&
         (endMinute == null || startMinute != null && endMinute > startMinute)
@@ -343,10 +343,3 @@ private fun PlannerEntryDialog(
     )
 }
 
-private fun parseClock(value: String): Int? {
-    if (value.isBlank()) return null
-    val parsed = runCatching { LocalTime.parse(value) }.getOrNull() ?: return null
-    return parsed.hour * 60 + parsed.minute
-}
-
-private fun formatClock(minutes: Int): String = "%02d:%02d".format(minutes / 60, minutes % 60)
