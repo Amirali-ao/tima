@@ -24,7 +24,9 @@ permissions:
 
 jobs:
   build:
-    runs-on: macos-15-intel
+    # GitHub-hosted Ubuntu runners are broadly available and support the Android emulator action.
+    # Avoid the retired/limited Intel macOS runner pool that left jobs queued without initialization.
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
