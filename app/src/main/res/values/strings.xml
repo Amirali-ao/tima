@@ -163,6 +163,8 @@
     <string name="theme_light_desc">Bright and airy</string>
     <string name="theme_dark">Dark</string>
     <string name="theme_sakura">Sakura</string>
+    <string name="theme_christmas">Christmas</string>
+    <string name="theme_christmas_desc">Evergreen colors with gentle falling snow.</string>
     <string name="theme_sakura_desc">Soft cherry-blossom pink with magenta accents</string>
     <string name="theme_dark_desc">Easy on the eyes at night</string>
 

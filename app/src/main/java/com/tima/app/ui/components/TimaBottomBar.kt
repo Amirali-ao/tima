@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -32,8 +33,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.tima.app.ui.navigation.TopLevel
-import com.tima.app.ui.theme.TimaBlue
+import com.tima.app.domain.model.ThemeMode
 
 /** Floating pill navigation bar; the selected tab expands to reveal its label. */
 @Composable
@@ -41,6 +43,7 @@ fun TimaBottomBar(
     selectedRoute: String?,
     onSelect: (TopLevel) -> Unit,
     modifier: Modifier = Modifier,
+    themeMode: ThemeMode = ThemeMode.SYSTEM,
 ) {
     val shape = RoundedCornerShape(30.dp)
     Box(
@@ -52,7 +55,7 @@ fun TimaBottomBar(
         Row(
             Modifier
                 .fillMaxWidth()
-                .shadow(16.dp, shape, ambientColor = TimaBlue.Primary, spotColor = TimaBlue.Primary)
+                .shadow(16.dp, shape, ambientColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.12f), spotColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.16f))
                 .clip(shape)
                 .background(MaterialTheme.colorScheme.surface)
                 .border(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f), shape)
@@ -61,14 +64,14 @@ fun TimaBottomBar(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             TopLevel.entries.forEach { dest ->
-                BarItem(dest, selected = dest.route == selectedRoute, onClick = { onSelect(dest) })
+                BarItem(dest, selected = dest.route == selectedRoute, showSnowflake = themeMode == ThemeMode.CHRISTMAS, onClick = { onSelect(dest) })
             }
         }
     }
 }
 
 @Composable
-private fun BarItem(dest: TopLevel, selected: Boolean, onClick: () -> Unit) {
+private fun BarItem(dest: TopLevel, selected: Boolean, showSnowflake: Boolean, onClick: () -> Unit) {
     val bg by animateColorAsState(
         if (selected) MaterialTheme.colorScheme.primary else Color.Transparent,
         tween(260), label = "barBg",
@@ -86,7 +89,12 @@ private fun BarItem(dest: TopLevel, selected: Boolean, onClick: () -> Unit) {
             .padding(horizontal = if (selected) 16.dp else 12.dp, vertical = 11.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(dest.icon, contentDescription = label, tint = fg, modifier = Modifier.size(24.dp))
+        Box(Modifier.size(24.dp)) {
+            Icon(dest.icon, contentDescription = label, tint = fg, modifier = Modifier.size(24.dp))
+            if (showSnowflake) {
+                Text("❄", modifier = Modifier.align(Alignment.TopEnd).offset(x = 4.dp, y = (-5).dp), fontSize = 9.sp, color = MaterialTheme.colorScheme.tertiary)
+            }
+        }
         AnimatedVisibility(
             visible = selected,
             enter = fadeIn(tween(220)) + expandHorizontally(tween(260)),

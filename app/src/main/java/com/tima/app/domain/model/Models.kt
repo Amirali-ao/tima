@@ -1,6 +1,6 @@
 package com.tima.app.domain.model
 
-enum class ThemeMode { SYSTEM, LIGHT, DARK, SAKURA }
+enum class ThemeMode { SYSTEM, LIGHT, DARK, SAKURA, CHRISTMAS }
 
 enum class CalendarType { GREGORIAN, PERSIAN }
 

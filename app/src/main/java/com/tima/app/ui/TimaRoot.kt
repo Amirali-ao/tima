@@ -30,6 +30,7 @@ import com.tima.app.ui.navigation.TopLevel
 import com.tima.app.ui.settings.SettingsViewModel
 import com.tima.app.domain.model.ThemeMode
 import com.tima.app.ui.theme.SakuraPetalOverlay
+import com.tima.app.ui.theme.ChristmasSnowOverlay
 
 @Composable
 fun TimaRoot(settings: AppSettings, viewModel: SettingsViewModel) {
@@ -80,15 +81,15 @@ fun TimaRoot(settings: AppSettings, viewModel: SettingsViewModel) {
                             launchSingleTop = true
                         }
                     },
+                    themeMode = settings.themeMode,
                 )
             }
         },
     ) { inner ->
         Box(Modifier.padding(inner).fillMaxSize().then(swipeModifier)) {
-            if (settings.themeMode == ThemeMode.SAKURA) {
-                SakuraPetalOverlay(Modifier.fillMaxSize())
-            }
             TimaNavHost(navController, settings, viewModel, tasksViewModel, plannerViewModel, alarmViewModel, productivityViewModel, Modifier.fillMaxSize())
+            if (settings.themeMode == ThemeMode.SAKURA) SakuraPetalOverlay(Modifier.fillMaxSize())
+            if (settings.themeMode == ThemeMode.CHRISTMAS) ChristmasSnowOverlay(Modifier.fillMaxSize())
         }
     }
 }
