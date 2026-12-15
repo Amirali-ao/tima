@@ -8,6 +8,7 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.tima.app.TimaApp
 import com.tima.app.data.db.EventEntity
 import com.tima.app.data.db.TaskWithDetails
+import com.tima.app.domain.model.Priority
 import com.tima.app.data.repository.EventRepository
 import com.tima.app.data.repository.TaskRepository
 import kotlinx.coroutines.flow.SharingStarted
@@ -29,6 +30,27 @@ class PlannerViewModel(
         viewModelScope.launch { events.save(id, title, notes, date, kind) }
 
     fun deleteEntry(id: Long) = viewModelScope.launch { events.delete(id) }
+
+    fun saveTask(existing: TaskWithDetails?, title: String, description: String, date: LocalDate) =
+        viewModelScope.launch {
+            tasks.saveTask(
+                id = existing?.task?.id,
+                title = title,
+                description = description,
+                notes = existing?.task?.notes.orEmpty(),
+                date = date,
+                startMinute = existing?.task?.startMinute,
+                endMinute = existing?.task?.endMinute,
+                priority = Priority.fromValue(existing?.task?.priority ?: Priority.MEDIUM.value),
+                categoryId = existing?.task?.categoryId,
+                reminderOffsets = existing?.reminders?.map { it.minutesBefore }?.toSet().orEmpty(),
+            )
+        }
+
+    fun setTaskCompleted(id: Long, completed: Boolean) =
+        viewModelScope.launch { tasks.setCompleted(id, completed) }
+
+    fun deleteTask(id: Long) = viewModelScope.launch { tasks.deleteTask(id) }
 
     companion object {
         val Factory = viewModelFactory {
