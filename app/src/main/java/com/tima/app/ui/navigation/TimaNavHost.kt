@@ -103,7 +103,7 @@ fun TimaNavHost(
         }
 
         // Tab screens (no back button)
-        composable(Routes.MONTH) { MonthlyPlannerScreen(settings.calendarType, viewModel::setCalendarType, plannerViewModel) }
+        composable(Routes.MONTH) { MonthlyPlannerScreen(settings.calendarType, { type -> viewModel.setCalendarType(type) }, plannerViewModel) }
         composable(Routes.ALARMS) { PlannedScreen(R.string.screen_alarms, PlannedGroup.ALARMS) }
         composable(Routes.STATS) { PlannedScreen(R.string.screen_stats, PlannedGroup.STATS) }
 
