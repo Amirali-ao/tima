@@ -9,6 +9,7 @@ import com.tima.app.TimaApp
 import com.tima.app.data.db.CategoryEntity
 import com.tima.app.data.db.TaskWithDetails
 import com.tima.app.data.repository.TaskRepository
+import com.tima.app.data.repository.AlarmRepository
 import com.tima.app.domain.model.Priority
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -16,7 +17,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 
-class TasksViewModel(private val repository: TaskRepository) : ViewModel() {
+class TasksViewModel(private val repository: TaskRepository, private val alarms: AlarmRepository) : ViewModel() {
     val categories: StateFlow<List<CategoryEntity>> = repository.categories
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
     val allTasks: StateFlow<List<TaskWithDetails>> = repository.observeAllTasks()
@@ -32,17 +33,18 @@ class TasksViewModel(private val repository: TaskRepository) : ViewModel() {
         startMinute: Int?, endMinute: Int?, priority: Priority, categoryId: Long?,
     ) = viewModelScope.launch {
         val existingReminders = id?.let { repository.getTaskDetails(it)?.reminders?.map { reminder -> reminder.minutesBefore }?.toSet() }.orEmpty()
-        repository.saveTask(id, title, description, notes, date, startMinute, endMinute, priority, categoryId, existingReminders)
+        val savedId = repository.saveTask(id, title, description, notes, date, startMinute, endMinute, priority, categoryId, existingReminders)
+        alarms.rescheduleTaskAlarms(savedId)
     }
 
     fun complete(id: Long, done: Boolean) = viewModelScope.launch { repository.setCompleted(id, done) }
-    fun delete(id: Long) = viewModelScope.launch { repository.deleteTask(id) }
+    fun delete(id: Long) = viewModelScope.launch { alarms.deleteTaskAlarms(id); repository.deleteTask(id) }
     fun addCategory(name: String, color: Int) = viewModelScope.launch { repository.createCategory(name, color) }
 
     companion object {
         val Factory = viewModelFactory {
             initializer {
-                TasksViewModel((this[APPLICATION_KEY] as TimaApp).taskRepository)
+                TasksViewModel((this[APPLICATION_KEY] as TimaApp).taskRepository, (this[APPLICATION_KEY] as TimaApp).alarmRepository)
             }
         }
     }

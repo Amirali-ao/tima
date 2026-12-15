@@ -11,6 +11,7 @@ import com.tima.app.data.db.CategoryEntity
 import com.tima.app.data.db.TaskWithDetails
 import com.tima.app.domain.model.Priority
 import com.tima.app.data.repository.EventRepository
+import com.tima.app.data.repository.AlarmRepository
 import com.tima.app.data.repository.TaskRepository
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -21,6 +22,7 @@ import java.time.LocalDate
 class PlannerViewModel(
     private val tasks: TaskRepository,
     private val events: EventRepository,
+    private val alarms: AlarmRepository,
 ) : ViewModel() {
     val categories: StateFlow<List<CategoryEntity>> = tasks.categories.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
     val allTasks: StateFlow<List<TaskWithDetails>> =
@@ -40,9 +42,9 @@ class PlannerViewModel(
 
     fun deleteEntry(id: Long) = viewModelScope.launch { events.delete(id) }
 
-    fun saveTask(existing: TaskWithDetails?, title: String, description: String, date: LocalDate, startMinute: Int?, endMinute: Int?, priority: Priority, categoryId: Long?) =
+    fun saveTask(existing: TaskWithDetails?, title: String, description: String, date: LocalDate, startMinute: Int?, endMinute: Int?, priority: Priority, categoryId: Long?, alarmEnabled: Boolean, alarmHour: Int?, alarmMinute: Int?) =
         viewModelScope.launch {
-            tasks.saveTask(
+            val savedId = tasks.saveTask(
                 id = existing?.task?.id,
                 title = title,
                 description = description,
@@ -54,18 +56,23 @@ class PlannerViewModel(
                 categoryId = categoryId,
                 reminderOffsets = existing?.reminders?.map { it.minutesBefore }?.toSet().orEmpty(),
             )
+            when {
+                alarmEnabled && alarmHour != null && alarmMinute != null -> alarms.saveTaskAlarm(savedId, alarmHour, alarmMinute)
+                !alarmEnabled -> alarms.deleteTaskAlarms(savedId)
+                else -> alarms.rescheduleTaskAlarms(savedId)
+            }
         }
 
     fun setTaskCompleted(id: Long, completed: Boolean) =
         viewModelScope.launch { tasks.setCompleted(id, completed) }
 
-    fun deleteTask(id: Long) = viewModelScope.launch { tasks.deleteTask(id) }
+    fun deleteTask(id: Long) = viewModelScope.launch { alarms.deleteTaskAlarms(id); tasks.deleteTask(id) }
 
     companion object {
         val Factory = viewModelFactory {
             initializer {
                 val app = this[APPLICATION_KEY] as TimaApp
-                PlannerViewModel(app.taskRepository, app.eventRepository)
+                PlannerViewModel(app.taskRepository, app.eventRepository, app.alarmRepository)
             }
         }
     }
