@@ -23,18 +23,26 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Alarm
 import androidx.compose.material.icons.rounded.EventAvailable
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.RadioButtonUnchecked
+import androidx.compose.material.icons.rounded.ChevronLeft
+import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -58,6 +66,12 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.tima.app.R
 import com.tima.app.core.TimaDates
+import com.tima.app.core.CalendarMath
+import com.tima.app.data.db.TaskWithDetails
+import com.tima.app.data.db.EventEntity
+import com.tima.app.ui.tasks.TasksViewModel
+import com.tima.app.ui.planned.PlannerViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.tima.app.domain.model.AppSettings
 import com.tima.app.domain.model.CalendarType
 import com.tima.app.domain.model.DayPeriod
@@ -79,11 +93,14 @@ import com.tima.app.ui.util.rememberMinuteClock
 import kotlinx.coroutines.delay
 import java.util.Calendar
 import java.util.Locale
+import java.time.LocalDate
+import java.time.format.TextStyle
 
 @Composable
 fun HomeScreen(
     settings: AppSettings,
-    summary: DaySummary,
+    tasksViewModel: TasksViewModel,
+    plannerViewModel: PlannerViewModel,
     onAddTask: () -> Unit,
     onOpenDaily: () -> Unit,
     onOpenAlarms: () -> Unit,
@@ -93,12 +110,28 @@ fun HomeScreen(
 ) {
     val locale = currentLocale()
     val now by rememberMinuteClock()
+    val today = remember(now) {
+        java.time.Instant.ofEpochMilli(now).atZone(java.time.ZoneId.systemDefault()).toLocalDate()
+    }
+    var selectedDate by remember { mutableStateOf(today) }
+    LaunchedEffect(today) { selectedDate = today }
+    val todayTasks by remember(today) { tasksViewModel.observeDay(today) }.collectAsStateWithLifecycle(initialValue = emptyList())
+    val selectedTasks by remember(selectedDate) { tasksViewModel.observeDay(selectedDate) }.collectAsStateWithLifecycle(initialValue = emptyList())
+    val entries by plannerViewModel.allEntries.collectAsStateWithLifecycle()
+    val selectedEntries = entries.filter {
+        val lastDay = it.endDateEpochDay ?: it.dateEpochDay
+        selectedDate.toEpochDay() in it.dateEpochDay..lastDay
+    }
+    val summary = DaySummary(
+        completed = todayTasks.count { it.task.isCompleted },
+        remaining = todayTasks.count { !it.task.isCompleted },
+    )
 
     Box(modifier.fillMaxSize()) {
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 112.dp),
-            verticalArrangement = Arrangement.spacedBy(24.dp),
+            verticalArrangement = Arrangement.spacedBy(20.dp),
         ) {
             item(key = "header") { Reveal(0) { HomeHeader(now, settings, locale) } }
             item(key = "hero") { Reveal(1) { ProgressHero(summary, locale) } }
@@ -110,39 +143,61 @@ fun HomeScreen(
                     }
                 }
             }
-            item(key = "upcoming") {
+            item(key = "calendar") {
                 Reveal(3) {
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        SectionHeader(R.string.home_upcoming, actionLabel = R.string.home_see_calendar, onAction = onOpenCalendar)
-                        DashedEmptyState(Icons.Rounded.EventAvailable, R.string.home_empty_events)
+                        SectionHeader(R.string.home_calendar_title, actionLabel = R.string.home_see_calendar, onAction = onOpenCalendar)
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                            IconButton(onClick = { selectedDate = selectedDate.minusDays(1) }) {
+                                Icon(Icons.Rounded.ChevronLeft, contentDescription = null)
+                            }
+                            Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                                Text(CalendarMath.displayDate(selectedDate, settings.calendarType, locale.toLanguageTag()), style = MaterialTheme.typography.titleSmall)
+                                TextButton(onClick = { selectedDate = today }) { Text(stringResource(R.string.calendar_today)) }
+                            }
+                            IconButton(onClick = { selectedDate = selectedDate.plusDays(1) }) {
+                                Icon(Icons.Rounded.ChevronRight, contentDescription = null)
+                            }
+                        }
+                        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            items((-3L..3L).map { selectedDate.plusDays(it) }, key = { it.toEpochDay() }) { date ->
+                                val dayLabel = date.dayOfWeek.getDisplayName(TextStyle.SHORT, locale)
+                                val dayNumber = CalendarMath.month(date, settings.calendarType, locale.toLanguageTag())
+                                    .days.firstOrNull { it?.date == date }?.dayNumber ?: date.dayOfMonth.toString()
+                                Column(
+                                    Modifier.width(48.dp).clip(RoundedCornerShape(15.dp))
+                                        .background(if (date == selectedDate) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainer)
+                                        .clickable { selectedDate = date }.padding(vertical = 10.dp),
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                ) {
+                                    Text(dayLabel, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Text(dayNumber, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold,
+                                        color = if (date == selectedDate) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface)
+                                }
+                            }
+                        }
                     }
                 }
             }
-            item(key = "timeline") {
-                Reveal(4) {
-                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        SectionHeader(R.string.home_timeline, actionLabel = R.string.home_open_timeline, onAction = onOpenDaily)
-                        Text(
-                            stringResource(R.string.home_empty_timeline),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        DayTimeline(nowMillis = now, use24Hour = settings.use24Hour, locale = locale)
-                    }
+            item(key = "daily_tasks_header") {
+                Reveal(4) { SectionHeader(R.string.home_daily_tasks, actionLabel = R.string.home_open_tasks, onAction = onOpenDaily) }
+            }
+            if (selectedTasks.isEmpty() && selectedEntries.isEmpty()) {
+                item(key = "daily_empty") {
+                    Text(stringResource(R.string.home_no_daily_items), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
+            items(selectedTasks, key = { "task-\${it.task.id}" }) { item ->
+                HomeTaskRow(item, onToggle = { tasksViewModel.complete(item.task.id, !item.task.isCompleted) }, onOpen = onOpenDaily)
+            }
+            items(selectedEntries, key = { "entry-\${it.id}" }) { entry -> HomeEntryRow(entry) }
         }
 
         var fabVisible by remember { mutableStateOf(false) }
-        LaunchedEffect(Unit) {
-            delay(450)
-            fabVisible = true
-        }
+        LaunchedEffect(Unit) { delay(450); fabVisible = true }
         AnimatedVisibility(
             visible = fabVisible,
-            modifier = Modifier
-                .align(Alignment.BottomEnd)
-                .padding(20.dp),
+            modifier = Modifier.align(Alignment.BottomEnd).padding(20.dp),
             enter = scaleIn(spring(dampingRatio = Spring.DampingRatioMediumBouncy)),
         ) {
             ExtendedFloatingActionButton(
@@ -153,6 +208,45 @@ fun HomeScreen(
                 icon = { Icon(Icons.Rounded.Add, contentDescription = null) },
                 text = { Text(stringResource(R.string.home_add_task), style = MaterialTheme.typography.labelLarge) },
             )
+        }
+    }
+}
+
+@Composable
+private fun HomeTaskRow(item: TaskWithDetails, onToggle: () -> Unit, onOpen: () -> Unit) {
+    TimaSurface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(Radius.Large), onClick = onOpen) {
+        Row(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = onToggle) {
+                Icon(
+                    if (item.task.isCompleted) Icons.Rounded.CheckCircle else Icons.Rounded.RadioButtonUnchecked,
+                    contentDescription = null,
+                    tint = if (item.task.isCompleted) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Column(Modifier.weight(1f)) {
+                Text(item.task.title, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
+                val time = item.task.startMinute?.let { "%02d:%02d".format(it / 60, it % 60) }
+                if (time != null) Text(time, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+    }
+}
+
+@Composable
+private fun HomeEntryRow(entry: EventEntity) {
+    TimaSurface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(Radius.Large)) {
+        Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Rounded.EventAvailable, contentDescription = null, tint = MaterialTheme.colorScheme.tertiary)
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text(entry.title, style = MaterialTheme.typography.titleSmall)
+                Text(stringResource(when (entry.kind) {
+                    1 -> R.string.planner_event
+                    2 -> R.string.planner_plan
+                    else -> R.string.planner_note
+                }), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            entry.startMinute?.let { Text("%02d:%02d".format(it / 60, it % 60), style = MaterialTheme.typography.labelMedium) }
         }
     }
 }

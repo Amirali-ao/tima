@@ -14,7 +14,6 @@ import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import com.tima.app.R
 import com.tima.app.domain.model.AppSettings
-import com.tima.app.domain.model.DaySummary
 import com.tima.app.ui.home.HomeScreen
 import com.tima.app.ui.planned.PlannedGroup
 import com.tima.app.ui.planned.PlannedScreen
@@ -93,6 +92,8 @@ fun TimaNavHost(
         composable(Routes.HOME, enterTransition = { fadeIn(tween(500)) }) {
             HomeScreen(
                 settings = settings,
+                tasksViewModel = tasksViewModel,
+                plannerViewModel = plannerViewModel,
                 summary = DaySummary(), // wired to the Room database in Stage 2
                 onAddTask = { open(Routes.ADD_TASK) },
                 onOpenDaily = { open(Routes.DAILY) },
