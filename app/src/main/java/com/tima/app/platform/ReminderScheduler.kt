@@ -30,7 +30,7 @@ class ReminderScheduler(context: Context) {
         return schedule(KIND_TASK, task.id, task.dateEpochDay, task.startMinute, lead)
     }
 
-    suspend fun scheduleEvent(event: EventEntity): Boolean {
+    suspend fun scheduleEvent(event: EventEntity, afterActivityAtMillis: Long? = null): Boolean {
         if (event.kind == 1 || event.startMinute == null) {
             cancelEvent(event.id)
             return false
@@ -41,10 +41,18 @@ class ReminderScheduler(context: Context) {
             event.repeatsMonthly -> preferences.monthlyReminderLeadMinutes
             else -> preferences.dailyReminderLeadMinutes
         }
-        val activityAt = ReminderTimeCalculator.nextEventActivityAtMillis(
+        val delivered = appContext.getSharedPreferences(DELIVERY_PREFERENCES, Context.MODE_PRIVATE)
+        var activityAt = ReminderTimeCalculator.nextEventActivityAtMillis(
             event.dateEpochDay, event.startMinute, System.currentTimeMillis(), lead.toLong(),
-            event.repeatsMonthly, event.repeatsYearly,
-        ) ?: run { cancelEvent(event.id); return false }
+            event.repeatsMonthly, event.repeatsYearly, afterActivityAtMillis = afterActivityAtMillis,
+        )
+        while (activityAt != null && delivered.getBoolean("$KIND_EVENT:${event.id}:$activityAt", false)) {
+            activityAt = ReminderTimeCalculator.nextEventActivityAtMillis(
+                event.dateEpochDay, event.startMinute, System.currentTimeMillis(), lead.toLong(),
+                event.repeatsMonthly, event.repeatsYearly, afterActivityAtMillis = activityAt,
+            )
+        }
+        if (activityAt == null) { cancelEvent(event.id); return false }
         cancelEvent(event.id)
         return scheduleAt(KIND_EVENT, event.id, activityAt, lead.toLong())
     }
@@ -108,5 +116,6 @@ class ReminderScheduler(context: Context) {
         const val EXTRA_LEAD_MINUTES = "reminder_lead_minutes"
         const val KIND_TASK = "task"
         const val KIND_EVENT = "event"
+        private const val DELIVERY_PREFERENCES = "tima_reminder_deliveries"
     }
 }

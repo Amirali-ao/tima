@@ -70,4 +70,17 @@ class ReminderTimeCalculatorTest {
         assertEquals(null, ReminderTimeCalculator.scheduledReminderAtMillis(now - 1, now, 10))
     }
 
+
+    @Test fun recurringScheduleAdvancesPastAlreadyDeliveredOccurrence() {
+        val zone = ZoneId.of("UTC")
+        val now = LocalDate.of(2027, 2, 1).atStartOfDay(zone).toInstant().toEpochMilli()
+        val deliveredAt = LocalDate.of(2027, 2, 28).atTime(9, 0).atZone(zone).toInstant().toEpochMilli()
+        val expected = LocalDate.of(2027, 3, 31).atTime(9, 0).atZone(zone).toInstant().toEpochMilli()
+        val actual = ReminderTimeCalculator.nextEventActivityAtMillis(
+            LocalDate.of(2027, 1, 31).toEpochDay(), 9 * 60, now, 10, true, false, zone,
+            afterActivityAtMillis = deliveredAt,
+        )
+        assertEquals(expected, actual)
+    }
+
 }

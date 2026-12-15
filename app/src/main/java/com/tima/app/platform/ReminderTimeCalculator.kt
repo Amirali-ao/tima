@@ -31,13 +31,15 @@ object ReminderTimeCalculator {
         repeatsMonthly: Boolean,
         repeatsYearly: Boolean,
         zone: ZoneId = ZoneId.systemDefault(),
+        afterActivityAtMillis: Long? = null,
     ): Long? {
         if (startMinute !in 0..1439) return null
         val baseDate = runCatching { LocalDate.ofEpochDay(dateEpochDay) }.getOrNull() ?: return null
         val time = LocalTime.of(startMinute / 60, startMinute % 60)
+        val threshold = maxOf(nowMillis, afterActivityAtMillis ?: Long.MIN_VALUE)
         if (!repeatsMonthly && !repeatsYearly) {
             val candidate = baseDate.atTime(time).atZone(zone).toInstant().toEpochMilli()
-            return candidate.takeIf { it > nowMillis }
+            return candidate.takeIf { it > threshold }
         }
         val limit = if (repeatsYearly) 120 else 2400
         for (offset in 0..limit) {
@@ -45,7 +47,7 @@ object ReminderTimeCalculator {
             else YearMonth.from(baseDate).plusMonths(offset.toLong())
             val date = yearMonth.atDay(minOf(baseDate.dayOfMonth, yearMonth.lengthOfMonth()))
             val candidate = date.atTime(time).atZone(zone).toInstant().toEpochMilli()
-            if (candidate > nowMillis) return candidate
+            if (candidate > threshold) return candidate
         }
         return null
     }

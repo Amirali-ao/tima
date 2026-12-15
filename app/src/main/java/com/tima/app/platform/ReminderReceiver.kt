@@ -75,7 +75,7 @@ class ReminderReceiver : BroadcastReceiver() {
                         delivered.edit().putBoolean(deliveryKey, true).apply()
                     }
                 }
-                recurringEvent?.let { ReminderScheduler(context).scheduleEvent(it) }
+                recurringEvent?.let { ReminderScheduler(context).scheduleEvent(it, expectedActivityAt) }
             } finally {
                 database?.close()
                 pending.finish()
@@ -96,6 +96,7 @@ class ReminderReceiver : BroadcastReceiver() {
                 },
             )
         }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && manager.getNotificationChannel(CHANNEL_ID)?.importance == NotificationManager.IMPORTANCE_NONE) return false
         val message = customMessage.ifBlank { title }
         val content = if (userName.isBlank()) {
             context.getString(R.string.reminder_notification_text, message, leadMinutes)

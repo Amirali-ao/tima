@@ -51,7 +51,7 @@ class EventRepository(database: TimaDatabase, private val reminderScheduler: Rem
             events.update(entry)
             existing.id
         }
-        events.get(savedId)?.let(reminderScheduler::scheduleEvent) ?: reminderScheduler.cancelEvent(savedId)
+        events.get(savedId)?.let { reminderScheduler.scheduleEvent(it) } ?: reminderScheduler.cancelEvent(savedId)
         return savedId
     }
 
