@@ -33,13 +33,12 @@ class AlarmRingingService : Service() {
         }
         val id = intent?.getLongExtra(EXTRA_ID, 0L) ?: 0L
         val label = intent?.getStringExtra(EXTRA_LABEL).orEmpty().ifBlank { getString(R.string.alarm_default_label) }
-        val soundId = intent?.getStringExtra(EXTRA_SOUND).orEmpty().ifBlank { "classic" }
         val volume = intent?.getIntExtra(EXTRA_VOLUME, 100) ?: 100
         val vibrate = intent?.getBooleanExtra(EXTRA_VIBRATE, true) ?: true
 
         createNotificationChannel()
         startForeground(NOTIFICATION_ID, buildNotification(id, label))
-        startPlayback(soundId, volume.coerceIn(0, 100) / 100f)
+        startPlayback(volume.coerceIn(0, 100) / 100f)
         if (vibrate) startVibration()
         return START_NOT_STICKY
     }
@@ -84,16 +83,14 @@ class AlarmRingingService : Service() {
             .build()
     }
 
-    private fun startPlayback(soundId: String, volume: Float) {
+    private fun startPlayback(volume: Float) {
         releasePlayer()
-        val custom = if (soundId == "classic") null else runCatching { Uri.parse(soundId) }.getOrNull()
-        val defaultSound = android.media.RingtoneManager.getDefaultUri(android.media.RingtoneManager.TYPE_ALARM)
+        val systemAlarmSound = android.media.RingtoneManager.getDefaultUri(android.media.RingtoneManager.TYPE_ALARM)
             ?: Settings.System.DEFAULT_ALARM_ALERT_URI
-        player = if (custom != null) {
-            createPlayer(custom, volume, defaultSound) ?: createPlayer(defaultSound, volume, null)
-        } else {
-            createPlayer(defaultSound, volume, null)
-        }
+        player = createPlayer(systemAlarmSound, volume, null)
+            ?: if (systemAlarmSound != Settings.System.DEFAULT_ALARM_ALERT_URI) {
+                createPlayer(Settings.System.DEFAULT_ALARM_ALERT_URI, volume, null)
+            } else null
     }
 
     private fun createPlayer(uri: Uri, volume: Float, fallback: Uri?): MediaPlayer? {
@@ -155,7 +152,6 @@ class AlarmRingingService : Service() {
         const val ACTION_STOP = "com.tima.app.action.STOP_RINGING"
         const val EXTRA_ID = "alarm_id"
         const val EXTRA_LABEL = "alarm_label"
-        const val EXTRA_SOUND = "alarm_sound"
         const val EXTRA_VOLUME = "alarm_volume"
         const val EXTRA_VIBRATE = "alarm_vibrate"
         private const val CHANNEL_ID = "tima_alarm_ringing"
