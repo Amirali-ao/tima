@@ -1,7 +1,6 @@
 package com.tima.app.ui.alarms
 
 import android.Manifest
-import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -93,16 +92,6 @@ fun AlarmScreen(viewModel: AlarmViewModel, modifier: Modifier = Modifier) {
     val notificationPermissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
         notificationsAllowed = it
     }
-    var pendingSound by remember { mutableStateOf<(String) -> Unit>({}) }
-    val audioPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri != null) {
-            runCatching {
-                context.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
-            }
-            pendingSound(uri.toString())
-        }
-    }
-
     Column(modifier.fillMaxSize()) {
         Row(
             Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 14.dp),
@@ -173,17 +162,11 @@ fun AlarmScreen(viewModel: AlarmViewModel, modifier: Modifier = Modifier) {
         AlarmDialog(
             initial = editing,
             onDismiss = { showEditor = false; editing = null },
-            onSave = { label, hour, minute, repeatMask, soundId, vibrate, enabled ->
-                viewModel.save(editing?.id, label, hour, minute, repeatMask, soundId, vibrate, enabled)
+            onSave = { label, hour, minute, repeatMask, vibrate, enabled ->
+                viewModel.save(editing?.id, label, hour, minute, repeatMask, vibrate, enabled)
                 showEditor = false
                 editing = null
             },
-            onPickSound = { callback ->
-                pendingSound = callback
-                audioPicker.launch(arrayOf("audio/*"))
-            },
-            onPreviewSound = viewModel::previewSound,
-            onStopPreview = viewModel::stopPreview,
             onDelete = { editing?.let { viewModel.delete(it.id) }; showEditor = false; editing = null },
         )
     }
@@ -221,16 +204,12 @@ private fun AlarmCard(
 private fun AlarmDialog(
     initial: AlarmEntity?,
     onDismiss: () -> Unit,
-    onSave: (String, Int, Int, Int, String, Boolean, Boolean) -> Unit,
-    onPickSound: ((String) -> Unit) -> Unit,
-    onPreviewSound: (String) -> Unit,
-    onStopPreview: () -> Unit,
+    onSave: (String, Int, Int, Int, Boolean, Boolean) -> Unit,
     onDelete: () -> Unit,
 ) {
     var label by remember(initial) { mutableStateOf(initial?.label.orEmpty()) }
     var time by remember(initial) { mutableStateOf("%02d:%02d".format(initial?.hour ?: 8, initial?.minute ?: 0)) }
     var repeatMask by remember(initial) { mutableStateOf(initial?.repeatMask ?: 0) }
-    var soundId by remember(initial) { mutableStateOf(initial?.soundId ?: "classic") }
     var vibrate by remember(initial) { mutableStateOf(initial?.vibrate ?: true) }
     var enabled by remember(initial) { mutableStateOf(initial?.enabled ?: true) }
     val minutes = PlannerTime.parseClock(time)
@@ -239,7 +218,7 @@ private fun AlarmDialog(
     val dayNames = DayOfWeek.entries.map { it.getDisplayName(TextStyle.SHORT, locale) }
 
     AlertDialog(
-        onDismissRequest = { onStopPreview(); onDismiss() },
+        onDismissRequest = onDismiss,
         title = { Text(stringResource(if (initial == null) R.string.alarm_new_title else R.string.alarm_edit_title)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -256,13 +235,6 @@ private fun AlarmDialog(
                         )
                     }
                 }
-                Text(stringResource(R.string.alarm_sound), style = MaterialTheme.typography.labelMedium)
-                Text(if (soundId == "classic") stringResource(R.string.alarm_default_sound) else stringResource(R.string.alarm_custom_sound), style = MaterialTheme.typography.bodySmall)
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    TextButton(onClick = { onPickSound { soundId = it } }) { Text(stringResource(R.string.alarm_choose_sound)) }
-                    TextButton(onClick = { onPreviewSound(soundId) }) { Text(stringResource(R.string.alarm_preview_sound)) }
-                    TextButton(onClick = onStopPreview) { Text(stringResource(R.string.alarm_stop_preview)) }
-                }
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(stringResource(R.string.alarm_vibrate), Modifier.weight(1f))
                     Switch(checked = vibrate, onCheckedChange = { vibrate = it })
@@ -275,14 +247,14 @@ private fun AlarmDialog(
         },
         confirmButton = {
             Button(
-                onClick = { minutes?.let { onSave(label, it / 60, it % 60, repeatMask, soundId, vibrate, enabled) }; onStopPreview() },
+                onClick = { minutes?.let { onSave(label, it / 60, it % 60, repeatMask, vibrate, enabled) } },
                 enabled = timeValid,
             ) { Text(stringResource(R.string.common_save)) }
         },
         dismissButton = {
             Row {
-                if (initial != null) TextButton(onClick = { onStopPreview(); onDelete() }) { Text(stringResource(R.string.common_delete)) }
-                TextButton(onClick = { onStopPreview(); onDismiss() }) { Text(stringResource(R.string.common_cancel)) }
+                if (initial != null) TextButton(onClick = onDelete) { Text(stringResource(R.string.common_delete)) }
+                TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_cancel)) }
             }
         },
     )
