@@ -76,6 +76,7 @@ fun TasksScreen(
     }
     val categories by viewModel.categories.collectAsStateWithLifecycle()
     val all by viewModel.allTasks.collectAsStateWithLifecycle()
+    val errorMessage by viewModel.errorMessage.collectAsStateWithLifecycle()
     val day by remember(date) { viewModel.observeDay(date) }.collectAsStateWithLifecycle(initialValue = emptyList())
     val visible = day.filter { (categoryId == null || it.task.categoryId == categoryId) && (showDone || !it.task.isCompleted) }
     val completed = day.count { it.task.isCompleted }
@@ -220,6 +221,17 @@ fun TasksScreen(
             Icon(Icons.Rounded.Add, null)
             Text("  " + stringResource(R.string.tasks_add))
         }
+    }
+
+    if (errorMessage != null) {
+        AlertDialog(
+            onDismissRequest = viewModel::clearError,
+            title = { Text(stringResource(R.string.tasks_title)) },
+            text = { Text(errorMessage.orEmpty()) },
+            confirmButton = {
+                TextButton(onClick = viewModel::clearError) { Text(stringResource(R.string.common_ok)) }
+            },
+        )
     }
 
     if (editor) {
