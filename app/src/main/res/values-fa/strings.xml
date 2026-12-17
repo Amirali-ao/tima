@@ -49,6 +49,7 @@
     <string name="settings_language">زبان</string>
     <string name="settings_theme">پوسته</string>
     <string name="settings_calendar_type">نوع تقویم</string>
+    <string name="settings_calendar_view">نمای تقویم</string>
     <string name="settings_time_format">ساعت ۲۴ ساعته</string>
     <string name="settings_time_format_desc">نمایش ساعت به‌صورت ۱۴:۳۰ به‌جای ۲:۳۰ بعدازظهر</string>
     <string name="settings_alarm_sounds">صدای آلارم</string>
