@@ -13,12 +13,12 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AccessTime
+import androidx.compose.material.icons.rounded.Alarm
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.Category
 import androidx.compose.material.icons.rounded.Event
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Language
-import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Person
@@ -143,7 +143,7 @@ fun SettingsScreen(
             }
 
             SettingsGroup(title = stringResource(R.string.settings_section_planning)) {
-                SettingsRow(Icons.Rounded.MusicNote, stringResource(R.string.settings_alarm_sounds), onClick = onOpenAlarmSounds)
+                SettingsRow(Icons.Rounded.Alarm, stringResource(R.string.settings_alarm_sounds), onClick = onOpenAlarmSounds)
                 GroupDivider()
                 SettingsRow(Icons.Rounded.NotificationsActive, stringResource(R.string.settings_reminders), onClick = onOpenReminders)
                 GroupDivider()
