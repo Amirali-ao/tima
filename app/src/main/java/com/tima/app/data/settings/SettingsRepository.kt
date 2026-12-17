@@ -54,7 +54,7 @@ class SettingsRepository(context: Context) {
                 dailyReminderLeadMinutes = (prefs[Keys.DAILY_REMINDER_LEAD] ?: 10).coerceIn(0, 1440),
                 monthlyReminderLeadMinutes = (prefs[Keys.MONTHLY_REMINDER_LEAD] ?: 10).coerceIn(0, 43200),
                 yearlyReminderLeadMinutes = (prefs[Keys.YEARLY_REMINDER_LEAD] ?: 10).coerceIn(0, 525600),
-                calendarViewMode = prefs[Keys.CALENDAR_VIEW_MODE]?.let { value -> CalendarViewMode.entries.firstOrNull { it.name == value } } ?: CalendarViewMode.MONTH,
+                calendarViewMode = prefs[Keys.CALENDAR_VIEW_MODE]?.let { value -> CalendarViewMode.entries.firstOrNull { it.name == value } } ?: CalendarViewMode.WEEK,
             )
         }
 
