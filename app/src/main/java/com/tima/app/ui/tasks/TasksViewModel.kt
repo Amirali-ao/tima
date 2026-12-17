@@ -43,26 +43,45 @@ class TasksViewModel(private val repository: TaskRepository, private val alarms:
         startMinute: Int?, endMinute: Int?, priority: Priority, categoryId: Long?,
         reminderEnabled: Boolean, alarmEnabled: Boolean, alarmMinute: Int?, alarmMessage: String,
     ) = viewModelScope.launch {
-        val existingReminders = id?.let { repository.getTaskDetails(it)?.reminders?.map { reminder -> reminder.minutesBefore }?.toSet() }.orEmpty()
-        val reminderOffsets = if (reminderEnabled) existingReminders.ifEmpty { setOf(10) } else emptySet()
-        val savedId = repository.saveTask(id, title, description, notes, date, startMinute, endMinute, priority, categoryId, reminderOffsets)
-        if (alarmEnabled && alarmMinute != null) {
-            alarms.saveTaskAlarm(savedId, alarmMinute / 60, alarmMinute % 60, alarmMessage)
-        } else {
-            alarms.deleteTaskAlarms(savedId)
+        mutationMutex.withLock {
+            runCatching {
+                val existingReminders = id?.let { repository.getTaskDetails(it)?.reminders?.map { reminder -> reminder.minutesBefore }?.toSet() }.orEmpty()
+                val reminderOffsets = if (reminderEnabled) existingReminders.ifEmpty { setOf(10) } else emptySet()
+                val savedId = repository.saveTask(id, title, description, notes, date, startMinute, endMinute, priority, categoryId, reminderOffsets)
+                if (alarmEnabled && alarmMinute != null) alarms.saveTaskAlarm(savedId, alarmMinute / 60, alarmMinute % 60, alarmMessage)
+                else alarms.deleteTaskAlarms(savedId)
+            }.onFailure { _errorMessage.value = it.message ?: "The task could not be saved. Please try again." }
         }
     }
 
     fun complete(id: Long, done: Boolean) = viewModelScope.launch {
-        repository.setCompleted(id, done)
-        alarms.setTaskAlarmsEnabled(id, !done)
+        mutationMutex.withLock {
+            runCatching {
+                repository.setCompleted(id, done)
+                alarms.setTaskAlarmsEnabled(id, !done)
+            }.onFailure { _errorMessage.value = it.message ?: "The task status could not be updated." }
+        }
     }
-    fun delete(id: Long) = viewModelScope.launch { alarms.deleteTaskAlarms(id); repository.deleteTask(id) }
+
+    fun delete(id: Long) = viewModelScope.launch {
+        mutationMutex.withLock {
+            runCatching {
+                alarms.deleteTaskAlarms(id)
+                repository.deleteTask(id)
+            }.onFailure { _errorMessage.value = it.message ?: "The task could not be deleted." }
+        }
+    }
+
     fun canScheduleExactAlarms(): Boolean = alarms.canScheduleExactAlarms()
     fun exactAlarmSettingsIntent() = alarms.exactAlarmSettingsIntent()
     fun rescheduleAllTaskAlarms() = viewModelScope.launch { allTasks.value.forEach { alarms.rescheduleTaskAlarms(it.task.id) } }
 
-    fun addCategory(name: String, color: Int) = viewModelScope.launch { repository.createCategory(name, color) }
+    fun addCategory(name: String, color: Int) = viewModelScope.launch {
+        mutationMutex.withLock {
+            runCatching { repository.createCategory(name, color) }
+                .onFailure { _errorMessage.value = it.message ?: "The category could not be created." }
+        }
+    }
 
     companion object {
         val Factory = viewModelFactory {
