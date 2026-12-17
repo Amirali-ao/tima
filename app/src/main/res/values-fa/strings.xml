@@ -227,6 +227,7 @@
     <string name="tasks_all_categories">همه</string>
     <string name="tasks_alarm_permissions">برای یادآوری دقیق، مجوز آلارم و اعلان را فعال کنید.</string>
     <string name="tasks_timeline">برنامه روزانه</string>
+    <string name="tasks_active_tasks">کارهای فعال</string>
     <string name="tasks_hide_completed">پنهان کردن انجام‌شده‌ها</string>
     <string name="tasks_show_completed">نمایش انجام‌شده‌ها</string>
     <string name="tasks_am">صبح · قبل از ظهر</string>
