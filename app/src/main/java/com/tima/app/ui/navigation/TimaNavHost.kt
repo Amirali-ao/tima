@@ -86,7 +86,7 @@ fun TimaNavHost(
         },
     ) {
         composable(Routes.SPLASH, enterTransition = { fadeIn(tween(0)) }, exitTransition = { fadeOut(tween(400)) }) {
-            SplashScreen(onFinished = {
+            SplashScreen(themeMode = settings.themeMode, onFinished = {
                 navController.navigate(Routes.HOME) { popUpTo(Routes.SPLASH) { inclusive = true } }
             })
         }
