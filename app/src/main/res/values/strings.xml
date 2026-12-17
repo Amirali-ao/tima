@@ -49,7 +49,7 @@
     <string name="settings_calendar_view">Calendar layout</string>
     <string name="settings_time_format">24-hour time</string>
     <string name="settings_time_format_desc">Show times like 14:30 instead of 2:30 PM</string>
-    <string name="settings_alarm_sounds">Alarm sounds</string>
+    <string name="settings_alarm_sounds">Alarm settings</string>
     <string name="settings_reminders">Reminders</string>
     <string name="settings_categories">Categories</string>
     <string name="settings_holidays">Important dates &amp; holidays</string>
