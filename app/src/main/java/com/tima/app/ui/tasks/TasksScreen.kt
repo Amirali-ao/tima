@@ -229,7 +229,7 @@ fun TasksScreen(
             title = { Text(stringResource(R.string.tasks_title)) },
             text = { Text(errorMessage.orEmpty()) },
             confirmButton = {
-                TextButton(onClick = viewModel::clearError) { Text(stringResource(R.string.common_ok)) }
+                TextButton(onClick = viewModel::clearError) { Text(stringResource(R.string.common_cancel)) }
             },
         )
     }
