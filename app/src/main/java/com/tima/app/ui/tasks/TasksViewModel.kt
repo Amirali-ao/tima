@@ -11,13 +11,23 @@ import com.tima.app.data.db.TaskWithDetails
 import com.tima.app.data.repository.TaskRepository
 import com.tima.app.data.repository.AlarmRepository
 import com.tima.app.domain.model.Priority
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import java.time.LocalDate
 
 class TasksViewModel(private val repository: TaskRepository, private val alarms: AlarmRepository) : ViewModel() {
+    private val mutationMutex = Mutex()
+    private val _errorMessage = MutableStateFlow<String?>(null)
+    val errorMessage: StateFlow<String?> = _errorMessage.asStateFlow()
+
+    fun clearError() { _errorMessage.value = null }
+
     val categories: StateFlow<List<CategoryEntity>> = repository.categories
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
     val allTasks: StateFlow<List<TaskWithDetails>> = repository.observeAllTasks()
