@@ -10,6 +10,7 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
@@ -78,6 +79,7 @@ import com.tima.app.ui.planned.PlannerViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.tima.app.domain.model.AppSettings
 import com.tima.app.domain.model.CalendarType
+import com.tima.app.domain.model.CalendarViewMode
 import com.tima.app.domain.model.DayPeriod
 import com.tima.app.domain.model.DaySummary
 import com.tima.app.ui.components.IconChip
@@ -178,40 +180,92 @@ fun HomeScreen(
             }
             item(key = "calendar") {
                 Reveal(3) {
+                    val calendarModel = remember(selectedDate, settings.calendarType, settings.calendarViewMode, locale) {
+                        if (settings.calendarViewMode == CalendarViewMode.WEEK) {
+                            CalendarMath.week(selectedDate, settings.calendarType, locale.toLanguageTag())
+                        } else {
+                            CalendarMath.month(selectedDate, settings.calendarType, locale.toLanguageTag())
+                        }
+                    }
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         SectionHeader(R.string.home_calendar_title, actionLabel = R.string.home_see_calendar, onAction = onOpenCalendar)
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                            IconButton(onClick = { selectedDate = selectedDate.minusDays(1) }) {
+                            IconButton(onClick = {
+                                selectedDate = if (settings.calendarViewMode == CalendarViewMode.WEEK) selectedDate.minusWeeks(1)
+                                    else CalendarMath.shiftMonth(selectedDate, -1, settings.calendarType, locale.toLanguageTag())
+                            }) {
                                 Icon(Icons.Rounded.ChevronLeft, contentDescription = null)
                             }
                             Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                                Text(CalendarMath.displayDate(selectedDate, settings.calendarType, locale.toLanguageTag()), style = MaterialTheme.typography.titleSmall)
+                                Text(calendarModel.title, style = MaterialTheme.typography.titleSmall)
                                 TextButton(onClick = { selectedDate = today }) { Text(stringResource(R.string.calendar_today)) }
                             }
-                            IconButton(onClick = { selectedDate = selectedDate.plusDays(1) }) {
+                            IconButton(onClick = {
+                                selectedDate = if (settings.calendarViewMode == CalendarViewMode.WEEK) selectedDate.plusWeeks(1)
+                                    else CalendarMath.shiftMonth(selectedDate, 1, settings.calendarType, locale.toLanguageTag())
+                            }) {
                                 Icon(Icons.Rounded.ChevronRight, contentDescription = null)
                             }
                         }
-                        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            items((-3L..3L).map { selectedDate.plusDays(it) }, key = { it.toEpochDay() }) { date ->
-                                val dayLabel = date.dayOfWeek.getDisplayName(TextStyle.SHORT, locale)
-                                val dayNumber = CalendarMath.month(date, settings.calendarType, locale.toLanguageTag())
-                                    .days.firstOrNull { it?.date == date }?.dayNumber ?: date.dayOfMonth.toString()
-                                Column(
-                                    Modifier.width(48.dp).clip(RoundedCornerShape(15.dp))
-                                        .background(if (date == selectedDate) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainer)
-                                        .clickable { selectedDate = date }.padding(vertical = 10.dp),
-                                    horizontalAlignment = Alignment.CenterHorizontally,
-                                ) {
-                                    Text(dayLabel, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                    Text(dayNumber, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold,
-                                        color = if (date == selectedDate) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface)
-                                    Row(horizontalArrangement = Arrangement.spacedBy(3.dp), modifier = Modifier.height(6.dp)) {
-                                        if (allTasks.any { it.task.dateEpochDay == date.toEpochDay() }) {
-                                            Box(Modifier.size(4.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary))
+                        if (settings.calendarViewMode == CalendarViewMode.WEEK) {
+                            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                items(calendarModel.days.filterNotNull(), key = { it.date.toEpochDay() }) { day ->
+                                    Column(
+                                        Modifier.width(48.dp).clip(RoundedCornerShape(15.dp))
+                                            .background(if (day.date == selectedDate) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainer)
+                                            .clickable { selectedDate = day.date }.padding(vertical = 10.dp),
+                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                    ) {
+                                        Text(day.date.dayOfWeek.getDisplayName(TextStyle.SHORT, locale), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                        Text(day.dayNumber, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold,
+                                            color = if (day.date == selectedDate) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface)
+                                        Row(horizontalArrangement = Arrangement.spacedBy(3.dp), modifier = Modifier.height(6.dp)) {
+                                            if (allTasks.any { it.task.dateEpochDay == day.date.toEpochDay() }) {
+                                                Box(Modifier.size(4.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary))
+                                            }
+                                            if (entries.any { day.date.toEpochDay() in it.dateEpochDay..(it.endDateEpochDay ?: it.dateEpochDay) }) {
+                                                Box(Modifier.size(4.dp).clip(CircleShape).background(MaterialTheme.colorScheme.tertiary))
+                                            }
                                         }
-                                        if (entries.any { date.toEpochDay() in it.dateEpochDay..(it.endDateEpochDay ?: it.dateEpochDay) }) {
-                                            Box(Modifier.size(4.dp).clip(CircleShape).background(MaterialTheme.colorScheme.tertiary))
+                                    }
+                                }
+                            }
+                        } else {
+                            Row(Modifier.fillMaxWidth()) {
+                                calendarModel.weekdayLabels.forEach { label ->
+                                    Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                                        Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    }
+                                }
+                            }
+                            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                calendarModel.days.chunked(7).forEach { week ->
+                                    Row(Modifier.fillMaxWidth()) {
+                                        week.forEach { day ->
+                                            if (day == null) {
+                                                Box(Modifier.weight(1f).aspectRatio(1.05f))
+                                            } else {
+                                                Column(
+                                                    Modifier.weight(1f).aspectRatio(1.05f).padding(2.dp)
+                                                        .clip(RoundedCornerShape(9.dp))
+                                                        .background(if (day.date == selectedDate) MaterialTheme.colorScheme.primaryContainer else Color.Transparent)
+                                                        .clickable { selectedDate = day.date }
+                                                        .padding(vertical = 3.dp),
+                                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                                    verticalArrangement = Arrangement.Center,
+                                                ) {
+                                                    Text(day.dayNumber, style = MaterialTheme.typography.labelMedium,
+                                                        color = if (day.date == selectedDate) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface)
+                                                    Row(horizontalArrangement = Arrangement.spacedBy(2.dp), modifier = Modifier.height(4.dp)) {
+                                                        if (allTasks.any { it.task.dateEpochDay == day.date.toEpochDay() }) {
+                                                            Box(Modifier.size(3.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary))
+                                                        }
+                                                        if (entries.any { day.date.toEpochDay() in it.dateEpochDay..(it.endDateEpochDay ?: it.dateEpochDay) }) {
+                                                            Box(Modifier.size(3.dp).clip(CircleShape).background(MaterialTheme.colorScheme.tertiary))
+                                                        }
+                                                    }
+                                                }
+                                            }
                                         }
                                     }
                                 }
