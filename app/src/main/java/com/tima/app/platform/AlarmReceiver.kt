@@ -7,7 +7,6 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.media.AudioAttributes
-import android.net.Uri
 import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
@@ -35,7 +34,6 @@ class AlarmReceiver : BroadcastReceiver() {
                 val serviceIntent = Intent(context, AlarmRingingService::class.java)
                     .putExtra(AlarmRingingService.EXTRA_ID, alarm.id)
                     .putExtra(AlarmRingingService.EXTRA_LABEL, alarm.label.ifBlank { task?.title.orEmpty() })
-                    .putExtra(AlarmRingingService.EXTRA_SOUND, alarm.soundId)
                     .putExtra(AlarmRingingService.EXTRA_VOLUME, alarm.volumePercent)
                     .putExtra(AlarmRingingService.EXTRA_VIBRATE, alarm.vibrate)
                 try {
@@ -58,7 +56,7 @@ class AlarmReceiver : BroadcastReceiver() {
 
     private fun postAlarmNotification(context: Context, alarm: AlarmEntity, taskTitle: String?) {
         val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        val channelId = channelId(alarm.soundId)
+        val channelId = FALLBACK_CHANNEL_ID
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && manager.getNotificationChannel(channelId) == null) {
             val channel = NotificationChannel(
                 channelId,
@@ -69,7 +67,7 @@ class AlarmReceiver : BroadcastReceiver() {
                 lockscreenVisibility = Notification.VISIBILITY_PUBLIC
                 enableVibration(alarm.vibrate)
                 if (alarm.vibrate) vibrationPattern = longArrayOf(0, 500, 250, 500)
-                setSound(soundUri(alarm.soundId), AudioAttributes.Builder()
+                setSound(android.provider.Settings.System.DEFAULT_ALARM_ALERT_URI, AudioAttributes.Builder()
                     .setUsage(AudioAttributes.USAGE_ALARM)
                     .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
                     .build())
@@ -95,9 +93,5 @@ class AlarmReceiver : BroadcastReceiver() {
         }
     }
 
-    private fun soundUri(soundId: String): Uri? =
-        if (soundId == "classic") android.provider.Settings.System.DEFAULT_ALARM_ALERT_URI
-        else runCatching { Uri.parse(soundId) }.getOrNull()
-
-    private fun channelId(soundId: String): String = "tima_alarm_${soundId.hashCode()}"
+    companion object { private const val FALLBACK_CHANNEL_ID = "tima_alarm_system_default" }
 }
