@@ -208,6 +208,17 @@ fun TasksScreen(
                     TaskCard(item, { viewModel.complete(item.task.id, !item.task.isCompleted) }, { editing = item; presetStartMinute = null; editor = true })
                 }
             }
+            item {
+                Text(stringResource(R.string.tasks_active_tasks), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(top = 14.dp))
+            }
+            items(all.filter { showDone || !it.task.isCompleted }, key = { "all-${it.task.id}" }) { item ->
+                TaskCard(
+                    item,
+                    { viewModel.complete(item.task.id, !item.task.isCompleted) },
+                    { editing = item; date = LocalDate.ofEpochDay(item.task.dateEpochDay); presetStartMinute = null; editor = true },
+                    dateLabel = CalendarMath.displayDate(LocalDate.ofEpochDay(item.task.dateEpochDay), calendarType, language),
+                )
+            }
             if (visible.isEmpty()) item {
                 Card(Modifier.fillMaxWidth().padding(top = 8.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
                     Column(Modifier.fillMaxWidth().padding(22.dp), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -287,7 +298,7 @@ private fun HourSlot(
 }
 
 @Composable
-private fun TaskCard(item: TaskWithDetails, toggle: () -> Unit, edit: () -> Unit) {
+private fun TaskCard(item: TaskWithDetails, toggle: () -> Unit, edit: () -> Unit, dateLabel: String? = null) {
     val task = item.task
     Card(
         Modifier.fillMaxWidth().clickable(onClick = edit),
@@ -318,6 +329,7 @@ private fun TaskCard(item: TaskWithDetails, toggle: () -> Unit, edit: () -> Unit
                 }
                 if (detail.isNotBlank()) Text(detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 if (task.description.isNotBlank()) Text(task.description, style = MaterialTheme.typography.bodySmall, maxLines = 1)
+                if (dateLabel != null) Text(dateLabel, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.tertiary)
             }
             if (item.alarms.any { it.enabled }) Icon(Icons.Rounded.Alarm, contentDescription = null, tint = MaterialTheme.colorScheme.tertiary)
         }
