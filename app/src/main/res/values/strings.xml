@@ -230,6 +230,7 @@
     <string name="tasks_all_categories">All</string>
     <string name="tasks_alarm_permissions">Allow exact alarms and notifications for reliable reminders.</string>
     <string name="tasks_timeline">Daily timeline</string>
+    <string name="tasks_active_tasks">Active tasks</string>
     <string name="tasks_hide_completed">Hide completed</string>
     <string name="tasks_show_completed">Show completed</string>
     <string name="tasks_am">AM · Morning</string>
