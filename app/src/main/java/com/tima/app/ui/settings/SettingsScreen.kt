@@ -43,6 +43,7 @@ import com.tima.app.core.LanguageManager
 import com.tima.app.domain.model.AppLanguage
 import com.tima.app.domain.model.AppSettings
 import com.tima.app.domain.model.CalendarType
+import com.tima.app.domain.model.CalendarViewMode
 import com.tima.app.domain.model.ThemeMode
 import com.tima.app.ui.components.GroupDivider
 import com.tima.app.ui.components.ScreenHeader
@@ -68,6 +69,7 @@ fun SettingsScreen(
     settings: AppSettings,
     onNameChange: (String) -> Unit,
     onCalendarTypeChange: (CalendarType) -> Unit,
+    onCalendarViewModeChange: (CalendarViewMode) -> Unit,
     onUse24HourChange: (Boolean) -> Unit,
     onOpenLanguage: () -> Unit,
     onOpenTheme: () -> Unit,
@@ -121,6 +123,14 @@ fun SettingsScreen(
                     options = listOf(stringResource(R.string.calendar_gregorian), stringResource(R.string.calendar_persian)),
                     selectedIndex = settings.calendarType.ordinal,
                     onSelect = { onCalendarTypeChange(CalendarType.entries[it]) },
+                    modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
+                )
+                GroupDivider()
+                SettingsRow(icon = Icons.Rounded.CalendarMonth, title = stringResource(R.string.settings_calendar_view))
+                TimaSegmented(
+                    options = listOf(stringResource(R.string.calendar_view_month), stringResource(R.string.calendar_view_week)),
+                    selectedIndex = if (settings.calendarViewMode == CalendarViewMode.MONTH) 0 else 1,
+                    onSelect = { onCalendarViewModeChange(if (it == 0) CalendarViewMode.MONTH else CalendarViewMode.WEEK) },
                     modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
                 )
                 GroupDivider()
