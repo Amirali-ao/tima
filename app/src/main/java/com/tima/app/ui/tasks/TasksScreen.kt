@@ -34,6 +34,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
@@ -180,22 +181,22 @@ fun TasksScreen(
         }
         LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp), contentPadding = PaddingValues(bottom = 12.dp)) {
             item { Text(stringResource(R.string.tasks_am), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(top = 4.dp)) }
-            items((0..11).toList()) { hour ->
-                HourSlot(
-                    hour = hour,
-                    tasks = visible.filter { it.task.startMinute?.div(60) == hour },
-                    onAdd = { presetStartMinute = hour * 60; editing = null; editor = true },
+            item {
+                HourTimeline(
+                    hours = 0..11,
+                    tasks = visible,
+                    onAdd = { hour -> presetStartMinute = hour * 60; editing = null; editor = true },
                     onToggle = { viewModel.complete(it.task.id, !it.task.isCompleted) },
                     onEdit = { editing = it; presetStartMinute = null; editor = true },
                     locale = locale,
                 )
             }
             item { Text(stringResource(R.string.tasks_pm), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(top = 12.dp)) }
-            items((12..23).toList()) { hour ->
-                HourSlot(
-                    hour = hour,
-                    tasks = visible.filter { it.task.startMinute?.div(60) == hour },
-                    onAdd = { presetStartMinute = hour * 60; editing = null; editor = true },
+            item {
+                HourTimeline(
+                    hours = 12..23,
+                    tasks = visible,
+                    onAdd = { hour -> presetStartMinute = hour * 60; editing = null; editor = true },
                     onToggle = { viewModel.complete(it.task.id, !it.task.isCompleted) },
                     onEdit = { editing = it; presetStartMinute = null; editor = true },
                     locale = locale,
@@ -271,6 +272,73 @@ fun TasksScreen(
                 presetStartMinute = null
             },
         )
+    }
+}
+
+@Composable
+private fun HourTimeline(
+    hours: IntRange,
+    tasks: List<TaskWithDetails>,
+    onAdd: (Int) -> Unit,
+    onToggle: (TaskWithDetails) -> Unit,
+    onEdit: (TaskWithDetails) -> Unit,
+    locale: Locale,
+) {
+    LazyRow(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        contentPadding = PaddingValues(vertical = 6.dp),
+    ) {
+        items(hours.toList(), key = { it }) { hour ->
+            val hourTasks = tasks.filter { it.task.startMinute?.div(60) == hour }
+            Card(
+                Modifier.width(142.dp),
+                shape = RoundedCornerShape(14.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+            ) {
+                Column(Modifier.fillMaxWidth().padding(9.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                    Text(
+                        java.time.LocalTime.of(hour, 0).format(java.time.format.DateTimeFormatter.ofPattern("h a", locale)),
+                        style = MaterialTheme.typography.titleSmall,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                    Box(Modifier.fillMaxWidth().height(2.dp).clip(CircleShape).background(MaterialTheme.colorScheme.outlineVariant))
+                    if (hourTasks.isEmpty()) {
+                        TextButton(onClick = { onAdd(hour) }, contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp)) {
+                            Text(stringResource(R.string.tasks_add_at_time), maxLines = 1, style = MaterialTheme.typography.labelSmall)
+                        }
+                    } else {
+                        hourTasks.take(2).forEach { item ->
+                            Row(
+                                Modifier.fillMaxWidth().clickable { onEdit(item) },
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                IconButton(onClick = { onToggle(item) }, modifier = Modifier.size(26.dp)) {
+                                    Icon(
+                                        if (item.task.isCompleted) Icons.Rounded.CheckCircle else Icons.Rounded.RadioButtonUnchecked,
+                                        contentDescription = null,
+                                        tint = if (item.task.isCompleted) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
+                                Text(
+                                    item.task.title,
+                                    modifier = Modifier.weight(1f),
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                )
+                            }
+                        }
+                        if (hourTasks.size > 2) {
+                            Text("+ ${hourTasks.size - 2} more", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        TextButton(onClick = { onAdd(hour) }, contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp)) {
+                            Text(stringResource(R.string.tasks_add_at_time), maxLines = 1, style = MaterialTheme.typography.labelSmall)
+                        }
+                    }
+                }
+            }
+        }
     }
 }
 
