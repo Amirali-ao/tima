@@ -10,6 +10,10 @@ import com.tima.app.data.repository.AlarmRepository
 import com.tima.app.platform.AlarmScheduler
 import com.tima.app.domain.model.Priority
 import com.tima.app.platform.ReminderScheduler
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -84,4 +88,57 @@ class TaskRepositoryInstrumentedTest {
             database.close()
         }
     }
+    @Test
+    fun concurrentTaskCreationPreservesEveryTask() = runBlocking {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val database = Room.inMemoryDatabaseBuilder(context, TimaDatabase::class.java)
+            .allowMainThreadQueries()
+            .build()
+        try {
+            val repository = TaskRepository(database, ReminderScheduler(context))
+            val date = LocalDate.of(2026, 12, 17)
+            val ids = coroutineScope {
+                (1..40).map { index ->
+                    async(Dispatchers.IO) {
+                        repository.saveTask(
+                            id = null,
+                            title = "Concurrent task $index",
+                            description = "Stress test",
+                            notes = "",
+                            date = date,
+                            startMinute = (index % 24) * 60,
+                            endMinute = null,
+                            priority = Priority.MEDIUM,
+                            categoryId = null,
+                            reminderOffsets = emptySet(),
+                        )
+                    }
+                }.awaitAll()
+            }
+            assertEquals(40, ids.distinct().size)
+            val counts = database.taskDao().observeCounts(date.toEpochDay(), date.toEpochDay()).first()
+            assertEquals(40, counts.total)
+            assertEquals(40, counts.incomplete)
+
+            val edited = repository.saveTask(
+                id = ids.first(),
+                title = "Edited concurrent task",
+                description = "Still editable",
+                notes = "",
+                date = date.plusDays(1),
+                startMinute = 9 * 60,
+                endMinute = null,
+                priority = Priority.HIGH,
+                categoryId = null,
+                reminderOffsets = emptySet(),
+            )
+            assertEquals(ids.first(), edited)
+            assertEquals("Edited concurrent task", database.taskDao().get(edited)?.title)
+            repository.deleteTask(ids.last())
+            assertEquals(null, database.taskDao().get(ids.last()))
+        } finally {
+            database.close()
+        }
+    }
+
 }
