@@ -73,7 +73,8 @@ class AlarmPlatformInstrumentedTest {
     }
 
     @Test
-    fun deliveredTaskReminderIsNotScheduledAgainOnResume() = runBlocking {
+    fun deliveredTaskReminderIsNotScheduledAgainOnResume() {
+        runBlocking {
         val activityTime = LocalDateTime.now().plusDays(2).withSecond(0).withNano(0)
         val activityAt = activityTime.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
         val taskId = 991_004L
@@ -90,6 +91,7 @@ class AlarmPlatformInstrumentedTest {
         )
         assertEquals(false, ReminderScheduler(context).scheduleTask(task))
         prefs.edit().remove(key).commit()
+        }
     }
 
 }
