@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowCompat
 import com.tima.app.R
+import com.tima.app.domain.model.ThemeMode
 import com.tima.app.ui.components.GlassPlate
 import com.tima.app.ui.components.TimaLogo
 import com.tima.app.ui.theme.LocalIsDark
@@ -39,10 +40,25 @@ import com.tima.app.ui.util.findActivity
 import kotlinx.coroutines.delay
 
 @Composable
-fun SplashScreen(onFinished: () -> Unit) {
+fun SplashScreen(themeMode: ThemeMode, onFinished: () -> Unit) {
     val draw = remember { Animatable(0f) }
     val scale = remember { Animatable(0.82f) }
     val text = remember { Animatable(0f) }
+    val splashColors = when (themeMode) {
+        ThemeMode.SAKURA -> listOf(Color(0xFF55203F), Color(0xFF9D3F70), Color(0xFFD96B9E))
+        ThemeMode.CHRISTMAS -> listOf(Color(0xFF0D3324), Color(0xFF176B45), Color(0xFF7C1D31))
+        else -> listOf(TimaBlue.Secondary, TimaBlue.Primary, TimaBlue.Deep)
+    }
+    val logoPlate = when (themeMode) {
+        ThemeMode.SAKURA -> Brush.linearGradient(listOf(Color(0xFFF3B8CE), Color(0xFFB83280)))
+        ThemeMode.CHRISTMAS -> Brush.linearGradient(listOf(Color(0xFF2E8B57), Color(0xFF0F4930)))
+        else -> GlassPlate
+    }
+    val logoAccent = when (themeMode) {
+        ThemeMode.SAKURA -> Color(0xFFFFDCE9)
+        ThemeMode.CHRISTMAS -> Color(0xFFFFD166)
+        else -> Color(0xFF93C5FD)
+    }
 
     // The splash is always blue, so the status bar icons must be light while it is visible.
     val view = LocalView.current
@@ -71,7 +87,7 @@ fun SplashScreen(onFinished: () -> Unit) {
     Box(
         Modifier
             .fillMaxSize()
-            .background(Brush.verticalGradient(listOf(TimaBlue.Secondary, TimaBlue.Primary, TimaBlue.Deep)))
+            .background(Brush.verticalGradient(splashColors))
             .drawBehind {
                 drawCircle(Color.White.copy(alpha = 0.07f), radius = size.minDimension * 0.55f, center = Offset(size.width * 0.9f, size.height * 0.12f))
                 drawCircle(Color.White.copy(alpha = 0.05f), radius = size.minDimension * 0.7f, center = Offset(size.width * 0.05f, size.height * 0.95f))
@@ -82,8 +98,10 @@ fun SplashScreen(onFinished: () -> Unit) {
             TimaLogo(
                 size = 136.dp,
                 progress = draw.value,
-                plate = GlassPlate,
+                plate = logoPlate,
                 elevated = false,
+                markTint = Color.White,
+                accent = logoAccent,
                 modifier = Modifier.graphicsLayer {
                     scaleX = scale.value
                     scaleY = scale.value
