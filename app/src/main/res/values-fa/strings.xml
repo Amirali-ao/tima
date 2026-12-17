@@ -52,7 +52,7 @@
     <string name="settings_calendar_view">نمای تقویم</string>
     <string name="settings_time_format">ساعت ۲۴ ساعته</string>
     <string name="settings_time_format_desc">نمایش ساعت به‌صورت ۱۴:۳۰ به‌جای ۲:۳۰ بعدازظهر</string>
-    <string name="settings_alarm_sounds">صدای آلارم</string>
+    <string name="settings_alarm_sounds">تنظیمات زنگ هشدار</string>
     <string name="settings_reminders">یادآورها</string>
     <string name="settings_categories">دسته‌بندی‌ها</string>
     <string name="settings_holidays">مناسبت‌ها و تعطیلات</string>
