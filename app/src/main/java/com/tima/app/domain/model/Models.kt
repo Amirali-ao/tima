@@ -21,6 +21,7 @@ data class AppSettings(
     val monthlyReminderLeadMinutes: Int = 10,
     val yearlyReminderLeadMinutes: Int = 10,
     val calendarViewMode: CalendarViewMode = CalendarViewMode.WEEK,
+    val hasSeenTutorial: Boolean = false,
 )
 
 enum class DayPeriod {
