@@ -60,4 +60,18 @@ class CalendarPlatformInstrumentedTest {
         }
     }
 
+    @Test
+    fun everyPersianMonthContainsAllConsecutiveDates() {
+        var anchor = LocalDate.of(2025, 3, 21)
+        repeat(12) {
+            val month = CalendarMath.month(anchor, CalendarType.PERSIAN, "fa")
+            val dates = month.days.filterNotNull().map { it.date }
+            assertTrue("Persian month should have 29 to 31 dates", dates.size in 29..31)
+            assertEquals(anchor, dates.first())
+            assertEquals(dates.size, dates.distinct().size)
+            assertTrue(dates.zipWithNext().all { (left, right) -> left.plusDays(1) == right })
+            anchor = CalendarMath.shiftMonth(anchor, 1, CalendarType.PERSIAN, "fa")
+        }
+    }
+
 }
