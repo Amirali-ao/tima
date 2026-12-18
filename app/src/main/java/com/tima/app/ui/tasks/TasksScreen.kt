@@ -179,27 +179,22 @@ fun TasksScreen(
                 Text(stringResource(if (showDone) R.string.tasks_hide_completed else R.string.tasks_show_completed))
             }
         }
+
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
+            Text(stringResource(R.string.tasks_am), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+            HourTimeline(
+                hours = 0..11,
+                tasks = visible,
+                onAdd = { hour -> presetStartMinute = hour * 60; editing = null; editor = true },
+            )
+            Text(stringResource(R.string.tasks_pm), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(top = 4.dp))
+            HourTimeline(
+                hours = 12..23,
+                tasks = visible,
+                onAdd = { hour -> presetStartMinute = hour * 60; editing = null; editor = true },
+            )
+        }
         LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp), contentPadding = PaddingValues(bottom = 12.dp)) {
-            item { Text(stringResource(R.string.tasks_am), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(top = 4.dp)) }
-            item {
-                HourTimeline(
-                    hours = 0..11,
-                    tasks = visible,
-                    onAdd = { hour -> presetStartMinute = hour * 60; editing = null; editor = true },
-                    locale = locale,
-                )
-            }
-            item { Text(stringResource(R.string.tasks_pm), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(top = 12.dp)) }
-            item {
-                HourTimeline(
-                    hours = 12..23,
-                    tasks = visible,
-                    onAdd = { hour -> presetStartMinute = hour * 60; editing = null; editor = true },
-                    onToggle = { viewModel.complete(it.task.id, !it.task.isCompleted) },
-                    onEdit = { editing = it; presetStartMinute = null; editor = true },
-                    locale = locale,
-                )
-            }
             val anytime = visible.filter { it.task.startMinute == null }
             if (anytime.isNotEmpty()) {
                 item { Text(stringResource(R.string.tasks_any_time), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 12.dp)) }
@@ -278,8 +273,7 @@ private fun HourTimeline(
     hours: IntRange,
     tasks: List<TaskWithDetails>,
     onAdd: (Int) -> Unit,
-    locale: Locale,
-) {
+ ) {
     // A fixed-width 12-point timeline: only the surrounding Tasks list scrolls.
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
         hours.forEach { hour ->
