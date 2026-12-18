@@ -10,7 +10,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [main]
+    branches: [main, feature/planner-alarms-calendar-sakura]
   release:
     types: [published]
   workflow_dispatch:
@@ -163,6 +163,18 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ github.event.release.tag_name }}
         run: gh release upload "$TAG" tima-*.apk tima-*.apk.sha256 --clobber
+
+      # A commit explicitly marked [release] on the development branch publishes the tested APK.
+      - name: Publish verified development APK as a GitHub Release
+        if: github.event_name == 'push' && github.ref == 'refs/heads/feature/planner-alarms-calendar-sakura' && contains(github.event.head_commit.message, '[release]')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: v0.2.0-build.${{ github.run_number }}
+        run: |
+          gh release create "$TAG" tima-*.apk tima-*.apk.sha256 \
+            --target "$GITHUB_SHA" \
+            --title "Tima $TAG" \
+            --notes "Verified Tima Android APK. Built from development branch feature/planner-alarms-calendar-sakura after unit tests, emulator integration tests, and APK signature verification."
 
       # If anything above failed, keep the detailed reports so the error can be read.
       - name: Upload build reports on failure
