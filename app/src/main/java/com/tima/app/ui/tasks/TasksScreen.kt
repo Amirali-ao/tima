@@ -103,7 +103,7 @@ fun TasksScreen(
         notificationsAllowed = it
     }
 
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp)) {
+    Column(Modifier.fillMaxSize().padding(horizontal = 18.dp)) {
         Row(Modifier.fillMaxWidth().padding(vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(stringResource(R.string.tasks_title), style = MaterialTheme.typography.headlineMedium)
@@ -194,16 +194,18 @@ fun TasksScreen(
                 onAdd = { hour -> presetStartMinute = hour * 60; editing = null; editor = true },
             )
         }
-        Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+        LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp), contentPadding = PaddingValues(bottom = 12.dp)) {
             val anytime = visible.filter { it.task.startMinute == null }
             if (anytime.isNotEmpty()) {
-                Text(stringResource(R.string.tasks_any_time), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 12.dp))
-                anytime.forEach { item ->
+                item { Text(stringResource(R.string.tasks_any_time), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 12.dp)) }
+                items(anytime, key = { "any-${it.task.id}" }) { item ->
                     TaskCard(item, { viewModel.complete(item.task.id, !item.task.isCompleted) }, { editing = item; presetStartMinute = null; editor = true })
                 }
             }
-            Text(stringResource(R.string.tasks_active_tasks), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(top = 14.dp))
-            all.filter { showDone || !it.task.isCompleted }.forEach { item ->
+            item {
+                Text(stringResource(R.string.tasks_active_tasks), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(top = 14.dp))
+            }
+            items(all.filter { showDone || !it.task.isCompleted }, key = { "all-${it.task.id}" }) { item ->
                 TaskCard(
                     item,
                     { viewModel.complete(item.task.id, !item.task.isCompleted) },
@@ -211,7 +213,7 @@ fun TasksScreen(
                     dateLabel = CalendarMath.displayDate(LocalDate.ofEpochDay(item.task.dateEpochDay), calendarType, language),
                 )
             }
-            if (visible.isEmpty()) {
+            if (visible.isEmpty()) item {
                 Card(Modifier.fillMaxWidth().padding(top = 8.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
                     Column(Modifier.fillMaxWidth().padding(22.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                         Text(stringResource(R.string.tasks_empty_day), style = MaterialTheme.typography.titleMedium)
