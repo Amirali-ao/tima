@@ -38,6 +38,7 @@ class SettingsViewModel(
     fun setMonthlyReminderLeadMinutes(value: Int) = viewModelScope.launch { repository.setMonthlyReminderLeadMinutes(value); reminderScheduler.rescheduleAll(database) }
     fun setYearlyReminderLeadMinutes(value: Int) = viewModelScope.launch { repository.setYearlyReminderLeadMinutes(value); reminderScheduler.rescheduleAll(database) }
     fun setCalendarViewMode(value: CalendarViewMode) = viewModelScope.launch { repository.setCalendarViewMode(value) }
+    fun setHasSeenTutorial(value: Boolean) = viewModelScope.launch { repository.setHasSeenTutorial(value) }
 
     companion object {
         val Factory = viewModelFactory {
