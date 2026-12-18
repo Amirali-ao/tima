@@ -271,4 +271,21 @@
     <string name="planner_sort_time">مرتب‌سازی: زمان</string>
     <string name="planner_sort_priority">مرتب‌سازی: اولویت</string>
     <string name="planner_sort_title">مرتب‌سازی: عنوان</string>
+    <string name="settings_section_help">راهنما</string>
+    <string name="settings_tutorial">نمایش دوبارهٔ راهنما</string>
+    <string name="tutorial_welcome_title">به تیما خوش آمدید</string>
+    <string name="tutorial_welcome_body">فضایی آرام برای نظم دادن به روز، برنامه‌ریزی و مدیریت زمان.</string>
+    <string name="tutorial_tasks_title">مدیریت کارها</string>
+    <string name="tutorial_tasks_body">کار بسازید، یادداشت و اولویت و دسته‌بندی اضافه کنید و پس از انجام، آن را تکمیل‌شده علامت بزنید.</string>
+    <string name="tutorial_timeline_title">خط زمانی روزانه</string>
+    <string name="tutorial_timeline_body">خط زمانی صبح و بعدازظهر ساعت‌های آماده‌ای دارد. برای ساخت کار روی ساعت بزنید و برای دیدن فهرست کارها پیمایش کنید.</string>
+    <string name="tutorial_month_title">برنامه‌ریزی ماهانه</string>
+    <string name="tutorial_month_body">در برنامه‌ریزی ماهانه تاریخ‌ها را مرور کنید، کار و رویداد بسازید، تکرار تنظیم کنید و کارها را فیلتر یا مرتب کنید.</string>
+    <string name="tutorial_theme_title">تیما را شخصی‌سازی کنید</string>
+    <string name="tutorial_theme_body">از تنظیمات و بخش ظاهر، پوسته دلخواه را انتخاب کنید. پوسته‌های ساکورا و کریسمس نماد برنامه و تزئینات فصلی را هم تغییر می‌دهند.</string>
+    <string name="tutorial_skip">رد کردن</string>
+    <string name="tutorial_back">قبلی</string>
+    <string name="tutorial_next">بعدی</string>
+    <string name="tutorial_get_started">شروع کنید</string>
+    <string name="tutorial_step">مرحلهٔ %1$d از %2$d</string>
 </resources>
