@@ -88,6 +88,10 @@
     <string name="alarm_ringing_channel">Ringing alarms</string>
     <string name="alarm_ringing_description">Active TIMA alarm playback</string>
     <string name="alarm_ringing_text">Your alarm is ringing. Tap Stop when you are ready.</string>
+    <string name="alarm_snooze">Snooze</string>
+    <string name="alarm_dismiss">Dismiss</string>
+    <string name="alarm_snooze_action">Snooze · 9 minutes</string>
+    <string name="alarm_time_to_wake">It’s time</string>
     <string name="alarm_stop">Stop alarm</string>
     <string name="alarm_permissions_title">Allow alarm permissions</string>
     <string name="alarm_exact_permission_explanation">Exact alarm access lets TIMA ring at the time you choose, including while the phone is idle.</string>
