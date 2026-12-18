@@ -32,14 +32,14 @@ import com.tima.app.ui.navigation.TopLevel
 import com.tima.app.ui.settings.SettingsViewModel
 import com.tima.app.domain.model.ThemeMode
 import com.tima.app.ui.theme.SakuraPetalOverlay
-import com.tima.app.ui.theme.ChristmasSnowOverlay
+import com.tima.app.ui.theme.ChristmasAtmosphereOverlay
 import com.tima.app.platform.LauncherIconController
 
 @Composable
 fun TimaRoot(settings: AppSettings, viewModel: SettingsViewModel) {
     val context = LocalContext.current
     LaunchedEffect(settings.themeMode) {
-        LauncherIconController.apply(context, settings.themeMode == ThemeMode.CHRISTMAS)
+        LauncherIconController.apply(context, settings.themeMode)
     }
     val navController = rememberNavController()
     val tasksViewModel: TasksViewModel = viewModel(factory = TasksViewModel.Factory)
@@ -72,31 +72,33 @@ fun TimaRoot(settings: AppSettings, viewModel: SettingsViewModel) {
         )
     } else Modifier
 
-    Scaffold(
-        containerColor = MaterialTheme.colorScheme.background,
-        bottomBar = {
-            AnimatedVisibility(
-                visible = showBar,
-                enter = slideInVertically { it } + fadeIn(),
-                exit = slideOutVertically { it } + fadeOut(),
-            ) {
-                TimaBottomBar(
-                    selectedRoute = route,
-                    onSelect = { dest ->
-                        navController.navigate(dest.route) {
-                            popUpTo(Routes.HOME) { inclusive = false }
-                            launchSingleTop = true
-                        }
-                    },
-                    themeMode = settings.themeMode,
-                )
+    Box(Modifier.fillMaxSize()) {
+        Scaffold(
+            containerColor = MaterialTheme.colorScheme.background,
+            bottomBar = {
+                AnimatedVisibility(
+                    visible = showBar,
+                    enter = slideInVertically { it } + fadeIn(),
+                    exit = slideOutVertically { it } + fadeOut(),
+                ) {
+                    TimaBottomBar(
+                        selectedRoute = route,
+                        onSelect = { dest ->
+                            navController.navigate(dest.route) {
+                                popUpTo(Routes.HOME) { inclusive = false }
+                                launchSingleTop = true
+                            }
+                        },
+                        themeMode = settings.themeMode,
+                    )
+                }
+            },
+        ) { inner ->
+            Box(Modifier.padding(inner).fillMaxSize().then(swipeModifier)) {
+                TimaNavHost(navController, settings, viewModel, tasksViewModel, plannerViewModel, alarmViewModel, productivityViewModel, Modifier.fillMaxSize())
             }
-        },
-    ) { inner ->
-        Box(Modifier.padding(inner).fillMaxSize().then(swipeModifier)) {
-            TimaNavHost(navController, settings, viewModel, tasksViewModel, plannerViewModel, alarmViewModel, productivityViewModel, Modifier.fillMaxSize())
-            if (settings.themeMode == ThemeMode.SAKURA) SakuraPetalOverlay(Modifier.fillMaxSize())
-            if (settings.themeMode == ThemeMode.CHRISTMAS) ChristmasSnowOverlay(Modifier.fillMaxSize())
         }
+        if (settings.themeMode == ThemeMode.SAKURA) SakuraPetalOverlay(Modifier.fillMaxSize())
+        if (settings.themeMode == ThemeMode.CHRISTMAS) ChristmasAtmosphereOverlay(Modifier.fillMaxSize())
     }
 }
