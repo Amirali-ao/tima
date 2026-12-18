@@ -57,6 +57,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.drawscope.drawLine
+import kotlinx.coroutines.flow.flowOf
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -88,9 +92,8 @@ fun PlanLineScreen(viewModel: PlanLineViewModel) {
         }
     }
     val selectedWorkspace = workspaces.firstOrNull { it.id == selectedWorkspaceId }
-    val nodesFlow = remember(selectedWorkspaceId) { selectedWorkspaceId?.let(viewModel::nodes) }
-    val nodes by (nodesFlow?.collectAsStateWithLifecycle(initialValue = emptyList())
-        ?: remember { mutableStateOf(emptyList<PlanNodeEntity>()) })
+    val nodesFlow = remember(selectedWorkspaceId) { selectedWorkspaceId?.let(viewModel::nodes) ?: flowOf(emptyList()) }
+    val nodes by nodesFlow.collectAsStateWithLifecycle(initialValue = emptyList())
 
     Column(
         Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).padding(horizontal = 16.dp),
@@ -304,6 +307,13 @@ private fun RoadmapNode(
 ) {
     val root = item.node.isRoot
     Row(Modifier.fillMaxWidth().padding(start = (item.depth * 22).dp), verticalAlignment = Alignment.CenterVertically) {
+        if (item.depth > 0) {
+            androidx.compose.foundation.Canvas(Modifier.width(18.dp).height(56.dp)) {
+                val lineColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.65f)
+                drawLine(lineColor, Offset(0f, 0f), Offset(0f, size.height), strokeWidth = 2.dp.toPx())
+                drawLine(lineColor, Offset(0f, size.height / 2f), Offset(size.width, size.height / 2f), strokeWidth = 2.dp.toPx())
+            }
+        }
         Box(
             Modifier.size(if (root) 62.dp else 46.dp)
                 .clip(CircleShape)
