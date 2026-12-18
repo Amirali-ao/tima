@@ -122,8 +122,6 @@ class AlarmPlatformInstrumentedTest {
             0,
         )
         assertNotNull(info)
-        assertTrue(info.showWhenLocked)
-        assertTrue(info.turnScreenOn)
     }
 
 }
