@@ -28,16 +28,25 @@ class AlarmRingingService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action == ACTION_STOP) {
+            stopForeground(STOP_FOREGROUND_REMOVE)
             stopSelf()
             return START_NOT_STICKY
         }
         val id = intent?.getLongExtra(EXTRA_ID, 0L) ?: 0L
         val label = intent?.getStringExtra(EXTRA_LABEL).orEmpty().ifBlank { getString(R.string.alarm_default_label) }
+        val hour = intent?.getIntExtra(EXTRA_HOUR, 0) ?: 0
+        val minute = intent?.getIntExtra(EXTRA_MINUTE, 0) ?: 0
         val volume = intent?.getIntExtra(EXTRA_VOLUME, 100) ?: 100
         val vibrate = intent?.getBooleanExtra(EXTRA_VIBRATE, true) ?: true
+        if (intent?.action == ACTION_SNOOZE) {
+            AlarmScheduler(this).scheduleSnooze(id, label, hour, minute, volume, vibrate)
+            stopForeground(STOP_FOREGROUND_REMOVE)
+            stopSelf()
+            return START_NOT_STICKY
+        }
 
         createNotificationChannel()
-        startForeground(NOTIFICATION_ID, buildNotification(id, label))
+        startForeground(NOTIFICATION_ID, buildNotification(id, label, hour, minute, volume, vibrate))
         startPlayback(volume.coerceIn(0, 100) / 100f)
         if (vibrate) startVibration()
         return START_NOT_STICKY
@@ -58,10 +67,33 @@ class AlarmRingingService : Service() {
         }
     }
 
-    private fun buildNotification(alarmId: Long, label: String): Notification {
+    private fun buildNotification(
+        alarmId: Long,
+        label: String,
+        hour: Int,
+        minute: Int,
+        volume: Int,
+        vibrate: Boolean,
+    ): Notification {
+        val alarmIntent = Intent(this, AlarmRingingActivity::class.java)
+            .putExtra(EXTRA_ID, alarmId)
+            .putExtra(EXTRA_LABEL, label)
+            .putExtra(EXTRA_HOUR, hour)
+            .putExtra(EXTRA_MINUTE, minute)
+            .putExtra(EXTRA_VOLUME, volume)
+            .putExtra(EXTRA_VIBRATE, vibrate)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+        val fullScreenIntent = PendingIntent.getActivity(
+            this,
+            (alarmId xor 0x41414141).toInt(),
+            alarmIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
         val openIntent = PendingIntent.getActivity(
             this, 41001,
-            Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP),
+            Intent(this, AlarmRingingActivity::class.java)
+                .putExtras(alarmIntent)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
         val stopIntent = PendingIntent.getService(
@@ -69,16 +101,30 @@ class AlarmRingingService : Service() {
             Intent(this, AlarmRingingService::class.java).setAction(ACTION_STOP),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
+        val snoozeIntent = PendingIntent.getService(
+            this, (alarmId xor 0x5B5B5B5B).toInt(),
+            Intent(this, AlarmRingingService::class.java)
+                .setAction(ACTION_SNOOZE)
+                .putExtra(EXTRA_ID, alarmId)
+                .putExtra(EXTRA_LABEL, label)
+                .putExtra(EXTRA_HOUR, hour)
+                .putExtra(EXTRA_MINUTE, minute)
+                .putExtra(EXTRA_VOLUME, volume)
+                .putExtra(EXTRA_VIBRATE, vibrate),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
         return NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_alarm_notification)
             .setContentTitle(label)
             .setContentText(getString(R.string.alarm_ringing_text))
             .setContentIntent(openIntent)
+            .setFullScreenIntent(fullScreenIntent, true)
             .setCategory(NotificationCompat.CATEGORY_ALARM)
             .setPriority(NotificationCompat.PRIORITY_MAX)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setOngoing(true)
             .setAutoCancel(false)
+            .addAction(R.drawable.ic_alarm_notification, getString(R.string.alarm_snooze), snoozeIntent)
             .addAction(R.drawable.ic_alarm_notification, getString(R.string.alarm_stop), stopIntent)
             .build()
     }
@@ -150,8 +196,11 @@ class AlarmRingingService : Service() {
 
     companion object {
         const val ACTION_STOP = "com.tima.app.action.STOP_RINGING"
+        const val ACTION_SNOOZE = "com.tima.app.action.SNOOZE_RINGING"
         const val EXTRA_ID = "alarm_id"
         const val EXTRA_LABEL = "alarm_label"
+        const val EXTRA_HOUR = "alarm_hour"
+        const val EXTRA_MINUTE = "alarm_minute"
         const val EXTRA_VOLUME = "alarm_volume"
         const val EXTRA_VIBRATE = "alarm_vibrate"
         private const val CHANNEL_ID = "tima_alarm_ringing"
