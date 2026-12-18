@@ -24,6 +24,7 @@ import com.tima.app.ui.tasks.TasksViewModel
 import com.tima.app.ui.alarms.AlarmViewModel
 import com.tima.app.ui.stats.ProductivityViewModel
 import com.tima.app.ui.planned.PlannerViewModel
+import com.tima.app.ui.planned.PlanLineViewModel
 import com.tima.app.domain.model.AppSettings
 import com.tima.app.ui.components.TimaBottomBar
 import com.tima.app.ui.navigation.Routes
@@ -38,12 +39,11 @@ import com.tima.app.platform.LauncherIconController
 @Composable
 fun TimaRoot(settings: AppSettings, viewModel: SettingsViewModel) {
     val context = LocalContext.current
-    LaunchedEffect(settings.themeMode) {
-        LauncherIconController.apply(context, settings.themeMode)
-    }
+    LaunchedEffect(settings.themeMode) { LauncherIconController.apply(context, settings.themeMode) }
     val navController = rememberNavController()
     val tasksViewModel: TasksViewModel = viewModel(factory = TasksViewModel.Factory)
     val plannerViewModel: PlannerViewModel = viewModel(factory = PlannerViewModel.Factory)
+    val planLineViewModel: PlanLineViewModel = viewModel(factory = PlanLineViewModel.Factory)
     val alarmViewModel: AlarmViewModel = viewModel(factory = AlarmViewModel.Factory)
     val productivityViewModel: ProductivityViewModel = viewModel(factory = ProductivityViewModel.Factory)
     val entry by navController.currentBackStackEntryAsState()
@@ -60,11 +60,8 @@ fun TimaRoot(settings: AppSettings, viewModel: SettingsViewModel) {
                     dragDistance > 90f -> (selectedTopLevel - 1).coerceAtLeast(0)
                     else -> selectedTopLevel
                 }
-                if (destinationIndex != selectedTopLevel) {
-                    navController.navigate(TopLevel.entries[destinationIndex].route) {
-                        popUpTo(Routes.HOME) { inclusive = false }
-                        launchSingleTop = true
-                    }
+                if (destinationIndex != selectedTopLevel) navController.navigate(TopLevel.entries[destinationIndex].route) {
+                    popUpTo(Routes.HOME) { inclusive = false }; launchSingleTop = true
                 }
                 dragDistance = 0f
             },
@@ -76,26 +73,19 @@ fun TimaRoot(settings: AppSettings, viewModel: SettingsViewModel) {
         Scaffold(
             containerColor = MaterialTheme.colorScheme.background,
             bottomBar = {
-                AnimatedVisibility(
-                    visible = showBar,
-                    enter = slideInVertically { it } + fadeIn(),
-                    exit = slideOutVertically { it } + fadeOut(),
-                ) {
+                AnimatedVisibility(visible = showBar, enter = slideInVertically { it } + fadeIn(), exit = slideOutVertically { it } + fadeOut()) {
                     TimaBottomBar(
                         selectedRoute = route,
-                        onSelect = { dest ->
-                            navController.navigate(dest.route) {
-                                popUpTo(Routes.HOME) { inclusive = false }
-                                launchSingleTop = true
-                            }
-                        },
+                        onSelect = { dest -> navController.navigate(dest.route) {
+                            popUpTo(Routes.HOME) { inclusive = false }; launchSingleTop = true
+                        } },
                         themeMode = settings.themeMode,
                     )
                 }
             },
         ) { inner ->
             Box(Modifier.padding(inner).fillMaxSize().then(swipeModifier)) {
-                TimaNavHost(navController, settings, viewModel, tasksViewModel, plannerViewModel, alarmViewModel, productivityViewModel, Modifier.fillMaxSize())
+                TimaNavHost(navController, settings, viewModel, tasksViewModel, plannerViewModel, planLineViewModel, alarmViewModel, productivityViewModel, Modifier.fillMaxSize())
             }
         }
         if (settings.themeMode == ThemeMode.SAKURA) SakuraPetalOverlay(Modifier.fillMaxSize())
