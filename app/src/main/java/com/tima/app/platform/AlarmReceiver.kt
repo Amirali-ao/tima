@@ -34,6 +34,8 @@ class AlarmReceiver : BroadcastReceiver() {
                 val serviceIntent = Intent(context, AlarmRingingService::class.java)
                     .putExtra(AlarmRingingService.EXTRA_ID, alarm.id)
                     .putExtra(AlarmRingingService.EXTRA_LABEL, alarm.label.ifBlank { task?.title.orEmpty() })
+                    .putExtra(AlarmRingingService.EXTRA_HOUR, alarm.hour)
+                    .putExtra(AlarmRingingService.EXTRA_MINUTE, alarm.minute)
                     .putExtra(AlarmRingingService.EXTRA_VOLUME, alarm.volumePercent)
                     .putExtra(AlarmRingingService.EXTRA_VIBRATE, alarm.vibrate)
                 try {
