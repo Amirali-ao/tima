@@ -24,6 +24,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.tima.app.R
 import java.time.LocalTime
@@ -121,14 +122,14 @@ private fun AlarmRingingContent(
             Spacer(Modifier.height(28.dp))
             Text(label, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
             Text(time, style = MaterialTheme.typography.displayLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
-            Text("It's time", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(stringResource(R.string.alarm_time_to_wake), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.height(48.dp))
             Button(onClick = onDismiss, modifier = Modifier.fillMaxWidth().height(62.dp)) {
-                Text("Dismiss", style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.alarm_dismiss), style = MaterialTheme.typography.titleMedium)
             }
             Spacer(Modifier.height(12.dp))
             OutlinedButton(onClick = onSnooze, modifier = Modifier.fillMaxWidth().height(58.dp)) {
-                Text("Snooze · 9 minutes", style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.alarm_snooze_action), style = MaterialTheme.typography.titleMedium)
             }
         }
     }
