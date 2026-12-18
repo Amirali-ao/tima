@@ -111,6 +111,7 @@ fun MonthlyPlannerScreen(
         }
     }
     val dayEntries = entries.filter { selectedDate.toEpochDay() in it.dateEpochDay..(it.endDateEpochDay ?: it.dateEpochDay) }
+        .sortedWith(compareBy<EventEntity> { it.startMinute ?: -1 }.thenBy { it.title.lowercase() })
 
     Column(modifier.fillMaxSize()) {
         ScreenHeader(stringResource(R.string.screen_month))
@@ -251,15 +252,35 @@ fun MonthlyPlannerScreen(
                     Text(stringResource(R.string.planner_empty_day), modifier = Modifier.padding(16.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
-            items(dayTasks.size) { index ->
-                PlannerTaskCard(
-                    dayTasks[index],
-                    onEdit = { editingTask = dayTasks[index]; showTaskEditor = true },
-                    onToggle = { viewModel.setTaskCompleted(dayTasks[index].task.id, !dayTasks[index].task.isCompleted) },
-                )
+            if (dayTasks.isNotEmpty()) {
+                item {
+                    Text(
+                        stringResource(R.string.planner_day_tasks),
+                        style = MaterialTheme.typography.titleSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(start = 4.dp, top = 6.dp),
+                    )
+                }
+                items(dayTasks.size) { index ->
+                    PlannerTaskCard(
+                        dayTasks[index],
+                        onEdit = { editingTask = dayTasks[index]; showTaskEditor = true },
+                        onToggle = { viewModel.setTaskCompleted(dayTasks[index].task.id, !dayTasks[index].task.isCompleted) },
+                    )
+                }
             }
-            items(dayEntries.size) { index ->
-                PlannerEntryCard(dayEntries[index], onEdit = { editing = dayEntries[index]; showEditor = true }, onDelete = { viewModel.deleteEntry(dayEntries[index].id) })
+            if (dayEntries.isNotEmpty()) {
+                item {
+                    Text(
+                        stringResource(R.string.planner_day_events),
+                        style = MaterialTheme.typography.titleSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(start = 4.dp, top = 8.dp),
+                    )
+                }
+                items(dayEntries.size) { index ->
+                    PlannerEntryCard(dayEntries[index], onEdit = { editing = dayEntries[index]; showEditor = true }, onDelete = { viewModel.deleteEntry(dayEntries[index].id) })
+                }
             }
         }
     }
