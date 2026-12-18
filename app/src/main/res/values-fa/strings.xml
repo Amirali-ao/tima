@@ -265,4 +265,10 @@
     <string name="reminders_minutes_range">۰ تا %1$d دقیقه</string>
     <string name="reminders_count">%1$d یادآوری پیش‌رو</string>
     <string name="reminders_at_time">یادآوری %1$s · فعالیت %2$s</string>
+    <string name="planner_filter_all">همه</string>
+    <string name="planner_filter_open">باز</string>
+    <string name="planner_filter_completed">انجام‌شده</string>
+    <string name="planner_sort_time">مرتب‌سازی: زمان</string>
+    <string name="planner_sort_priority">مرتب‌سازی: اولویت</string>
+    <string name="planner_sort_title">مرتب‌سازی: عنوان</string>
 </resources>
