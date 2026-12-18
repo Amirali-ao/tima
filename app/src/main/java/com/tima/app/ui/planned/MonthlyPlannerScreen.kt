@@ -75,7 +75,7 @@ fun MonthlyPlannerScreen(
     modifier: Modifier = Modifier,
 ) {
     var selectedDate by remember { mutableStateOf(LocalDate.now()) }
-    var monthAnchor by remember { mutableStateOf(LocalDate.now().withDayOfMonth(1)) }
+    var monthAnchor by remember { mutableStateOf(LocalDate.now()) }
     var editing by remember { mutableStateOf<EventEntity?>(null) }
     var editingTask by remember { mutableStateOf<TaskWithDetails?>(null) }
     var showTaskEditor by remember { mutableStateOf(false) }
@@ -91,7 +91,22 @@ fun MonthlyPlannerScreen(
         if (calendarViewMode == CalendarViewMode.WEEK) CalendarMath.week(selectedDate, settingsCalendar, language) else month
     }
     val calendarDays = calendarModel.days
-    val dayTasks = tasks.filter { it.task.dateEpochDay == selectedDate.toEpochDay() }
+    var taskStatusFilter by remember { mutableStateOf(0) } // 0 all, 1 open, 2 completed
+    var taskSortMode by remember { mutableStateOf(0) } // 0 time, 1 priority, 2 title
+    val dayTasks = tasks.filter { item ->
+        item.task.dateEpochDay == selectedDate.toEpochDay() &&
+            when (taskStatusFilter) {
+                1 -> !item.task.isCompleted
+                2 -> item.task.isCompleted
+                else -> true
+            }
+    }.let { filtered ->
+        when (taskSortMode) {
+            1 -> filtered.sortedBy { it.task.priority.value }
+            2 -> filtered.sortedBy { it.task.title.lowercase() }
+            else -> filtered.sortedWith(compareBy<TaskWithDetails> { it.task.startMinute ?: Int.MAX_VALUE }.thenBy { it.task.title.lowercase() })
+        }
+    }
     val dayEntries = entries.filter { selectedDate.toEpochDay() in it.dateEpochDay..(it.endDateEpochDay ?: it.dateEpochDay) }
 
     Column(modifier.fillMaxSize()) {
@@ -145,7 +160,7 @@ fun MonthlyPlannerScreen(
         }
         LazyVerticalGrid(
             columns = GridCells.Fixed(7),
-            modifier = Modifier.fillMaxWidth().height((calendarDays.size / 7 * 44).dp).padding(horizontal = 8.dp),
+            modifier = Modifier.fillMaxWidth().height((calendarDays.size / 7 * 52).dp).padding(horizontal = 8.dp),
             userScrollEnabled = false,
         ) {
             items(calendarDays) { day ->
@@ -169,6 +184,26 @@ fun MonthlyPlannerScreen(
                             if (hasTasks) Box(Modifier.size(4.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary))
                             if (hasEntries) Box(Modifier.size(4.dp).clip(CircleShape).background(MaterialTheme.colorScheme.tertiary))
                         }
+                    }
+                }
+            }
+        }
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            listOf(R.string.planner_filter_all, R.string.planner_filter_open, R.string.planner_filter_completed).forEachIndexed { index, label ->
+                FilterChip(selected = taskStatusFilter == index, onClick = { taskStatusFilter = index }, label = { Text(stringResource(label)) })
+            }
+            Spacer(Modifier.weight(1f))
+            var sortExpanded by remember { mutableStateOf(false) }
+            Box {
+                TextButton(onClick = { sortExpanded = true }) {
+                    Text(stringResource(when (taskSortMode) { 1 -> R.string.planner_sort_priority; 2 -> R.string.planner_sort_title; else -> R.string.planner_sort_time }))
+                }
+                DropdownMenu(expanded = sortExpanded, onDismissRequest = { sortExpanded = false }) {
+                    listOf(R.string.planner_sort_time, R.string.planner_sort_priority, R.string.planner_sort_title).forEachIndexed { index, label ->
+                        DropdownMenuItem(text = { Text(stringResource(label)) }, onClick = { taskSortMode = index; sortExpanded = false })
                     }
                 }
             }
