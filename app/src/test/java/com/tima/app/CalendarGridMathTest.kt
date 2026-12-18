@@ -23,4 +23,13 @@ class CalendarGridMathTest {
         assertEquals(1, CalendarGridMath.leadingCells(7, 1))
         assertEquals(5, CalendarGridMath.weekdayLabelStartOffset(7))
     }
+    @Test fun gregorianMonthLengthsCoverShortLongAndLeapMonths() {
+        assertEquals(28, CalendarGridMath.gregorianDaysInMonth(2025, 2))
+        assertEquals(29, CalendarGridMath.gregorianDaysInMonth(2024, 2))
+        assertEquals(29, CalendarGridMath.gregorianDaysInMonth(2000, 2))
+        assertEquals(28, CalendarGridMath.gregorianDaysInMonth(1900, 2))
+        assertEquals(30, CalendarGridMath.gregorianDaysInMonth(2026, 4))
+        assertEquals(31, CalendarGridMath.gregorianDaysInMonth(2026, 1))
+    }
+
 }
