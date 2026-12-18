@@ -43,6 +43,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -91,10 +92,12 @@ fun MonthlyPlannerScreen(
         if (calendarViewMode == CalendarViewMode.WEEK) CalendarMath.week(selectedDate, settingsCalendar, language) else month
     }
     val calendarDays = calendarModel.days
-    var taskStatusFilter by remember { mutableStateOf(0) } // 0 all, 1 open, 2 completed
-    var taskSortMode by remember { mutableStateOf(0) } // 0 time, 1 priority, 2 title
+    var taskStatusFilter by rememberSaveable { mutableStateOf(0) } // 0 all, 1 open, 2 completed
+    var taskSortMode by rememberSaveable { mutableStateOf(0) } // 0 time, 1 priority, 2 title
+    var categoryFilter by rememberSaveable { mutableStateOf<Long?>(null) }
     val dayTasks = tasks.filter { item ->
         item.task.dateEpochDay == selectedDate.toEpochDay() &&
+            (categoryFilter == null || item.task.categoryId == categoryFilter) &&
             when (taskStatusFilter) {
                 1 -> !item.task.isCompleted
                 2 -> item.task.isCompleted
@@ -186,6 +189,19 @@ fun MonthlyPlannerScreen(
                         }
                     }
                 }
+            }
+        }
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 2.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            FilterChip(selected = categoryFilter == null, onClick = { categoryFilter = null }, label = { Text(stringResource(R.string.tasks_all_categories)) })
+            categories.forEach { category ->
+                FilterChip(
+                    selected = categoryFilter == category.id,
+                    onClick = { categoryFilter = if (categoryFilter == category.id) null else category.id },
+                    label = { Text(category.name) },
+                )
             }
         }
         Row(
