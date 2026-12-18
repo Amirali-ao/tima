@@ -338,7 +338,7 @@ private fun NodeEditorDialog(
     onSave: (String, Long?) -> Unit,
 ) {
     var title by remember(node?.id) { mutableStateOf(node?.title.orEmpty()) }
-    var parentId by remember(node?.id) { mutableStateOf(initialParentId) }
+    var parentId by remember(node?.id, initialParentId) { mutableStateOf(initialParentId) }
     var expanded by remember { mutableStateOf(false) }
     val descendants = remember(node?.id, nodes) {
         val result = mutableSetOf<Long>()
