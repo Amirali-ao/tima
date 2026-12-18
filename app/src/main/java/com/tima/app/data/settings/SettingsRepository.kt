@@ -37,6 +37,7 @@ class SettingsRepository(context: Context) {
         val MONTHLY_REMINDER_LEAD = intPreferencesKey("monthly_reminder_lead_minutes")
         val YEARLY_REMINDER_LEAD = intPreferencesKey("yearly_reminder_lead_minutes")
         val CALENDAR_VIEW_MODE = stringPreferencesKey("calendar_view_mode")
+        val HAS_SEEN_TUTORIAL = booleanPreferencesKey("has_seen_tutorial")
     }
 
     private val defaultCalendar: CalendarType =
@@ -55,6 +56,7 @@ class SettingsRepository(context: Context) {
                 monthlyReminderLeadMinutes = (prefs[Keys.MONTHLY_REMINDER_LEAD] ?: 10).coerceIn(0, 43200),
                 yearlyReminderLeadMinutes = (prefs[Keys.YEARLY_REMINDER_LEAD] ?: 10).coerceIn(0, 525600),
                 calendarViewMode = prefs[Keys.CALENDAR_VIEW_MODE]?.let { value -> CalendarViewMode.entries.firstOrNull { it.name == value } } ?: CalendarViewMode.WEEK,
+                hasSeenTutorial = prefs[Keys.HAS_SEEN_TUTORIAL] ?: false,
             )
         }
 
@@ -67,6 +69,7 @@ class SettingsRepository(context: Context) {
     suspend fun setMonthlyReminderLeadMinutes(value: Int) = store.edit { it[Keys.MONTHLY_REMINDER_LEAD] = value.coerceIn(0, 43200) }
     suspend fun setYearlyReminderLeadMinutes(value: Int) = store.edit { it[Keys.YEARLY_REMINDER_LEAD] = value.coerceIn(0, 525600) }
     suspend fun setCalendarViewMode(value: CalendarViewMode) = store.edit { it[Keys.CALENDAR_VIEW_MODE] = value.name }
+    suspend fun setHasSeenTutorial(value: Boolean) = store.edit { it[Keys.HAS_SEEN_TUTORIAL] = value }
 
     private inline fun <reified E : Enum<E>> String?.toEnumOrNull(): E? =
         this?.let { value -> enumValues<E>().firstOrNull { it.name == value } }
