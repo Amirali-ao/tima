@@ -77,6 +77,7 @@ fun SettingsScreen(
     onOpenReminders: () -> Unit,
     onOpenCategories: () -> Unit,
     onOpenHolidays: () -> Unit,
+    onOpenTutorial: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var showNameDialog by remember { mutableStateOf(false) }
@@ -153,6 +154,10 @@ fun SettingsScreen(
             }
 
             UpdateSection()
+
+            SettingsGroup(title = stringResource(R.string.settings_section_help)) {
+                SettingsRow(Icons.Rounded.Info, stringResource(R.string.settings_tutorial), onClick = onOpenTutorial)
+            }
 
             SettingsGroup(title = stringResource(R.string.settings_section_about)) {
                 SettingsRow(
