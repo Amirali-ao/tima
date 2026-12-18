@@ -86,11 +86,11 @@ private fun BarItem(dest: TopLevel, selected: Boolean, showSnowflake: Boolean, o
             .clip(CircleShape)
             .background(bg)
             .clickable(role = Role.Tab, onClick = onClick)
-            .padding(horizontal = if (selected) 16.dp else 12.dp, vertical = 11.dp),
+            .padding(horizontal = if (selected) 9.dp else 7.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.size(24.dp)) {
-            Icon(dest.icon, contentDescription = label, tint = fg, modifier = Modifier.size(24.dp))
+        Box(Modifier.size(22.dp)) {
+            Icon(dest.icon, contentDescription = label, tint = fg, modifier = Modifier.size(22.dp))
             if (showSnowflake) {
                 Text("❄", modifier = Modifier.align(Alignment.TopEnd).offset(x = 4.dp, y = (-5).dp), fontSize = 9.sp, color = MaterialTheme.colorScheme.tertiary)
             }
@@ -105,7 +105,7 @@ private fun BarItem(dest: TopLevel, selected: Boolean, showSnowflake: Boolean, o
                 color = fg,
                 style = MaterialTheme.typography.labelLarge,
                 maxLines = 1,
-                modifier = Modifier.padding(start = 8.dp),
+                modifier = Modifier.padding(start = 4.dp),
             )
         }
     }
