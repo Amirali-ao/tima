@@ -165,13 +165,13 @@ fun MonthlyPlannerScreen(
         ) {
             items(calendarDays) { day ->
                 if (day == null) {
-                    Box(Modifier.padding(2.dp).aspectRatio(1f))
+                    Box(Modifier.padding(2.dp).fillMaxWidth().height(48.dp))
                 } else {
                     val hasTasks = tasks.any { it.task.dateEpochDay == day.date.toEpochDay() }
                     val hasEntries = entries.any { day.date.toEpochDay() in it.dateEpochDay..(it.endDateEpochDay ?: it.dateEpochDay) }
                     val selected = selectedDate == day.date
                     Column(
-                        Modifier.padding(2.dp).aspectRatio(1f).clip(RoundedCornerShape(12.dp))
+                        Modifier.padding(2.dp).fillMaxWidth().height(48.dp).clip(RoundedCornerShape(12.dp))
                             .background(if (selected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent)
                             .clickable {
                                 selectedDate = day.date
