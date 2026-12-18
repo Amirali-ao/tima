@@ -199,9 +199,15 @@ fun PlanLineScreen(viewModel: PlanLineViewModel) {
                             item = item,
                             onToggle = { viewModel.setCompleted(item.node.id, it) },
                             onEdit = {
-                                editingNode = item.node
-                                addParentId = item.node.parentId
-                                showNodeDialog = true
+                                if (item.node.isRoot) {
+                                    editingWorkspace = selectedWorkspace
+                                    workspaceDialogTitle = selectedWorkspace.title
+                                    showWorkspaceDialog = true
+                                } else {
+                                    editingNode = item.node
+                                    addParentId = item.node.parentId
+                                    showNodeDialog = true
+                                }
                             },
                             onAddChild = {
                                 editingNode = null
@@ -339,7 +345,7 @@ private fun NodeEditorDialog(
         node?.let { collect(it.id) }
         result
     }
-    val options = nodes.filter { !it.isRoot.not() && it.id != node?.id && it.id !in descendants }
+    val options = nodes.filter { it.id != node?.id && it.id !in descendants }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(if (node == null) "Add milestone" else "Edit milestone") },
