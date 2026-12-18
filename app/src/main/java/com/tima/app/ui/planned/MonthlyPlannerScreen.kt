@@ -105,7 +105,7 @@ fun MonthlyPlannerScreen(
             }
     }.let { filtered: List<TaskWithDetails> ->
         when (taskSortMode) {
-            1 -> filtered.sortedBy { it.task.priority.value }
+            1 -> filtered.sortedBy { it.task.priority }
             2 -> filtered.sortedBy { it.task.title.lowercase() }
             else -> filtered.sortedWith(compareBy<TaskWithDetails> { it.task.startMinute ?: Int.MAX_VALUE }.thenBy { it.task.title.lowercase() })
         }
