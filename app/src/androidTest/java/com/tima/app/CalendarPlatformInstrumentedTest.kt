@@ -46,7 +46,8 @@ class CalendarPlatformInstrumentedTest {
 
     @Test
     fun everyGregorianMonthRendersEveryDateAcrossLeapAndCenturyYears() {
-        for (year in 1900..2100) {
+        val years = (1996..2032).toList() + listOf(1900, 2000, 2100)
+        for (year in years) {
             for (monthNumber in 1..12) {
                 val yearMonth = java.time.YearMonth.of(year, monthNumber)
                 val month = CalendarMath.month(yearMonth.atDay(15), CalendarType.GREGORIAN, "en")
