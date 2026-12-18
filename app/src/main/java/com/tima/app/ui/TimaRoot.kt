@@ -48,7 +48,7 @@ fun TimaRoot(settings: AppSettings, viewModel: SettingsViewModel) {
     val productivityViewModel: ProductivityViewModel = viewModel(factory = ProductivityViewModel.Factory)
     val entry by navController.currentBackStackEntryAsState()
     val route = entry?.destination?.route
-    val showBar = route != null && route in TopLevel.routes
+    val showBar = route != null && route in TopLevel.routes && (route != Routes.HOME || settings.hasSeenTutorial)
     val selectedTopLevel = TopLevel.entries.indexOfFirst { it.route == route }
     val swipeModifier = if (selectedTopLevel >= 0) Modifier.pointerInput(route) {
         var dragDistance = 0f
