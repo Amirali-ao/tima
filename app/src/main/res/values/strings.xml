@@ -268,4 +268,10 @@
     <string name="reminders_minutes_range">0–%1$d minutes</string>
     <string name="reminders_count">%1$d upcoming reminders</string>
     <string name="reminders_at_time">Reminder %1$s · Activity %2$s</string>
+    <string name="planner_filter_all">All</string>
+    <string name="planner_filter_open">Open</string>
+    <string name="planner_filter_completed">Completed</string>
+    <string name="planner_sort_time">Sort: time</string>
+    <string name="planner_sort_priority">Sort: priority</string>
+    <string name="planner_sort_title">Sort: title</string>
 </resources>
