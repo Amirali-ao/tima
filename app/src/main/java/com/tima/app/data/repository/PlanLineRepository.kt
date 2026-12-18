@@ -18,13 +18,15 @@ class PlanLineRepository(private val database: TimaDatabase) {
         val clean = title.trim().ifBlank { "New plan" }.take(80)
         val now = System.currentTimeMillis()
         val workspaceId = workspaces.insert(PlanWorkspaceEntity(title = clean, createdAt = now, updatedAt = now))
-        nodes.insert(PlanNodeEntity(workspaceId = workspaceId, title = clean, isRoot = true, createdAt = now, updatedAt = now))\n        workspaceId
+        nodes.insert(PlanNodeEntity(workspaceId = workspaceId, title = clean, isRoot = true, createdAt = now, updatedAt = now))
+        workspaceId
     }
 
     suspend fun renameWorkspace(id: Long, title: String) = database.withTransaction {
         val clean = title.trim()
         require(clean.isNotEmpty()) { "A workspace name is required." }
-        workspaces.rename(id, clean.take(80), System.currentTimeMillis())\n        nodes.renameRoot(id, clean.take(100), System.currentTimeMillis())
+        workspaces.rename(id, clean.take(80), System.currentTimeMillis())
+        nodes.renameRoot(id, clean.take(100), System.currentTimeMillis())
     }
 
     suspend fun deleteWorkspace(id: Long) = workspaces.delete(id)
