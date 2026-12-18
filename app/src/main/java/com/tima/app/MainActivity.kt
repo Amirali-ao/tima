@@ -16,11 +16,26 @@ import com.tima.app.ui.TimaRoot
 import com.tima.app.ui.settings.SettingsViewModel
 import com.tima.app.ui.theme.TimaBlue
 import com.tima.app.ui.theme.TimaTheme
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 
 /** AppCompatActivity is required for per-app language switching on all supported Android versions. */
 class MainActivity : AppCompatActivity() {
 
     private val settingsViewModel: SettingsViewModel by viewModels { SettingsViewModel.Factory }
+
+    override fun onResume() {
+        super.onResume()
+        val app = application as TimaApp
+        CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
+            if (app.alarmScheduler.canScheduleExactAlarms()) {
+                app.database.alarmDao().getEnabled().forEach(app.alarmScheduler::schedule)
+            }
+            app.reminderScheduler.rescheduleAll(app.database)
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

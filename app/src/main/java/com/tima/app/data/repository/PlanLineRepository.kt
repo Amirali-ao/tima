@@ -1,0 +1,71 @@
+package com.tima.app.data.repository
+
+import androidx.room.withTransaction
+import com.tima.app.data.db.PlanNodeEntity
+import com.tima.app.data.db.PlanWorkspaceEntity
+import com.tima.app.data.db.TimaDatabase
+import kotlinx.coroutines.flow.Flow
+
+/** Persistent workspaces and their parent/child roadmap nodes. All mutations are serialized by Room transactions. */
+class PlanLineRepository(private val database: TimaDatabase) {
+    private val workspaces = database.planWorkspaceDao()
+    private val nodes = database.planNodeDao()
+
+    fun observeWorkspaces(): Flow<List<PlanWorkspaceEntity>> = workspaces.observeAll()
+    fun observeNodes(workspaceId: Long): Flow<List<PlanNodeEntity>> = nodes.observeForWorkspace(workspaceId)
+
+    suspend fun createWorkspace(title: String): Long = database.withTransaction {
+        val clean = title.trim().ifBlank { "New plan" }.take(80)
+        val now = System.currentTimeMillis()
+        val workspaceId = workspaces.insert(PlanWorkspaceEntity(title = clean, createdAt = now, updatedAt = now))
+        nodes.insert(PlanNodeEntity(workspaceId = workspaceId, title = clean, isRoot = true, createdAt = now, updatedAt = now))
+        workspaceId
+    }
+
+    suspend fun renameWorkspace(id: Long, title: String) = database.withTransaction {
+        val clean = title.trim()
+        require(clean.isNotEmpty()) { "A workspace name is required." }
+        workspaces.rename(id, clean.take(80), System.currentTimeMillis())
+        nodes.renameRoot(id, clean.take(100), System.currentTimeMillis())
+    }
+
+    suspend fun deleteWorkspace(id: Long) = workspaces.delete(id)
+
+    suspend fun saveNode(id: Long?, workspaceId: Long, parentId: Long?, title: String): Long = database.withTransaction {
+        val clean = title.trim()
+        require(clean.isNotEmpty()) { "A milestone name is required." }
+        require(workspaces.get(workspaceId) != null) { "Workspace no longer exists." }
+        val now = System.currentTimeMillis()
+        if (id == null) {
+            if (parentId != null) require(nodes.get(parentId)?.workspaceId == workspaceId) { "Parent belongs to another workspace." }
+            val order = nodes.maxOrder(workspaceId, parentId) + 1
+            nodes.insert(PlanNodeEntity(workspaceId = workspaceId, parentId = parentId, title = clean.take(100), sortOrder = order, createdAt = now, updatedAt = now))
+        } else {
+            val existing = nodes.get(id) ?: error("Milestone no longer exists.")
+            require(existing.workspaceId == workspaceId) { "Milestone belongs to another workspace." }
+            require(!existing.isRoot) { "Use the workspace name to rename the main goal." }
+            if (parentId != null) {
+                val parent = nodes.get(parentId) ?: error("Parent no longer exists.")
+                require(parent.workspaceId == workspaceId) { "Parent belongs to another workspace." }
+                require(parentId != id) { "A milestone cannot be its own parent." }
+                var cursor: Long? = parentId
+                while (cursor != null) {
+                    require(cursor != id) { "Moving this milestone would create a cycle." }
+                    cursor = nodes.get(cursor)?.parentId
+                }
+            }
+            nodes.update(existing.copy(parentId = parentId, title = clean.take(100), updatedAt = now))
+            id
+        }
+    }
+
+    suspend fun setCompleted(id: Long, completed: Boolean) {
+        nodes.setCompleted(id, completed, System.currentTimeMillis())
+    }
+
+    suspend fun deleteNode(id: Long) = database.withTransaction {
+        val node = nodes.get(id) ?: return@withTransaction
+        require(!node.isRoot) { "The main goal cannot be deleted independently." }
+        nodes.delete(id)
+    }
+}

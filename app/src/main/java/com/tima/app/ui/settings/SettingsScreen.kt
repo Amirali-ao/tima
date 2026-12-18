@@ -13,12 +13,12 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AccessTime
+import androidx.compose.material.icons.rounded.Alarm
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.Category
 import androidx.compose.material.icons.rounded.Event
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Language
-import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Person
@@ -43,6 +43,7 @@ import com.tima.app.core.LanguageManager
 import com.tima.app.domain.model.AppLanguage
 import com.tima.app.domain.model.AppSettings
 import com.tima.app.domain.model.CalendarType
+import com.tima.app.domain.model.CalendarViewMode
 import com.tima.app.domain.model.ThemeMode
 import com.tima.app.ui.components.GroupDivider
 import com.tima.app.ui.components.ScreenHeader
@@ -54,6 +55,8 @@ fun ThemeMode.labelRes(): Int = when (this) {
     ThemeMode.SYSTEM -> R.string.theme_system
     ThemeMode.LIGHT -> R.string.theme_light
     ThemeMode.DARK -> R.string.theme_dark
+    ThemeMode.SAKURA -> R.string.theme_sakura
+    ThemeMode.CHRISTMAS -> R.string.theme_christmas
 }
 
 fun AppLanguage.nativeNameRes(): Int = when (this) {
@@ -66,6 +69,7 @@ fun SettingsScreen(
     settings: AppSettings,
     onNameChange: (String) -> Unit,
     onCalendarTypeChange: (CalendarType) -> Unit,
+    onCalendarViewModeChange: (CalendarViewMode) -> Unit,
     onUse24HourChange: (Boolean) -> Unit,
     onOpenLanguage: () -> Unit,
     onOpenTheme: () -> Unit,
@@ -73,6 +77,7 @@ fun SettingsScreen(
     onOpenReminders: () -> Unit,
     onOpenCategories: () -> Unit,
     onOpenHolidays: () -> Unit,
+    onOpenTutorial: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var showNameDialog by remember { mutableStateOf(false) }
@@ -122,6 +127,14 @@ fun SettingsScreen(
                     modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
                 )
                 GroupDivider()
+                SettingsRow(icon = Icons.Rounded.CalendarMonth, title = stringResource(R.string.settings_calendar_view))
+                TimaSegmented(
+                    options = listOf(stringResource(R.string.calendar_view_month), stringResource(R.string.calendar_view_week)),
+                    selectedIndex = if (settings.calendarViewMode == CalendarViewMode.MONTH) 0 else 1,
+                    onSelect = { onCalendarViewModeChange(if (it == 0) CalendarViewMode.MONTH else CalendarViewMode.WEEK) },
+                    modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
+                )
+                GroupDivider()
                 SettingsRow(
                     icon = Icons.Rounded.AccessTime,
                     title = stringResource(R.string.settings_time_format),
@@ -131,7 +144,7 @@ fun SettingsScreen(
             }
 
             SettingsGroup(title = stringResource(R.string.settings_section_planning)) {
-                SettingsRow(Icons.Rounded.MusicNote, stringResource(R.string.settings_alarm_sounds), onClick = onOpenAlarmSounds)
+                SettingsRow(Icons.Rounded.Alarm, stringResource(R.string.settings_alarm_sounds), onClick = onOpenAlarmSounds)
                 GroupDivider()
                 SettingsRow(Icons.Rounded.NotificationsActive, stringResource(R.string.settings_reminders), onClick = onOpenReminders)
                 GroupDivider()
@@ -141,6 +154,10 @@ fun SettingsScreen(
             }
 
             UpdateSection()
+
+            SettingsGroup(title = stringResource(R.string.settings_section_help)) {
+                SettingsRow(Icons.Rounded.Info, stringResource(R.string.settings_tutorial), onClick = onOpenTutorial)
+            }
 
             SettingsGroup(title = stringResource(R.string.settings_section_about)) {
                 SettingsRow(

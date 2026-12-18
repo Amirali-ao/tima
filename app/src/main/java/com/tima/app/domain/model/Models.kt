@@ -1,8 +1,10 @@
 package com.tima.app.domain.model
 
-enum class ThemeMode { SYSTEM, LIGHT, DARK }
+enum class ThemeMode { SYSTEM, LIGHT, DARK, SAKURA, CHRISTMAS }
 
 enum class CalendarType { GREGORIAN, PERSIAN }
+
+enum class CalendarViewMode { MONTH, WEEK }
 
 enum class AppLanguage(val tag: String) {
     ENGLISH("en"),
@@ -15,6 +17,11 @@ data class AppSettings(
     val use24Hour: Boolean = true,
     val userName: String = "",
     val defaultPriority: Priority = Priority.MEDIUM,
+    val dailyReminderLeadMinutes: Int = 10,
+    val monthlyReminderLeadMinutes: Int = 10,
+    val yearlyReminderLeadMinutes: Int = 10,
+    val calendarViewMode: CalendarViewMode = CalendarViewMode.WEEK,
+    val hasSeenTutorial: Boolean = false,
 )
 
 enum class DayPeriod {
