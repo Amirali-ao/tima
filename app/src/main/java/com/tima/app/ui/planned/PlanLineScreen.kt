@@ -68,6 +68,7 @@ private data class RoadmapItem(val node: PlanNodeEntity, val depth: Int)
 fun PlanLineScreen(viewModel: PlanLineViewModel) {
     val workspaces by viewModel.workspaces.collectAsStateWithLifecycle()
     var selectedWorkspaceId by rememberSaveable { mutableStateOf<Long?>(null) }
+    var initializedWorkspaces by rememberSaveable { mutableStateOf(false) }
     var showWorkspaceDialog by remember { mutableStateOf(false) }
     var workspaceDialogTitle by remember { mutableStateOf("") }
     var editingWorkspace by remember { mutableStateOf<PlanWorkspaceEntity?>(null) }
@@ -80,9 +81,15 @@ fun PlanLineScreen(viewModel: PlanLineViewModel) {
 
     LaunchedEffect(workspaces) {
         if (workspaces.isEmpty()) {
-            if (selectedWorkspaceId == null) viewModel.createWorkspace("Main Plan") { selectedWorkspaceId = it }
-        } else if (selectedWorkspaceId == null || workspaces.none { it.id == selectedWorkspaceId }) {
-            selectedWorkspaceId = workspaces.first().id
+            if (!initializedWorkspaces) {
+                initializedWorkspaces = true
+                viewModel.createWorkspace("Main Plan") { selectedWorkspaceId = it }
+            }
+        } else {
+            initializedWorkspaces = true
+            if (selectedWorkspaceId == null || workspaces.none { it.id == selectedWorkspaceId }) {
+                selectedWorkspaceId = workspaces.first().id
+            }
         }
     }
     val selectedWorkspace = workspaces.firstOrNull { it.id == selectedWorkspaceId }
