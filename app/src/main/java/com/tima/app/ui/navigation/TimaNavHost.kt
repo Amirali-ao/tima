@@ -19,6 +19,8 @@ import com.tima.app.ui.home.HomeScreen
 import com.tima.app.ui.planned.PlannedGroup
 import com.tima.app.ui.planned.PlannedScreen
 import com.tima.app.ui.planned.PlannerViewModel
+import com.tima.app.ui.planned.PlanLineViewModel
+import com.tima.app.ui.planned.PlanLineScreen
 import com.tima.app.ui.planned.MonthlyPlannerScreen
 import com.tima.app.ui.settings.LanguageScreen
 import com.tima.app.ui.settings.SettingsScreen
@@ -46,6 +48,7 @@ fun TimaNavHost(
     viewModel: SettingsViewModel,
     tasksViewModel: TasksViewModel,
     plannerViewModel: PlannerViewModel,
+    planLineViewModel: PlanLineViewModel,
     alarmViewModel: AlarmViewModel,
     productivityViewModel: ProductivityViewModel,
     modifier: Modifier = Modifier,
@@ -132,6 +135,7 @@ fun TimaNavHost(
 
         // Tab screens (no back button)
         composable(Routes.MONTH) { MonthlyPlannerScreen(settings.calendarType, { type -> viewModel.setCalendarType(type) }, settings.calendarViewMode, viewModel::setCalendarViewMode, plannerViewModel) }
+        composable(Routes.PLAN_LINE) { PlanLineScreen(planLineViewModel) }
         composable(Routes.ALARMS) { AlarmScreen(alarmViewModel) }
         composable(Routes.STATS) { ProductivityScreen(productivityViewModel) }
 
