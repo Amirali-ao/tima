@@ -186,8 +186,6 @@ fun TasksScreen(
                     hours = 0..11,
                     tasks = visible,
                     onAdd = { hour -> presetStartMinute = hour * 60; editing = null; editor = true },
-                    onToggle = { viewModel.complete(it.task.id, !it.task.isCompleted) },
-                    onEdit = { editing = it; presetStartMinute = null; editor = true },
                     locale = locale,
                 )
             }
@@ -280,62 +278,32 @@ private fun HourTimeline(
     hours: IntRange,
     tasks: List<TaskWithDetails>,
     onAdd: (Int) -> Unit,
-    onToggle: (TaskWithDetails) -> Unit,
-    onEdit: (TaskWithDetails) -> Unit,
     locale: Locale,
 ) {
-    LazyRow(
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        contentPadding = PaddingValues(vertical = 6.dp),
-    ) {
-        items(hours.toList(), key = { it }) { hour ->
-            val hourTasks = tasks.filter { it.task.startMinute?.div(60) == hour }
-            Card(
-                Modifier.width(142.dp),
-                shape = RoundedCornerShape(14.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+    // A fixed-width 12-point timeline: only the surrounding Tasks list scrolls.
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+        hours.forEach { hour ->
+            val count = tasks.count { it.task.startMinute?.div(60) == hour }
+            Column(
+                Modifier.weight(1f).clip(RoundedCornerShape(9.dp))
+                    .background(MaterialTheme.colorScheme.surfaceContainer)
+                    .clickable { onAdd(hour) }
+                    .padding(vertical = 7.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(3.dp),
             ) {
-                Column(Modifier.fillMaxWidth().padding(9.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                    Text(
-                        java.time.LocalTime.of(hour, 0).format(java.time.format.DateTimeFormatter.ofPattern("h a", locale)),
-                        style = MaterialTheme.typography.titleSmall,
-                        color = MaterialTheme.colorScheme.primary,
-                    )
-                    Box(Modifier.fillMaxWidth().height(2.dp).clip(CircleShape).background(MaterialTheme.colorScheme.outlineVariant))
-                    if (hourTasks.isEmpty()) {
-                        TextButton(onClick = { onAdd(hour) }, contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp)) {
-                            Text(stringResource(R.string.tasks_add_at_time), maxLines = 1, style = MaterialTheme.typography.labelSmall)
-                        }
-                    } else {
-                        hourTasks.take(2).forEach { item ->
-                            Row(
-                                Modifier.fillMaxWidth().clickable { onEdit(item) },
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                IconButton(onClick = { onToggle(item) }, modifier = Modifier.size(26.dp)) {
-                                    Icon(
-                                        if (item.task.isCompleted) Icons.Rounded.CheckCircle else Icons.Rounded.RadioButtonUnchecked,
-                                        contentDescription = null,
-                                        tint = if (item.task.isCompleted) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                                    )
-                                }
-                                Text(
-                                    item.task.title,
-                                    modifier = Modifier.weight(1f),
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onSurface,
-                                )
-                            }
-                        }
-                        if (hourTasks.size > 2) {
-                            Text("+ ${hourTasks.size - 2} more", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        }
-                        TextButton(onClick = { onAdd(hour) }, contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp)) {
-                            Text(stringResource(R.string.tasks_add_at_time), maxLines = 1, style = MaterialTheme.typography.labelSmall)
-                        }
-                    }
+                Text(
+                    (if (hour % 12 == 0) 12 else hour % 12).toString(),
+                    style = MaterialTheme.typography.labelSmall,
+                    maxLines = 1,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                Box(
+                    Modifier.size(5.dp).clip(CircleShape)
+                        .background(if (count > 0) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant),
+                )
+                if (count > 0) {
+                    Text(count.toString(), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
                 }
             }
         }
