@@ -91,6 +91,10 @@
     <string name="alarm_ringing_channel">آلارم‌های در حال زنگ</string>
     <string name="alarm_ringing_description">پخش آلارم فعال تیما</string>
     <string name="alarm_ringing_text">آلارم شما در حال زنگ خوردن است. برای توقف، دکمهٔ توقف را بزنید.</string>
+    <string name="alarm_snooze">چرت</string>
+    <string name="alarm_dismiss">خاموش کردن</string>
+    <string name="alarm_snooze_action">تعویق · ۹ دقیقه</string>
+    <string name="alarm_time_to_wake">زمان انجام کار رسیده است</string>
     <string name="alarm_stop">توقف آلارم</string>
     <string name="alarm_permissions_title">اجازه‌های لازم برای آلارم</string>
     <string name="alarm_exact_permission_explanation">دسترسی آلارم دقیق به تیما اجازه می‌دهد در زمان انتخاب‌شده، حتی هنگام بی‌کاری گوشی، زنگ بزند.</string>
