@@ -140,6 +140,8 @@
     <string name="priority_high">زیاد</string>
     <string name="priority_medium">متوسط</string>
     <string name="priority_low">کم</string>
+    <string name="planner_day_tasks">کارها</string>
+    <string name="planner_day_events">رویدادها</string>
     <string name="planner_empty_day">برای این روز هنوز برنامه‌ای ثبت نشده است.</string>
     <string name="planner_task_done">کار انجام‌شده</string>
     <string name="planner_task_open">کار باز</string>
