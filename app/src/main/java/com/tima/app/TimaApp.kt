@@ -6,6 +6,7 @@ import com.tima.app.data.repository.TaskRepository
 import com.tima.app.data.repository.EventRepository
 import com.tima.app.data.repository.AlarmRepository
 import com.tima.app.data.repository.ProductivityRepository
+import com.tima.app.data.repository.PlanLineRepository
 import com.tima.app.platform.AlarmScheduler
 import com.tima.app.platform.ReminderScheduler
 import com.tima.app.data.settings.SettingsRepository
@@ -19,4 +20,5 @@ class TimaApp : Application() {
     val alarmScheduler: AlarmScheduler by lazy { AlarmScheduler(this) }
     val alarmRepository: AlarmRepository by lazy { AlarmRepository(database, alarmScheduler) }
     val productivityRepository: ProductivityRepository by lazy { ProductivityRepository(database) }
+    val planLineRepository: PlanLineRepository by lazy { PlanLineRepository(database) }
 }
