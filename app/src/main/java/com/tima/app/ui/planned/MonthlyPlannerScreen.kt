@@ -95,7 +95,7 @@ fun MonthlyPlannerScreen(
     var taskStatusFilter by rememberSaveable { mutableStateOf(0) } // 0 all, 1 open, 2 completed
     var taskSortMode by rememberSaveable { mutableStateOf(0) } // 0 time, 1 priority, 2 title
     var categoryFilter by rememberSaveable { mutableStateOf<Long?>(null) }
-    val dayTasks = tasks.filter { item ->
+    val dayTasks: List<TaskWithDetails> = tasks.filter { item: TaskWithDetails ->
         item.task.dateEpochDay == selectedDate.toEpochDay() &&
             (categoryFilter == null || item.task.categoryId == categoryFilter) &&
             when (taskStatusFilter) {
@@ -103,7 +103,7 @@ fun MonthlyPlannerScreen(
                 2 -> item.task.isCompleted
                 else -> true
             }
-    }.let { filtered ->
+    }.let { filtered: List<TaskWithDetails> ->
         when (taskSortMode) {
             1 -> filtered.sortedBy { it.task.priority.value }
             2 -> filtered.sortedBy { it.task.title.lowercase() }
