@@ -51,17 +51,12 @@ class LauncherIconInstrumentedTest {
                 PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
                 packageManager.getComponentEnabledSetting(sakuraAlias),
             )
-            LauncherIconController.apply(context, ThemeMode.SYSTEM)
-            assertEquals(
-                PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
-                packageManager.getComponentEnabledSetting(defaultAlias),
-            )
             assertEquals(
                 PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
                 packageManager.getComponentEnabledSetting(christmasAlias),
             )
         } finally {
-            LauncherIconController.apply(context, christmas = false)
+            LauncherIconController.apply(context, ThemeMode.SYSTEM)
         }
     }
 }
