@@ -8,6 +8,7 @@
     <!-- Declared now, requested at runtime with an explanation in Stage 4 (alarms & reminders). -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
@@ -82,11 +83,25 @@
                 android:resource="@xml/update_file_paths" />
         </provider>
 
+        <activity
+            android:name=".platform.AlarmRingingActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:launchMode="singleTop"
+            android:showWhenLocked="true"
+            android:turnScreenOn="true"
+            android:theme="@style/Theme.TIMA" />
+
         <service
             android:name=".platform.AlarmRingingService"
             android:enabled="true"
             android:exported="false"
             android:foregroundServiceType="mediaPlayback" />
+
+        <receiver
+            android:name=".platform.AlarmSnoozeReceiver"
+            android:enabled="true"
+            android:exported="false" />
 
         <receiver
             android:name=".platform.AlarmReceiver"
