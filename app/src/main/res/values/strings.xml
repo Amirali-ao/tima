@@ -137,6 +137,8 @@
     <string name="priority_high">High</string>
     <string name="priority_medium">Medium</string>
     <string name="priority_low">Low</string>
+    <string name="planner_day_tasks">Tasks</string>
+    <string name="planner_day_events">Events</string>
     <string name="planner_empty_day">Nothing planned for this day yet.</string>
     <string name="planner_task_done">Completed task</string>
     <string name="planner_task_open">Open task</string>
