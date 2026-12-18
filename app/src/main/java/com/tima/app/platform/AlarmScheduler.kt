@@ -89,6 +89,18 @@ class AlarmScheduler(context: Context) {
         }
     }
 
+    fun cancelSnooze(id: Long) {
+        val intent = Intent(appContext, AlarmSnoozeReceiver::class.java).setAction(ACTION_SNOOZE_ALARM)
+        val operation = PendingIntent.getBroadcast(
+            appContext,
+            (id xor SNOOZE_REQUEST_CODE_MASK).toInt(),
+            intent,
+            PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE,
+        ) ?: return
+        manager.cancel(operation)
+        operation.cancel()
+    }
+
     fun cancel(id: Long) {
         val intent = Intent(appContext, AlarmReceiver::class.java)
             .setAction(ACTION_FIRE_ALARM)
