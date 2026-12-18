@@ -56,7 +56,6 @@ class AlarmScheduler(context: Context) {
         volume: Int,
         vibrate: Boolean,
     ): Boolean {
-        if (!canScheduleExactAlarms()) return false
         val intent = Intent(appContext, AlarmSnoozeReceiver::class.java)
             .setAction(ACTION_SNOOZE_ALARM)
             .putExtra(AlarmRingingService.EXTRA_ID, id)
@@ -71,14 +70,23 @@ class AlarmScheduler(context: Context) {
             intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
-        return runCatching {
-            manager.setExactAndAllowWhileIdle(
-                AlarmManager.RTC_WAKEUP,
-                System.currentTimeMillis() + SNOOZE_DELAY_MILLIS,
-                operation,
-            )
-            true
-        }.getOrDefault(false)
+        val triggerAt = System.currentTimeMillis() + SNOOZE_DELAY_MILLIS
+        return if (canScheduleExactAlarms()) {
+            runCatching {
+                manager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, operation)
+                true
+            }.getOrElse {
+                runCatching {
+                    manager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, operation)
+                    true
+                }.getOrDefault(false)
+            }
+        } else {
+            runCatching {
+                manager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, operation)
+                true
+            }.getOrDefault(false)
+        }
     }
 
     fun cancel(id: Long) {
@@ -112,6 +120,6 @@ class AlarmScheduler(context: Context) {
         const val EXTRA_ALARM_ID = "com.tima.app.extra.ALARM_ID"
         private const val ACTION_SNOOZE_ALARM = "com.tima.app.action.SNOOZE_ALARM"
         private const val SNOOZE_DELAY_MILLIS = 9 * 60 * 1000L
-        private const val SNOOZE_REQUEST_CODE_MASK = 0x2B2B2B2B
+        private const val SNOOZE_REQUEST_CODE_MASK = 0x2B2B2B2BL
     }
 }
