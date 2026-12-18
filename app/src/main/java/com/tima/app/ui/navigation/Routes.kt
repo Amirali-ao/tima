@@ -31,6 +31,7 @@ object Routes {
     const val LANGUAGE = "language"
     const val THEME = "theme"
     const val HOLIDAYS = "holidays"
+    const val TUTORIAL = "tutorial"
 
     const val TASK_ID_ARG = "taskId"
     const val EDIT_TASK_PATTERN = "$EDIT_TASK/{$TASK_ID_ARG}"
