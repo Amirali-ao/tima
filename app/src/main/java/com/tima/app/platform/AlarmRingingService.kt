@@ -39,9 +39,11 @@ class AlarmRingingService : Service() {
         val volume = intent?.getIntExtra(EXTRA_VOLUME, 100) ?: 100
         val vibrate = intent?.getBooleanExtra(EXTRA_VIBRATE, true) ?: true
         if (intent?.action == ACTION_SNOOZE) {
-            AlarmScheduler(this).scheduleSnooze(id, label, hour, minute, volume, vibrate)
-            stopForeground(STOP_FOREGROUND_REMOVE)
-            stopSelf()
+            val scheduled = AlarmScheduler(this).scheduleSnooze(id, label, hour, minute, volume, vibrate)
+            if (scheduled) {
+                stopForeground(STOP_FOREGROUND_REMOVE)
+                stopSelf()
+            }
             return START_NOT_STICKY
         }
 
