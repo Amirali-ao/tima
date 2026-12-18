@@ -1,6 +1,8 @@
 package com.tima.app
 
 import android.content.Context
+import android.content.ComponentName
+import android.content.pm.ActivityInfo
 import android.os.Build
 import android.app.AlarmManager
 import androidx.test.core.app.ApplicationProvider
@@ -9,8 +11,11 @@ import com.tima.app.data.db.AlarmEntity
 import com.tima.app.data.db.EventEntity
 import com.tima.app.data.db.TaskEntity
 import com.tima.app.platform.AlarmScheduler
+import com.tima.app.platform.AlarmRingingActivity
 import com.tima.app.platform.ReminderScheduler
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import kotlinx.coroutines.runBlocking
@@ -92,6 +97,34 @@ class AlarmPlatformInstrumentedTest {
         assertEquals(false, ReminderScheduler(context).scheduleTask(task))
         prefs.edit().remove(key).commit()
         }
+    }
+
+    @Test
+    fun snoozeSchedulesOneShotAlarmAndCanBeCancelled() {
+        val scheduler = AlarmScheduler(context)
+        val alarmId = 991_005L
+        assertTrue(
+            scheduler.scheduleSnooze(
+                id = alarmId,
+                label = "Instrumented snooze",
+                hour = 8,
+                minute = 30,
+                volume = 100,
+                vibrate = true,
+            ),
+        )
+        scheduler.cancelSnooze(alarmId)
+    }
+
+    @Test
+    fun customAlarmActivityIsRegisteredForLockScreenDisplay() {
+        val info = context.packageManager.getActivityInfo(
+            ComponentName(context, AlarmRingingActivity::class.java),
+            0,
+        )
+        assertNotNull(info)
+        assertTrue(info.flags and ActivityInfo.FLAG_SHOW_WHEN_LOCKED != 0)
+        assertTrue(info.flags and ActivityInfo.FLAG_TURN_SCREEN_ON != 0)
     }
 
 }
