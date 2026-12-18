@@ -2,7 +2,6 @@ package com.tima.app
 
 import android.content.Context
 import android.content.ComponentName
-import android.content.pm.ActivityInfo
 import android.os.Build
 import android.app.AlarmManager
 import androidx.test.core.app.ApplicationProvider
@@ -123,8 +122,8 @@ class AlarmPlatformInstrumentedTest {
             0,
         )
         assertNotNull(info)
-        assertTrue(info.flags and ActivityInfo.FLAG_SHOW_WHEN_LOCKED != 0)
-        assertTrue(info.flags and ActivityInfo.FLAG_TURN_SCREEN_ON != 0)
+        assertTrue(info.showWhenLocked)
+        assertTrue(info.turnScreenOn)
     }
 
 }
