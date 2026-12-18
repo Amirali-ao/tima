@@ -44,4 +44,19 @@ class CalendarPlatformInstrumentedTest {
         assertEquals(6L, java.time.temporal.ChronoUnit.DAYS.between(dates.first(), dates.last()))
     }
 
+    @Test
+    fun everyGregorianMonthRendersEveryDateAcrossLeapAndCenturyYears() {
+        for (year in 1900..2100) {
+            for (monthNumber in 1..12) {
+                val yearMonth = java.time.YearMonth.of(year, monthNumber)
+                val month = CalendarMath.month(yearMonth.atDay(15), CalendarType.GREGORIAN, "en")
+                val dates = month.days.filterNotNull().map { it.date }
+                assertEquals("$year-$monthNumber day count", yearMonth.lengthOfMonth(), dates.size)
+                assertEquals(yearMonth.atDay(1), dates.first())
+                assertEquals(yearMonth.atEndOfMonth(), dates.last())
+                assertTrue(dates.zipWithNext().all { (left, right) -> left.plusDays(1) == right })
+            }
+        }
+    }
+
 }
