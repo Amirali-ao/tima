@@ -32,7 +32,7 @@ interface PlanNodeDao {
     suspend fun insert(node: PlanNodeEntity): Long
     @Update
     suspend fun update(node: PlanNodeEntity)
-    @Query("UPDATE plan_nodes SET isCompleted = :completed, updatedAt = :now WHERE id = :id")
+    @Query("UPDATE plan_nodes SET title = :title, updatedAt = :now WHERE workspaceId = :workspaceId AND isRoot = 1")\n    suspend fun renameRoot(workspaceId: Long, title: String, now: Long)\n    @Query("UPDATE plan_nodes SET isCompleted = :completed, updatedAt = :now WHERE id = :id")
     suspend fun setCompleted(id: Long, completed: Boolean, now: Long)
     @Query("DELETE FROM plan_nodes WHERE id = :id")
     suspend fun delete(id: Long)
