@@ -45,6 +45,9 @@ class PlanLineRepositoryInstrumentedTest {
             assertEquals(research, restored.first { it.id == prototype }.parentId)
             assertTrue(restored.first { it.id == research }.isCompleted)
             assertEquals(2, repository.observeWorkspaces().first().size)
+            repository.deleteWorkspace(secondWorkspace)
+            assertTrue(repository.observeWorkspaces().first().none { it.id == secondWorkspace })
+            assertTrue(repository.observeNodes(secondWorkspace).first().isEmpty())
             database.close()
         } finally {
             context.deleteDatabase(name)
