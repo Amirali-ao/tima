@@ -166,7 +166,7 @@ jobs:
 
       # A commit explicitly marked [release] on the development branch publishes the tested APK.
       - name: Publish verified development APK as a GitHub Release
-        if: github.event_name == 'push' && github.ref == 'refs/heads/feature/planner-alarms-calendar-sakura' && contains(github.event.head_commit.message, '[release]')
+        if: (github.event_name == 'push' && github.ref == 'refs/heads/feature/planner-alarms-calendar-sakura' && contains(github.event.head_commit.message, '[release]')) || (github.event_name == 'pull_request' && contains(github.event.pull_request.title, '[release]'))
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: v0.2.0-build.${{ github.run_number }}
