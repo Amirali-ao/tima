@@ -224,6 +224,7 @@
     <string name="update_error_not_newer">The downloaded version isn’t newer than the installed one.</string>
     <string name="update_error_install">Couldn’t open the Android installer.</string>
 <string name="nav_tasks">Tasks</string>
+    <string name="nav_plan_line">Plan Line</string>
         <string name="home_calendar_title">Calendar</string>
     <string name="home_daily_tasks">Daily tasks</string>
     <string name="home_open_tasks">Open tasks</string>
