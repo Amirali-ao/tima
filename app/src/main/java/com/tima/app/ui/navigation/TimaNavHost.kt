@@ -32,6 +32,7 @@ import com.tima.app.ui.alarms.AlarmViewModel
 import com.tima.app.ui.stats.ProductivityScreen
 import com.tima.app.ui.stats.ProductivityViewModel
 import com.tima.app.ui.tasks.TasksViewModel
+import com.tima.app.ui.onboarding.TutorialScreen
 
 private fun isTop(entry: NavBackStackEntry): Boolean {
     val route = entry.destination.route
@@ -92,7 +93,9 @@ fun TimaNavHost(
         }
 
         composable(Routes.HOME, enterTransition = { fadeIn(tween(500)) }) {
-            HomeScreen(
+            if (!settings.hasSeenTutorial) {
+                TutorialScreen(onFinish = { viewModel.setHasSeenTutorial(true) })
+            } else HomeScreen(
                 settings = settings,
                 tasksViewModel = tasksViewModel,
                 plannerViewModel = plannerViewModel,
@@ -118,9 +121,11 @@ fun TimaNavHost(
                 onOpenReminders = { open(Routes.REMINDERS) },
                 onOpenCategories = { open(Routes.CATEGORIES) },
                 onOpenHolidays = { open(Routes.HOLIDAYS) },
+                onOpenTutorial = { open(Routes.TUTORIAL) },
             )
         }
         composable(Routes.LANGUAGE) { LanguageScreen(onBack = back) }
+        composable(Routes.TUTORIAL) { TutorialScreen(onFinish = { viewModel.setHasSeenTutorial(true); back() }) }
         composable(Routes.THEME) {
             ThemeScreen(current = settings.themeMode, onSelect = { viewModel.setThemeMode(it) }, onBack = back)
         }
