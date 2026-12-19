@@ -292,7 +292,7 @@ fun PlanLineScreen(viewModel: PlanLineViewModel) {
 
 @Composable
 private fun RoadmapNode(
-    item: RoadmapItem,
+    item: PlanLineItem,
     onToggle: (Boolean) -> Unit,
     onEdit: () -> Unit,
     onAddChild: () -> Unit,
