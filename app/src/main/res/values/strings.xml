@@ -301,4 +301,12 @@
     <string name="priority_critical">Critical</string>
     <string name="smart_priority_title">AI Smart Task Prioritization</string>
     <string name="smart_priority_accept">Accept recommendation</string>
+    <string name="smart_reason_overdue">The task date has passed.</string>
+    <string name="smart_reason_soon">The task is due very soon.</string>
+    <string name="smart_reason_three_days">The task is due within three days.</string>
+    <string name="smart_reason_existing">Your selected priority indicates importance.</string>
+    <string name="smart_reason_scheduled">The task has a scheduled start time.</string>
+    <string name="smart_reason_window">The task has a defined time window.</string>
+    <string name="smart_reason_text">The task text signals urgency or importance.</string>
+    <string name="smart_reason_default">No urgent deadline or time constraint was detected.</string>
 </resources>
