@@ -1,10 +1,10 @@
 name: Build APK
 
 # - Every push to main: run the tests, build a release APK and keep it as a downloadable build artifact.
-# - Publishing a GitHub Release: same build, with the release tag as the app version, then the APK and
-#   its SHA-256 file are attached to that release. The in-app updater reads PUBLISHED RELEASES only,
-#   never these temporary build artifacts.
-# - Actions tab -> Build APK -> Run workflow: manual build.
+# - Publishing a GitHub Release: build with the permanent signing key, then attach the APK and checksum.
+# - A [release] commit pushed to the development branch may publish a tested development release,
+#   but only when all permanent signing secrets are configured.
+# - Pull-request and ordinary CI builds may use a temporary key, but they are never published as releases.
 
 on:
   pull_request:
@@ -72,7 +72,7 @@ jobs:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-          EVENT: ${{ github.event_name }}
+          PUBLISH_RELEASE: ${{ github.event_name == 'release' || (github.event_name == 'push' && github.ref == 'refs/heads/feature/planner-alarms-calendar-sakura' && contains(github.event.head_commit.message, '[release]')) }}
         run: |
           # Report missing secret NAMES only; never print or persist secret values.
           MISSING_SECRETS=""
@@ -80,21 +80,30 @@ jobs:
           [ -n "$KEYSTORE_PASSWORD" ] || MISSING_SECRETS="$MISSING_SECRETS KEYSTORE_PASSWORD"
           [ -n "$KEY_ALIAS" ] || MISSING_SECRETS="$MISSING_SECRETS KEY_ALIAS"
           [ -n "$KEY_PASSWORD" ] || MISSING_SECRETS="$MISSING_SECRETS KEY_PASSWORD"
+
           if [ -z "$MISSING_SECRETS" ]; then
-            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/tima-release.jks"
+            if ! echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/tima-release.jks" || [ ! -s "$RUNNER_TEMP/tima-release.jks" ]; then
+              echo "::error::KEYSTORE_BASE64 is not a valid non-empty base64 keystore."
+              exit 1
+            fi
+            if ! keytool -list -keystore "$RUNNER_TEMP/tima-release.jks" -storepass "$KEYSTORE_PASSWORD" -alias "$KEY_ALIAS" >/dev/null 2>&1; then
+              echo "::error::The configured keystore, store password, or key alias is invalid."
+              exit 1
+            fi
             cat > keystore.properties <<PROPS
           storeFile=$RUNNER_TEMP/tima-release.jks
           storePassword=$KEYSTORE_PASSWORD
           keyAlias=$KEY_ALIAS
           keyPassword=$KEY_PASSWORD
           PROPS
-            echo "Using the release keystore from repository secrets."
+            echo "Using the persistent release keystore from repository secrets."
           else
-            if [ "$EVENT" = "release" ]; then
-              echo "::error::Missing required production signing secrets:$MISSING_SECRETS"
+            if [ "$PUBLISH_RELEASE" = "true" ]; then
+              echo "::error::Cannot publish a Tima release without all four permanent signing secrets:$MISSING_SECRETS"
+              echo "::error::Configure the same permanent keystore for every release, then rerun the workflow."
               exit 1
             fi
-            echo "::warning::Missing production signing secrets:$MISSING_SECRETS. This non-release APK is signed with a TEMPORARY key: it installs, but neither a normal update nor the in-app updater can replace it with a later build (Android requires the same signing key)."
+            echo "::warning::Missing production signing secrets:$MISSING_SECRETS. This CI-only APK uses a temporary key and must not be distributed as an update."
             mkdir -p ~/.android
             keytool -genkeypair -v -keystore ~/.android/debug.keystore -storepass android \
               -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 \
@@ -165,8 +174,9 @@ jobs:
         run: gh release upload "$TAG" tima-*.apk tima-*.apk.sha256 --clobber
 
       # A commit explicitly marked [release] on the development branch publishes the tested APK.
+      # Pull-request workflows never publish releases.
       - name: Publish verified development APK as a GitHub Release
-        if: (github.event_name == 'push' && github.ref == 'refs/heads/feature/planner-alarms-calendar-sakura' && contains(github.event.head_commit.message, '[release]')) || (github.event_name == 'pull_request' && contains(github.event.pull_request.title, '[release]'))
+        if: github.event_name == 'push' && github.ref == 'refs/heads/feature/planner-alarms-calendar-sakura' && contains(github.event.head_commit.message, '[release]')
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: v0.2.0-build.${{ github.run_number }}
