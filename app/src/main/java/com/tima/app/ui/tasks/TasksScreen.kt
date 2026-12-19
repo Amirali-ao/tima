@@ -408,6 +408,7 @@ private fun TaskDialog(
     val timeValid = (startText.isBlank() || start != null) && (endText.isBlank() || end != null) &&
         PlannerTime.isValidRange(start, end) && (!alarmEnabled || alarm != null)
     val titleValid = title.isNotBlank()
+    val recommendation = remember(title, description, selectedDate, start, end, priority) { SmartPriorityEngine.recommend(PriorityInput(title, description, initial?.task?.notes.orEmpty(), selectedDate, start, end, priority)) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
