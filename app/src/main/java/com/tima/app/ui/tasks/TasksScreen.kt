@@ -49,6 +49,8 @@ import com.tima.app.data.db.CategoryEntity
 import com.tima.app.data.db.TaskWithDetails
 import com.tima.app.domain.model.CalendarType
 import com.tima.app.domain.model.Priority
+import com.tima.app.domain.priority.PriorityInput
+import com.tima.app.domain.priority.SmartPriorityEngine
 import java.time.LocalDate
 import java.time.format.TextStyle
 import java.util.Locale
@@ -195,7 +197,7 @@ fun TasksScreen(
             )
         }
         LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp), contentPadding = PaddingValues(bottom = 12.dp)) {
-            val anytime = visible.filter { it.task.startMinute == null }
+            val anytime = visible.filter { it.task.startMinute == null }.sortedWith(compareByDescending<TaskWithDetails> { SmartPriorityEngine.recommend(PriorityInput(it.task.title, it.task.description, it.task.notes, LocalDate.ofEpochDay(it.task.dateEpochDay), currentPriority = Priority.fromValue(it.task.priority), isCompleted = it.task.isCompleted)).score }.thenBy { it.task.id })
             if (anytime.isNotEmpty()) {
                 item { Text(stringResource(R.string.tasks_any_time), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 12.dp)) }
                 items(anytime, key = { "any-${it.task.id}" }) { item ->
@@ -437,9 +439,22 @@ private fun TaskDialog(
                         FilterChip(selected = category == item.id, onClick = { category = item.id }, label = { Text(item.name) })
                     }
                 }
+                Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer), modifier = Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                        Text(stringResource(R.string.smart_priority_title), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSecondaryContainer)
+                        Text(stringResource(when (recommendation.priority) {
+                            Priority.CRITICAL -> R.string.priority_critical
+                            Priority.HIGH -> R.string.priority_high
+                            Priority.MEDIUM -> R.string.priority_medium
+                            Priority.LOW -> R.string.priority_low
+                        }), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSecondaryContainer)
+                        Text(recommendation.reasons.joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSecondaryContainer)
+                        TextButton(onClick = { priority = recommendation.priority }) { Text(stringResource(R.string.smart_priority_accept)) }
+                    }
+                }
                 Text(stringResource(R.string.planner_priority), style = MaterialTheme.typography.labelMedium)
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    listOf(Priority.HIGH, Priority.MEDIUM, Priority.LOW).forEach { value ->
+                    listOf(Priority.CRITICAL, Priority.HIGH, Priority.MEDIUM, Priority.LOW).forEach { value ->
                         FilterChip(selected = priority == value, onClick = { priority = value },
                             label = { Text(stringResource(when (value) {
                                 Priority.HIGH -> R.string.priority_high
