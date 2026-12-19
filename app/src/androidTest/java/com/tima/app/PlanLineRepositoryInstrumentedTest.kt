@@ -74,4 +74,51 @@ class PlanLineRepositoryInstrumentedTest {
             database.close()
         }
     }
+    @Test
+    fun hundredLevelsAndThousandsOfNodesSurviveRestartAndRemainMutable() = runBlocking {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val name = "plan-line-deep-regression-test.db"
+        context.deleteDatabase(name)
+        var database = Room.databaseBuilder(context, TimaDatabase::class.java, name).build()
+        try {
+            var repository = PlanLineRepository(database)
+            val workspace = repository.createWorkspace("Deep goal")
+            val root = repository.observeNodes(workspace).first().single().id
+            var parent = root
+            val chain = mutableListOf<Long>()
+            repeat(100) { index ->
+                parent = repository.saveNode(null, workspace, parent, "Depth ${index + 1}")
+                chain += parent
+            }
+            repeat(2_000) { index ->
+                repository.saveNode(null, workspace, root, "Sibling $index")
+            }
+            assertEquals(2_101, repository.observeNodes(workspace).first().size)
+
+            val deepest = chain.last()
+            repository.setCompleted(deepest, true)
+            repository.saveNode(deepest, workspace, chain[48], "Edited deepest milestone")
+            assertEquals("Edited deepest milestone", database.planNodeDao().get(deepest)?.title)
+            assertTrue(runCatching {
+                repository.saveNode(chain[48], workspace, deepest, "Invalid cycle")
+            }.isFailure)
+
+            database.close()
+            database = Room.databaseBuilder(context, TimaDatabase::class.java, name).build()
+            repository = PlanLineRepository(database)
+            val restored = repository.observeNodes(workspace).first()
+            assertEquals(2_101, restored.size)
+            assertTrue(restored.any { it.id == deepest && it.isCompleted && it.title == "Edited deepest milestone" })
+
+            repository.deleteNode(deepest)
+            val afterDelete = repository.observeNodes(workspace).first()
+            assertEquals(2_100, afterDelete.size)
+            assertFalse(afterDelete.any { it.id == deepest })
+            assertTrue(afterDelete.any { it.id == chain[97] })
+        } finally {
+            database.close()
+            context.deleteDatabase(name)
+        }
+    }
+
 }
