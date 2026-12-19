@@ -298,4 +298,7 @@
     <string name="tutorial_next">Next</string>
     <string name="tutorial_get_started">Get started</string>
     <string name="tutorial_step">Step %1$d of %2$d</string>
+    <string name="priority_critical">Critical</string>
+    <string name="smart_priority_title">AI Smart Task Prioritization</string>
+    <string name="smart_priority_accept">Accept recommendation</string>
 </resources>
