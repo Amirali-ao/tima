@@ -49,6 +49,8 @@ import com.tima.app.data.db.CategoryEntity
 import com.tima.app.data.db.TaskWithDetails
 import com.tima.app.domain.model.CalendarType
 import com.tima.app.domain.model.Priority
+import com.tima.app.domain.priority.PriorityInput
+import com.tima.app.domain.priority.SmartPriorityEngine
 import java.time.LocalDate
 import java.time.format.TextStyle
 import java.util.Locale
@@ -195,7 +197,7 @@ fun TasksScreen(
             )
         }
         LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp), contentPadding = PaddingValues(bottom = 12.dp)) {
-            val anytime = visible.filter { it.task.startMinute == null }
+            val anytime = visible.filter { it.task.startMinute == null }.sortedWith(compareByDescending<TaskWithDetails> { SmartPriorityEngine.recommend(PriorityInput(it.task.title, it.task.description, it.task.notes, LocalDate.ofEpochDay(it.task.dateEpochDay), currentPriority = Priority.fromValue(it.task.priority), isCompleted = it.task.isCompleted)).score }.thenBy { it.task.id })
             if (anytime.isNotEmpty()) {
                 item { Text(stringResource(R.string.tasks_any_time), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 12.dp)) }
                 items(anytime, key = { "any-${it.task.id}" }) { item ->
@@ -205,7 +207,7 @@ fun TasksScreen(
             item {
                 Text(stringResource(R.string.tasks_active_tasks), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(top = 14.dp))
             }
-            items(all.filter { showDone || !it.task.isCompleted }, key = { "all-${it.task.id}" }) { item ->
+            items(all.filter { showDone || !it.task.isCompleted }.sortedWith(compareBy<TaskWithDetails> { if (it.task.startMinute == null) 1 else 0 }.thenBy { if (it.task.startMinute != null) it.task.dateEpochDay else 0L }.thenBy { it.task.startMinute ?: 0 }.thenByDescending { item -> if (item.task.startMinute == null && !item.task.isCompleted) SmartPriorityEngine.recommend(PriorityInput(item.task.title, item.task.description, item.task.notes, LocalDate.ofEpochDay(item.task.dateEpochDay), currentPriority = Priority.fromValue(item.task.priority))).score else 0 }.thenBy { if (it.task.startMinute == null) it.task.dateEpochDay else 0L }.thenBy { it.task.id }), key = { "all-${it.task.id}" }) { item ->
                 TaskCard(
                     item,
                     { viewModel.complete(item.task.id, !item.task.isCompleted) },
@@ -406,6 +408,7 @@ private fun TaskDialog(
     val timeValid = (startText.isBlank() || start != null) && (endText.isBlank() || end != null) &&
         PlannerTime.isValidRange(start, end) && (!alarmEnabled || alarm != null)
     val titleValid = title.isNotBlank()
+    val recommendation = remember(title, description, selectedDate, start, end, priority) { SmartPriorityEngine.recommend(PriorityInput(title, description, initial?.task?.notes.orEmpty(), selectedDate, start, end, priority)) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -437,9 +440,22 @@ private fun TaskDialog(
                         FilterChip(selected = category == item.id, onClick = { category = item.id }, label = { Text(item.name) })
                     }
                 }
+                Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer), modifier = Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                        Text(stringResource(R.string.smart_priority_title), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSecondaryContainer)
+                        Text(stringResource(when (recommendation.priority) {
+                            Priority.CRITICAL -> R.string.priority_critical
+                            Priority.HIGH -> R.string.priority_high
+                            Priority.MEDIUM -> R.string.priority_medium
+                            Priority.LOW -> R.string.priority_low
+                        }), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSecondaryContainer)
+                        Text(stringResource(when { recommendation.reasons.any { it.contains("overdue") } -> R.string.smart_reason_overdue; recommendation.reasons.any { it.contains("very soon") } -> R.string.smart_reason_soon; recommendation.reasons.any { it.contains("three days") } -> R.string.smart_reason_three_days; recommendation.reasons.any { it.contains("priority is") } -> R.string.smart_reason_existing; recommendation.reasons.any { it.contains("scheduled start") } -> R.string.smart_reason_scheduled; recommendation.reasons.any { it.contains("defined time") } -> R.string.smart_reason_window; recommendation.reasons.any { it.contains("signals") } -> R.string.smart_reason_text; else -> R.string.smart_reason_default }), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSecondaryContainer)
+                        TextButton(onClick = { priority = recommendation.priority }) { Text(stringResource(R.string.smart_priority_accept)) }
+                    }
+                }
                 Text(stringResource(R.string.planner_priority), style = MaterialTheme.typography.labelMedium)
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    listOf(Priority.HIGH, Priority.MEDIUM, Priority.LOW).forEach { value ->
+                    listOf(Priority.CRITICAL, Priority.HIGH, Priority.MEDIUM, Priority.LOW).forEach { value ->
                         FilterChip(selected = priority == value, onClick = { priority = value },
                             label = { Text(stringResource(when (value) {
                                 Priority.HIGH -> R.string.priority_high
