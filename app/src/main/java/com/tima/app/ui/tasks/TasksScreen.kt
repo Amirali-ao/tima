@@ -207,7 +207,7 @@ fun TasksScreen(
             item {
                 Text(stringResource(R.string.tasks_active_tasks), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(top = 14.dp))
             }
-            items(all.filter { showDone || !it.task.isCompleted }.sortedWith(compareBy<TaskWithDetails> { it.task.dateEpochDay }.thenBy { it.task.startMinute ?: Int.MAX_VALUE }.thenByDescending { item -> if (item.task.startMinute == null && !item.task.isCompleted) SmartPriorityEngine.recommend(PriorityInput(item.task.title, item.task.description, item.task.notes, LocalDate.ofEpochDay(item.task.dateEpochDay), currentPriority = Priority.fromValue(item.task.priority))).score else 0 }.thenBy { it.task.id }), key = { "all-${it.task.id}" }) { item ->
+            items(all.filter { showDone || !it.task.isCompleted }.sortedWith(compareBy<TaskWithDetails> { if (it.task.startMinute == null) 1 else 0 }.thenBy { if (it.task.startMinute != null) it.task.dateEpochDay else 0L }.thenBy { it.task.startMinute ?: 0 }.thenByDescending { item -> if (item.task.startMinute == null && !item.task.isCompleted) SmartPriorityEngine.recommend(PriorityInput(item.task.title, item.task.description, item.task.notes, LocalDate.ofEpochDay(item.task.dateEpochDay), currentPriority = Priority.fromValue(item.task.priority))).score else 0 }.thenBy { if (it.task.startMinute == null) it.task.dateEpochDay else 0L }.thenBy { it.task.id }), key = { "all-${it.task.id}" }) { item ->
                 TaskCard(
                     item,
                     { viewModel.complete(item.task.id, !item.task.isCompleted) },
