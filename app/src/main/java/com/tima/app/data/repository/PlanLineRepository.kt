@@ -48,9 +48,13 @@ class PlanLineRepository(private val database: TimaDatabase) {
                 val parent = nodes.get(parentId) ?: error("Parent no longer exists.")
                 require(parent.workspaceId == workspaceId) { "Parent belongs to another workspace." }
                 require(parentId != id) { "A milestone cannot be its own parent." }
+                // Validate the entire ancestor chain defensively. A pre-existing malformed
+                // cycle must not trap a move operation in an infinite loop.
                 var cursor: Long? = parentId
+                val visitedAncestors = HashSet<Long>()
                 while (cursor != null) {
                     require(cursor != id) { "Moving this milestone would create a cycle." }
+                    require(visitedAncestors.add(cursor)) { "The existing parent hierarchy contains a cycle." }
                     cursor = nodes.get(cursor)?.parentId
                 }
             }
