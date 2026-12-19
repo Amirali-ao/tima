@@ -294,4 +294,7 @@
     <string name="tutorial_next">بعدی</string>
     <string name="tutorial_get_started">شروع کنید</string>
     <string name="tutorial_step">مرحلهٔ %1$d از %2$d</string>
+    <string name="priority_critical">بحرانی</string>
+    <string name="smart_priority_title">اولویت‌بندی هوشمند کار با هوش مصنوعی</string>
+    <string name="smart_priority_accept">پذیرش پیشنهاد</string>
 </resources>
