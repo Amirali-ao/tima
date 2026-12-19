@@ -449,7 +449,7 @@ private fun TaskDialog(
                             Priority.MEDIUM -> R.string.priority_medium
                             Priority.LOW -> R.string.priority_low
                         }), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSecondaryContainer)
-                        Text(recommendation.reasons.joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSecondaryContainer)
+                        Text(stringResource(when { recommendation.reasons.any { it.contains("overdue") } -> R.string.smart_reason_overdue; recommendation.reasons.any { it.contains("very soon") } -> R.string.smart_reason_soon; recommendation.reasons.any { it.contains("three days") } -> R.string.smart_reason_three_days; recommendation.reasons.any { it.contains("priority is") } -> R.string.smart_reason_existing; recommendation.reasons.any { it.contains("scheduled start") } -> R.string.smart_reason_scheduled; recommendation.reasons.any { it.contains("defined time") } -> R.string.smart_reason_window; recommendation.reasons.any { it.contains("signals") } -> R.string.smart_reason_text; else -> R.string.smart_reason_default }), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSecondaryContainer)
                         TextButton(onClick = { priority = recommendation.priority }) { Text(stringResource(R.string.smart_priority_accept)) }
                     }
                 }
