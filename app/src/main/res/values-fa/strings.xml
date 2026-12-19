@@ -297,4 +297,12 @@
     <string name="priority_critical">بحرانی</string>
     <string name="smart_priority_title">اولویت‌بندی هوشمند کار با هوش مصنوعی</string>
     <string name="smart_priority_accept">پذیرش پیشنهاد</string>
+    <string name="smart_reason_overdue">تاریخ انجام این کار گذشته است.</string>
+    <string name="smart_reason_soon">زمان انجام این کار بسیار نزدیک است.</string>
+    <string name="smart_reason_three_days">این کار باید طی سه روز آینده انجام شود.</string>
+    <string name="smart_reason_existing">اولویت انتخاب‌شده نشان‌دهنده اهمیت کار است.</string>
+    <string name="smart_reason_scheduled">برای این کار ساعت شروع مشخص شده است.</string>
+    <string name="smart_reason_window">برای این کار بازه زمانی مشخصی تعیین شده است.</string>
+    <string name="smart_reason_text">متن کار نشان‌دهنده فوریت یا اهمیت آن است.</string>
+    <string name="smart_reason_default">مهلت فوری یا محدودیت زمانی شناسایی نشد.</string>
 </resources>
