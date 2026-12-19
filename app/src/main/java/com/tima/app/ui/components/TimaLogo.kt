@@ -65,6 +65,8 @@ fun TimaLogo(
     progress: Float = 1f,
     plate: Brush = LogoPlate,
     elevated: Boolean = true,
+    markTint: Color = Color.White,
+    accent: Color = Color(0xFF93C5FD),
 ) {
     val shape = RoundedCornerShape(size * 0.28f)
     Box(
@@ -74,6 +76,6 @@ fun TimaLogo(
             .background(plate, shape),
         contentAlignment = Alignment.Center,
     ) {
-        TimaMark(Modifier.size(size), progress = progress)
+        TimaMark(Modifier.size(size), progress = progress, tint = markTint, accent = accent)
     }
 }

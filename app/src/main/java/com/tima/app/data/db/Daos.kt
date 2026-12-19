@@ -53,6 +53,9 @@ interface TaskDao {
     @Query("SELECT * FROM tasks WHERE id = :id")
     suspend fun get(id: Long): TaskEntity?
 
+    @Query("SELECT * FROM tasks")
+    suspend fun getAll(): List<TaskEntity>
+
     @Transaction
     @Query("SELECT * FROM tasks WHERE id = :id")
     suspend fun getDetails(id: Long): TaskWithDetails?
@@ -98,6 +101,23 @@ interface TaskDao {
 
     @Query("SELECT categoryId, COUNT(*) AS count FROM tasks GROUP BY categoryId")
     fun observeCategoryCounts(): Flow<List<CategoryCount>>
+
+    @Query("""
+        SELECT COUNT(*) AS total,
+               COUNT(CASE WHEN isCompleted = 1 THEN 1 END) AS completed,
+               COUNT(CASE WHEN isCompleted = 0 THEN 1 END) AS incomplete
+        FROM tasks WHERE dateEpochDay BETWEEN :fromDay AND :toDay
+    """)
+    fun observeCounts(fromDay: Long, toDay: Long): Flow<TaskCounts>
+
+    @Query("""
+        SELECT dateEpochDay, COUNT(*) AS total,
+               COUNT(CASE WHEN isCompleted = 1 THEN 1 END) AS completed,
+               COUNT(CASE WHEN isCompleted = 0 THEN 1 END) AS incomplete
+        FROM tasks WHERE dateEpochDay BETWEEN :fromDay AND :toDay
+        GROUP BY dateEpochDay ORDER BY dateEpochDay
+    """)
+    fun observeDailyStats(fromDay: Long, toDay: Long): Flow<List<DailyTaskStats>>
 }
 
 @Dao
@@ -107,6 +127,9 @@ interface ReminderDao {
 
     @Query("DELETE FROM reminders WHERE taskId = :taskId")
     suspend fun deleteForTask(taskId: Long)
+
+    @Query("SELECT * FROM reminders WHERE taskId = :taskId ORDER BY minutesBefore DESC")
+    suspend fun getForTask(taskId: Long): List<ReminderEntity>
 }
 
 @Dao
@@ -120,14 +143,20 @@ interface AlarmDao {
     @Query("DELETE FROM alarms WHERE id = :id")
     suspend fun delete(id: Long)
 
+    @Query("SELECT * FROM alarms WHERE id = :id")
+    suspend fun get(id: Long): AlarmEntity?
+
+    @Query("SELECT * FROM alarms WHERE enabled = 1")
+    suspend fun getEnabled(): List<AlarmEntity>
+
     @Query("DELETE FROM alarms WHERE taskId = :taskId")
     suspend fun deleteForTask(taskId: Long)
 
     @Query("SELECT * FROM alarms WHERE taskId = :taskId")
     suspend fun forTask(taskId: Long): List<AlarmEntity>
 
-    @Query("UPDATE alarms SET dateEpochDay = :day WHERE taskId = :taskId")
-    suspend fun setDateForTask(taskId: Long, day: Long)
+    @Query("UPDATE alarms SET dateEpochDay = :day, label = :label WHERE taskId = :taskId")
+    suspend fun updateTaskSchedule(taskId: Long, day: Long, label: String)
 
     @Transaction
     @Query("SELECT * FROM alarms WHERE enabled = 1")
@@ -147,6 +176,15 @@ interface EventDao {
 
     @Query("DELETE FROM events WHERE id = :id")
     suspend fun delete(id: Long)
+
+    @Query("SELECT * FROM events WHERE id = :id")
+    suspend fun get(id: Long): EventEntity?
+
+    @Query("SELECT * FROM events")
+    suspend fun getAll(): List<EventEntity>
+
+    @Query("SELECT * FROM events ORDER BY dateEpochDay, COALESCE(startMinute, 100000), id")
+    fun observeAll(): Flow<List<EventEntity>>
 
     @Query("SELECT * FROM events WHERE dateEpochDay BETWEEN :from AND :to ORDER BY dateEpochDay, COALESCE(startMinute, 100000)")
     fun observeRange(from: Long, to: Long): Flow<List<EventEntity>>

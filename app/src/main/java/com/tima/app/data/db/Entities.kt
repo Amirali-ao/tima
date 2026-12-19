@@ -1,6 +1,7 @@
 package com.tima.app.data.db
 
 import androidx.room.Embedded
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
@@ -90,7 +91,7 @@ data class AlarmEntity(
     val createdAt: Long,
 )
 
-/** Calendar events and important dates (used by the calendar in Stage 3). */
+/** Planner entry: 0 = event, 1 = note, 2 = plan. */
 @Entity(tableName = "events", indices = [Index("dateEpochDay")])
 data class EventEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
@@ -100,8 +101,9 @@ data class EventEntity(
     val endDateEpochDay: Long? = null,
     val startMinute: Int? = null,
     val endMinute: Int? = null,
-    /** 0 personal, 1 important, 2 anniversary */
+    /** 0 event, 1 note, 2 plan */
     val kind: Int = 0,
+    @ColumnInfo(defaultValue = "0") val repeatsMonthly: Boolean = false,
     val repeatsYearly: Boolean = false,
     val createdAt: Long,
     val updatedAt: Long,
