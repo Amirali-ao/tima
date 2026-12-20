@@ -40,6 +40,8 @@ class SettingsViewModel(
     fun setCalendarViewMode(value: CalendarViewMode) = viewModelScope.launch { repository.setCalendarViewMode(value) }
     fun setMonthlyCalendarType(value: CalendarType) = viewModelScope.launch { repository.setMonthlyCalendarType(value) }
     fun setMonthlyCalendarViewMode(value: CalendarViewMode) = viewModelScope.launch { repository.setMonthlyCalendarViewMode(value) }
+    fun setTasksCalendarType(value: CalendarType) = viewModelScope.launch { repository.setTasksCalendarType(value) }
+    fun setRemindersCalendarType(value: CalendarType) = viewModelScope.launch { repository.setRemindersCalendarType(value) }
     fun setHasSeenTutorial(value: Boolean) = viewModelScope.launch { repository.setHasSeenTutorial(value) }
 
     companion object {
