@@ -50,6 +50,7 @@ import com.tima.app.data.db.CategoryEntity
 import com.tima.app.data.db.TaskWithDetails
 import com.tima.app.domain.model.CalendarType
 import com.tima.app.domain.model.Priority
+import com.tima.app.domain.model.TaskTextLimits
 import java.time.LocalDate
 import java.time.format.TextStyle
 import java.util.Locale
@@ -432,13 +433,13 @@ private fun TaskDialog(
         text = {
             Column(Modifier.heightIn(max = 560.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 OutlinedTextField(
-                    value = title, onValueChange = { title = it.take(1200) },
+                    value = title, onValueChange = { title = TaskTextLimits.taskName(it) },
                     label = { Text(stringResource(R.string.tasks_name)) }, singleLine = true,
                     isError = !titleValid && title.isNotEmpty(), modifier = Modifier.fillMaxWidth(),
                     supportingText = { Text("${title.length}/1200", modifier = Modifier.fillMaxWidth(), textAlign = androidx.compose.ui.text.style.TextAlign.End) },
                 )
                 OutlinedTextField(
-                    value = description, onValueChange = { description = it.take(20000) },
+                    value = description, onValueChange = { description = TaskTextLimits.description(it) },
                     label = { Text(stringResource(R.string.tasks_description)) }, minLines = 3, modifier = Modifier.fillMaxWidth(),
                     supportingText = { Text("${description.length}/20000", modifier = Modifier.fillMaxWidth(), textAlign = androidx.compose.ui.text.style.TextAlign.End) },
                 )
@@ -533,7 +534,7 @@ private fun TaskDialog(
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     OutlinedTextField(
                         value = customSubject,
-                        onValueChange = { customSubject = it.take(1200); subjectError = null },
+                        onValueChange = { customSubject = TaskTextLimits.customSubject(it); subjectError = null },
                         label = { Text(stringResource(R.string.tasks_custom_subject_name)) },
                         singleLine = true,
                         isError = subjectError != null,
