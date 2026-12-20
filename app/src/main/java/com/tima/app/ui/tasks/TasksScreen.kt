@@ -431,7 +431,10 @@ private fun TaskDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(if (initial == null) R.string.tasks_new else R.string.tasks_edit)) },
+        shape = RoundedCornerShape(26.dp),
+        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+        tonalElevation = 6.dp,
+        title = { Text(stringResource(if (initial == null) R.string.tasks_new else R.string.tasks_edit), style = MaterialTheme.typography.titleLarge) },
         text = {
             Column(Modifier.heightIn(max = 560.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 OutlinedTextField(
@@ -531,7 +534,10 @@ private fun TaskDialog(
         val duplicate = TaskTextLimits.isDuplicateSubject(normalized, categories.map { it.name })
         AlertDialog(
             onDismissRequest = { showSubjectDialog = false },
-            title = { Text(stringResource(R.string.tasks_add_custom_subject)) },
+            shape = RoundedCornerShape(24.dp),
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+            tonalElevation = 6.dp,
+            title = { Text(stringResource(R.string.tasks_add_custom_subject), style = MaterialTheme.typography.titleLarge) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     OutlinedTextField(
