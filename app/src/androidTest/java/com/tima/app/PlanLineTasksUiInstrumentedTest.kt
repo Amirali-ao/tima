@@ -6,7 +6,7 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
-import androidx.compose.ui.test.assertExists
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -57,7 +57,7 @@ class PlanLineTasksUiInstrumentedTest {
                 }
             }
 
-            composeRule.onNodeWithText("Daily timeline").assertExists()
+            composeRule.onNodeWithText("Daily timeline").assertIsDisplayed()
             composeRule.onNodeWithText("Plan Line").assertExists().performClick()
             assertTrue(openedPlanLine.get())
         } finally {
