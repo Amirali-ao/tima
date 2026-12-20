@@ -1,6 +1,7 @@
 package com.tima.app.ui.planned
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -176,9 +177,12 @@ fun MonthlyPlannerScreen(
                     val hasTasks = tasks.any { it.task.dateEpochDay == day.date.toEpochDay() }
                     val hasEntries = entries.any { day.date.toEpochDay() in it.dateEpochDay..(it.endDateEpochDay ?: it.dateEpochDay) }
                     val selected = selectedDate == day.date
+                    val today = day.date == LocalDate.now()
+                    val dayShape = RoundedCornerShape(12.dp)
                     Column(
-                        Modifier.padding(2.dp).fillMaxWidth().height(48.dp).clip(RoundedCornerShape(12.dp))
-                            .background(if (selected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent)
+                        Modifier.padding(2.dp).fillMaxWidth().height(48.dp).clip(dayShape)
+                            .then(if (today && !selected) Modifier.border(1.5.dp, MaterialTheme.colorScheme.primary, dayShape) else Modifier)
+                            .background(if (selected) MaterialTheme.colorScheme.primaryContainer else if (today) MaterialTheme.colorScheme.primary.copy(alpha = 0.12f) else Color.Transparent)
                             .clickable {
                                 selectedDate = day.date
                             },
