@@ -81,18 +81,16 @@ jobs:
           [ -n "$KEY_ALIAS" ] || MISSING_SECRETS="$MISSING_SECRETS KEY_ALIAS"
           [ -n "$KEY_PASSWORD" ] || MISSING_SECRETS="$MISSING_SECRETS KEY_PASSWORD"
 
-          SIGNING_KEY_VALID=false
-          if [ -z "$MISSING_SECRETS" ]; then
-            if echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/tima-release.jks" 2>/dev/null &&
-               [ -s "$RUNNER_TEMP/tima-release.jks" ] &&
-               keytool -list -keystore "$RUNNER_TEMP/tima-release.jks" -storepass "$KEYSTORE_PASSWORD" -alias "$KEY_ALIAS" >/dev/null 2>&1; then
-              SIGNING_KEY_VALID=true
-            else
-              MISSING_SECRETS=" configured keystore/password/alias is invalid"
-            fi
+          RELEASE_KEY_VALID=false
+          if [ -n "$MISSING_SECRETS" ]; then
+            echo "::warning::Missing production signing secrets:$MISSING_SECRETS"
+          elif echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/tima-release.jks" && [ -s "$RUNNER_TEMP/tima-release.jks" ] && keytool -list -keystore "$RUNNER_TEMP/tima-release.jks" -storepass "$KEYSTORE_PASSWORD" -alias "$KEY_ALIAS" >/dev/null 2>&1; then
+            RELEASE_KEY_VALID=true
+          else
+            echo "::warning::The configured production keystore, password, or alias is invalid."
           fi
 
-          if [ "$SIGNING_KEY_VALID" = "true" ]; then
+          if [ "$RELEASE_KEY_VALID" = "true" ]; then
             cat > keystore.properties <<PROPS
           storeFile=$RUNNER_TEMP/tima-release.jks
           storePassword=$KEYSTORE_PASSWORD
@@ -102,11 +100,11 @@ jobs:
             echo "Using the persistent release keystore from repository secrets."
           else
             if [ "$PUBLISH_RELEASE" = "true" ]; then
-              echo "::error::Cannot publish a Tima release without a valid permanent signing key:$MISSING_SECRETS"
-              echo "::error::Configure the permanent keystore, password and alias before publishing a release."
+              echo "::error::Cannot publish a Tima release without a valid permanent signing keystore and all four signing secrets."
+              echo "::error::Correct the repository signing secrets, then rerun the workflow."
               exit 1
             fi
-            echo "::warning::Production signing configuration is unavailable:$MISSING_SECRETS. Creating a CI-only debug-signed APK; this build is not eligible for publication."
+            echo "::warning::Building a CI-only APK with a temporary debug key. This APK must not be distributed as an update."
             mkdir -p ~/.android
             keytool -genkeypair -v -keystore ~/.android/debug.keystore -storepass android \
               -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 \
