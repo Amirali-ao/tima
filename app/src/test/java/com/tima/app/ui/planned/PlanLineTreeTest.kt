@@ -34,6 +34,14 @@ class PlanLineTreeTest {
     }
 
     @Test
+    fun flattensTenThousandLevelsWithoutStackOverflow() {
+        val nodes = (1L..10_001L).map { id -> node(id, if (id == 1L) null else id - 1, root = id == 1L) }
+        val result = PlanLineTree.flatten(nodes)
+        assertEquals(10_001, result.size)
+        assertEquals(10_000, result.last().depth)
+    }
+
+    @Test
     fun handlesThousandsOfNodesAndKeepsEveryNodeVisible() {
         val nodes = buildList {
             add(node(1, null, root = true))
