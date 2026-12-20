@@ -526,7 +526,7 @@ private fun TaskDialog(
     }
     if (showSubjectDialog) {
         val normalized = customSubject.trim()
-        val duplicate = categories.any { it.name.equals(normalized, ignoreCase = true) }
+        val duplicate = TaskTextLimits.isDuplicateSubject(normalized, categories.map { it.name })
         AlertDialog(
             onDismissRequest = { showSubjectDialog = false },
             title = { Text(stringResource(R.string.tasks_add_custom_subject)) },
