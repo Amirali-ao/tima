@@ -185,9 +185,10 @@ jobs:
             fi
           fi
 
-      - name: Unit tests and release build
+      - name: Unit tests and debug test APK
+        # The debug APK is only a test fixture for emulator verification; release APK creation waits until tests pass.
         # Serialize KSP/Room schema processing: all variants export to the same schema directory.
-        run: gradle test lint assembleDebug assembleRelease --max-workers=1 --stacktrace $GRADLE_VERSION_ARGS
+        run: gradle test lint assembleDebug --max-workers=1 --stacktrace $GRADLE_VERSION_ARGS
 
       - name: Android API 34 emulator integration tests
         uses: reactivecircus/android-emulator-runner@v2
@@ -209,6 +210,9 @@ jobs:
             adb shell appops set com.tima.app.debug SCHEDULE_EXACT_ALARM allow
             adb shell pm grant com.tima.app.debug android.permission.POST_NOTIFICATIONS
             gradle connectedDebugAndroidTest --max-workers=1 --stacktrace $GRADLE_VERSION_ARGS
+
+      - name: Build release APK after tests pass
+        run: gradle assembleRelease --max-workers=1 --stacktrace $GRADLE_VERSION_ARGS
 
       - name: Verify the APK is signed and installable
         env:
