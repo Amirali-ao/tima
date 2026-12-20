@@ -45,8 +45,8 @@
     <string name="settings_name_not_set">Not set</string>
     <string name="settings_language">Language</string>
     <string name="settings_theme">Theme</string>
-    <string name="settings_calendar_type">Calendar type</string>
-    <string name="settings_calendar_view">Calendar layout</string>
+    <string name="settings_calendar_type">Home calendar type</string>
+    <string name="settings_calendar_view">Home calendar layout</string>
     <string name="settings_section_other_calendars">Other calendar settings</string>
     <string name="settings_tasks_calendar">Tasks date calendar</string>
     <string name="settings_reminders_calendar">Reminders date calendar</string>
