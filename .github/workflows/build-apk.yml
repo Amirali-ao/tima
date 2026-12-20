@@ -66,49 +66,71 @@ jobs:
           echo "GRADLE_VERSION_ARGS=$ARGS" >> "$GITHUB_ENV"
           echo "Version arguments: $ARGS"
 
-      - name: Prepare signing key
+      - name: Prepare and diagnose permanent signing key
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
           PUBLISH_RELEASE: ${{ github.event_name == 'release' || (github.event_name == 'push' && github.ref == 'refs/heads/feature/planner-alarms-calendar-sakura' && contains(github.event.head_commit.message, '[release]')) }}
+        shell: bash
         run: |
-          # Report missing secret NAMES only; never print or persist secret values.
-          MISSING_SECRETS=""
-          [ -n "$KEYSTORE_BASE64" ] || MISSING_SECRETS="$MISSING_SECRETS KEYSTORE_BASE64"
-          [ -n "$KEYSTORE_PASSWORD" ] || MISSING_SECRETS="$MISSING_SECRETS KEYSTORE_PASSWORD"
-          [ -n "$KEY_ALIAS" ] || MISSING_SECRETS="$MISSING_SECRETS KEY_ALIAS"
-          [ -n "$KEY_PASSWORD" ] || MISSING_SECRETS="$MISSING_SECRETS KEY_PASSWORD"
+          set -euo pipefail
+          MISSING=""
+          for name in KEYSTORE_BASE64 KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
+            if [ -z "${!name}" ]; then MISSING="$MISSING $name"; fi
+          done
 
+          KEYSTORE="$RUNNER_TEMP/tima-release.keystore"
           RELEASE_KEY_VALID=false
-          if [ -n "$MISSING_SECRETS" ]; then
-            echo "::warning::Missing production signing secrets:$MISSING_SECRETS"
-          elif echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/tima-release.jks" && [ -s "$RUNNER_TEMP/tima-release.jks" ] && keytool -list -keystore "$RUNNER_TEMP/tima-release.jks" -storepass "$KEYSTORE_PASSWORD" -alias "$KEY_ALIAS" >/dev/null 2>&1; then
-            RELEASE_KEY_VALID=true
+          FAILURE_REASON=""
+
+          if [ -n "$MISSING" ]; then
+            FAILURE_REASON="Missing repository secret(s):$MISSING"
           else
-            echo "::warning::The configured production keystore, password, or alias is invalid."
+            # Accept raw Base64 or the common KEYSTORE_BASE64: prefixed form.
+            ENCODED="${KEYSTORE_BASE64#KEYSTORE_BASE64:}"
+            if ! printf '%s' "$ENCODED" | tr -d '[:space:]' | base64 --decode > "$KEYSTORE" 2>/dev/null; then
+              FAILURE_REASON="KEYSTORE_BASE64 is not valid Base64"
+            elif [ ! -s "$KEYSTORE" ]; then
+              FAILURE_REASON="Decoded keystore is empty"
+            elif ! keytool -list -keystore "$KEYSTORE" -storepass "$KEYSTORE_PASSWORD" >/dev/null 2>"$RUNNER_TEMP/store-check.err"; then
+              FAILURE_REASON="Keystore decoded, but KEYSTORE_PASSWORD is incorrect or the file is not a supported Java keystore"
+            elif ! keytool -list -keystore "$KEYSTORE" -storepass "$KEYSTORE_PASSWORD" -alias "$KEY_ALIAS" >/dev/null 2>"$RUNNER_TEMP/alias-check.err"; then
+              FAILURE_REASON="KEY_ALIAS does not exist in the decoded keystore (keystore password is valid)"
+            elif ! keytool -certreq -keystore "$KEYSTORE" -storepass "$KEYSTORE_PASSWORD" -keypass "$KEY_PASSWORD" -alias "$KEY_ALIAS" -file "$RUNNER_TEMP/tima-signing-check.csr" >/dev/null 2>"$RUNNER_TEMP/key-check.err"; then
+              FAILURE_REASON="Alias and keystore password are valid, but KEY_PASSWORD is incorrect or the alias is not a private-key entry"
+            else
+              RELEASE_KEY_VALID=true
+              rm -f "$RUNNER_TEMP/tima-signing-check.csr"
+              echo "Permanent signing validation passed: keystore decoded, store password accepted, alias found, and private key unlocked."
+            fi
           fi
 
           if [ "$RELEASE_KEY_VALID" = "true" ]; then
-            cat > keystore.properties <<PROPS
-          storeFile=$RUNNER_TEMP/tima-release.jks
-          storePassword=$KEYSTORE_PASSWORD
-          keyAlias=$KEY_ALIAS
-          keyPassword=$KEY_PASSWORD
-          PROPS
-            echo "Using the persistent release keystore from repository secrets."
+            {
+              printf 'storeFile=%s\n' "$KEYSTORE"
+              printf 'storePassword=%s\n' "$KEYSTORE_PASSWORD"
+              printf 'keyAlias=%s\n' "$KEY_ALIAS"
+              printf 'keyPassword=%s\n' "$KEY_PASSWORD"
+            } > keystore.properties
+            chmod 600 keystore.properties "$KEYSTORE"
+            echo "Permanent application signing identity selected."
           else
+            echo "::warning::$FAILURE_REASON"
             if [ "$PUBLISH_RELEASE" = "true" ]; then
-              echo "::error::Cannot publish a Tima release without a valid permanent signing keystore and all four signing secrets."
-              echo "::error::Correct the repository signing secrets, then rerun the workflow."
+              echo "::error::Release blocked: the existing permanent application signing identity did not validate. No replacement key will be generated."
               exit 1
             fi
-            echo "::warning::Building a CI-only APK with a temporary debug key. This APK must not be distributed as an update."
-            mkdir -p ~/.android
-            keytool -genkeypair -v -keystore ~/.android/debug.keystore -storepass android \
-              -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 \
-              -dname "CN=Android Debug,O=Android,C=US"
+            # Non-release CI builds use Android's standard debug identity only.
+            # This key is never used as, or published in place of, the permanent release identity.
+            echo "Non-release CI build: production signing unavailable; release publication remains disabled."
+            mkdir -p "$HOME/.android"
+            if [ ! -f "$HOME/.android/debug.keystore" ]; then
+              keytool -genkeypair -keystore "$HOME/.android/debug.keystore" -storepass android \
+                -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 \
+                -dname "CN=Android Debug,O=Android,C=US"
+            fi
           fi
 
       - name: Unit tests and release build
