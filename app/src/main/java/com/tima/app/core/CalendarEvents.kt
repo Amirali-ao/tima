@@ -16,16 +16,37 @@ data class CalendarDayEvent(
 )
 
 object CalendarEvents {
+    // Fixed-date international observances curated from the United Nations observance calendar.
     private val gregorian = mapOf(
         (1 to 1) to listOf(CalendarDayEvent("New Year's Day")),
+        (1 to 24) to listOf(CalendarDayEvent("International Day of Education")),
+        (2 to 11) to listOf(CalendarDayEvent("International Day of Women and Girls in Science")),
+        (2 to 21) to listOf(CalendarDayEvent("International Mother Language Day")),
         (3 to 8) to listOf(CalendarDayEvent("International Women's Day")),
+        (3 to 20) to listOf(CalendarDayEvent("International Day of Happiness")),
+        (3 to 21) to listOf(CalendarDayEvent("World Poetry Day; International Day of Forests")),
         (3 to 22) to listOf(CalendarDayEvent("World Water Day")),
+        (3 to 23) to listOf(CalendarDayEvent("World Meteorological Day")),
+        (3 to 24) to listOf(CalendarDayEvent("World Tuberculosis Day")),
+        (3 to 30) to listOf(CalendarDayEvent("International Day of Zero Waste")),
         (4 to 7) to listOf(CalendarDayEvent("World Health Day")),
         (4 to 22) to listOf(CalendarDayEvent("International Mother Earth Day")),
         (5 to 3) to listOf(CalendarDayEvent("World Press Freedom Day")),
+        (5 to 22) to listOf(CalendarDayEvent("International Day for Biological Diversity")),
         (6 to 5) to listOf(CalendarDayEvent("World Environment Day")),
+        (6 to 8) to listOf(CalendarDayEvent("World Oceans Day")),
+        (6 to 17) to listOf(CalendarDayEvent("World Day to Combat Desertification and Drought")),
+        (8 to 12) to listOf(CalendarDayEvent("International Youth Day")),
+        (9 to 8) to listOf(CalendarDayEvent("International Literacy Day")),
         (9 to 21) to listOf(CalendarDayEvent("International Day of Peace")),
+        (10 to 1) to listOf(CalendarDayEvent("International Day of Older Persons")),
+        (10 to 5) to listOf(CalendarDayEvent("World Teachers' Day")),
+        (10 to 10) to listOf(CalendarDayEvent("World Mental Health Day")),
         (10 to 24) to listOf(CalendarDayEvent("United Nations Day")),
+        (11 to 20) to listOf(CalendarDayEvent("World Children's Day")),
+        (12 to 1) to listOf(CalendarDayEvent("World AIDS Day")),
+        (12 to 3) to listOf(CalendarDayEvent("International Day of Persons with Disabilities")),
+        (12 to 5) to listOf(CalendarDayEvent("International Volunteer Day")),
         (12 to 10) to listOf(CalendarDayEvent("Human Rights Day")),
         (12 to 18) to listOf(CalendarDayEvent("International Migrants Day")),
     )
