@@ -34,8 +34,8 @@ object CalendarEvents {
     private val persian = mapOf(
         (1 to 1) to listOf(CalendarDayEvent("نوروز", isPublicHoliday = true, isCultural = true, englishTitle = "Nowruz")),
         (1 to 2) to listOf(CalendarDayEvent("نوروز", isPublicHoliday = true, isCultural = true, englishTitle = "Nowruz")),
-        (1 to 3) to listOf(CalendarDayEvent("نوروز", isPublicHoliday = true, isCultural = true)),
-        (1 to 4) to listOf(CalendarDayEvent("نوروز", isPublicHoliday = true, isCultural = true)),
+        (1 to 3) to listOf(CalendarDayEvent("نوروز", isPublicHoliday = true, isCultural = true, englishTitle = "Nowruz")),
+        (1 to 4) to listOf(CalendarDayEvent("نوروز", isPublicHoliday = true, isCultural = true, englishTitle = "Nowruz")),
         (1 to 12) to listOf(CalendarDayEvent("روز جمهوری اسلامی ایران", isPublicHoliday = true, englishTitle = "Islamic Republic Day")),
         (1 to 13) to listOf(CalendarDayEvent("روز طبیعت", isPublicHoliday = true, isCultural = true, englishTitle = "Nature Day (Sizdah Bedar)")),
         (3 to 14) to listOf(CalendarDayEvent("رحلت امام خمینی", isPublicHoliday = true, englishTitle = "Anniversary of Imam Khomeini’s passing")),
