@@ -39,6 +39,8 @@ class SettingsRepository(context: Context) {
         val CALENDAR_VIEW_MODE = stringPreferencesKey("calendar_view_mode")
         val MONTHLY_CALENDAR = stringPreferencesKey("monthly_calendar_type")
         val MONTHLY_CALENDAR_VIEW_MODE = stringPreferencesKey("monthly_calendar_view_mode")
+        val TASKS_CALENDAR = stringPreferencesKey("tasks_calendar_type")
+        val REMINDERS_CALENDAR = stringPreferencesKey("reminders_calendar_type")
         val HAS_SEEN_TUTORIAL = booleanPreferencesKey("has_seen_tutorial")
     }
 
@@ -64,6 +66,10 @@ class SettingsRepository(context: Context) {
                 monthlyCalendarViewMode = prefs[Keys.MONTHLY_CALENDAR_VIEW_MODE]?.let { value -> CalendarViewMode.entries.firstOrNull { it.name == value } }
                     ?: prefs[Keys.CALENDAR_VIEW_MODE]?.let { value -> CalendarViewMode.entries.firstOrNull { it.name == value } }
                     ?: CalendarViewMode.MONTH,
+                tasksCalendarType = prefs[Keys.TASKS_CALENDAR]?.toEnumOrNull<CalendarType>()
+                    ?: prefs[Keys.CALENDAR]?.toEnumOrNull<CalendarType>() ?: defaultCalendar,
+                remindersCalendarType = prefs[Keys.REMINDERS_CALENDAR]?.toEnumOrNull<CalendarType>()
+                    ?: prefs[Keys.CALENDAR]?.toEnumOrNull<CalendarType>() ?: defaultCalendar,
                 hasSeenTutorial = prefs[Keys.HAS_SEEN_TUTORIAL] ?: prefs.asMap().isNotEmpty(),
             )
         }
@@ -79,6 +85,8 @@ class SettingsRepository(context: Context) {
     suspend fun setCalendarViewMode(value: CalendarViewMode) = store.edit { it[Keys.CALENDAR_VIEW_MODE] = value.name }
     suspend fun setMonthlyCalendarType(type: CalendarType) = store.edit { it[Keys.MONTHLY_CALENDAR] = type.name }
     suspend fun setMonthlyCalendarViewMode(value: CalendarViewMode) = store.edit { it[Keys.MONTHLY_CALENDAR_VIEW_MODE] = value.name }
+    suspend fun setTasksCalendarType(value: CalendarType) = store.edit { it[Keys.TASKS_CALENDAR] = value.name }
+    suspend fun setRemindersCalendarType(value: CalendarType) = store.edit { it[Keys.REMINDERS_CALENDAR] = value.name }
     suspend fun setHasSeenTutorial(value: Boolean) = store.edit { it[Keys.HAS_SEEN_TUTORIAL] = value }
 
     private inline fun <reified E : Enum<E>> String?.toEnumOrNull(): E? =
