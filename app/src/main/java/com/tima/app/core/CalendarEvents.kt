@@ -33,7 +33,7 @@ object CalendarEvents {
     // Month numbers here are Solar Hijri (Farvardin = 1).
     private val persian = mapOf(
         (1 to 1) to listOf(CalendarDayEvent("نوروز", isPublicHoliday = true, isCultural = true, englishTitle = "Nowruz")),
-        (1 to 2) to listOf(CalendarDayEvent("نوروز", isPublicHoliday = true, isCultural = true)),
+        (1 to 2) to listOf(CalendarDayEvent("نوروز", isPublicHoliday = true, isCultural = true, englishTitle = "Nowruz")),
         (1 to 3) to listOf(CalendarDayEvent("نوروز", isPublicHoliday = true, isCultural = true)),
         (1 to 4) to listOf(CalendarDayEvent("نوروز", isPublicHoliday = true, isCultural = true)),
         (1 to 12) to listOf(CalendarDayEvent("روز جمهوری اسلامی ایران", isPublicHoliday = true, englishTitle = "Islamic Republic Day")),
