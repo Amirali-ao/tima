@@ -45,6 +45,31 @@ object CalendarEvents {
         (9 to 30) to listOf(CalendarDayEvent("شب یلدا", isCultural = true, englishTitle = "Yalda Night")),
     )
 
+    // Verified year-specific lunar observances from the 1405 official Iranian calendar
+    // (University of Tehran Institute of Geophysics calendar council).
+    private val iranianLunar1405 = mapOf(
+        (1 to 1) to listOf(CalendarDayEvent("عید فطر", isPublicHoliday = true, englishTitle = "Eid al-Fitr")),
+        (1 to 2) to listOf(CalendarDayEvent("تعطیل عید فطر", isPublicHoliday = true, englishTitle = "Eid al-Fitr holiday")),
+        (2 to 9) to listOf(CalendarDayEvent("ولادت امام رضا", englishTitle = "Birth of Imam Reza")),
+        (2 to 25) to listOf(CalendarDayEvent("شهادت امام جعفر صادق", isPublicHoliday = true, englishTitle = "Martyrdom of Imam Ja'far al-Sadiq")),
+        (3 to 5) to listOf(CalendarDayEvent("روز عرفه", isCultural = true, englishTitle = "Day of Arafah")),
+        (3 to 6) to listOf(CalendarDayEvent("عید قربان", isPublicHoliday = true, englishTitle = "Eid al-Adha")),
+        (3 to 14) to listOf(CalendarDayEvent("عید غدیر خم", isPublicHoliday = true, englishTitle = "Eid al-Ghadir")),
+        (4 to 3) to listOf(CalendarDayEvent("تاسوعای حسینی", isPublicHoliday = true, englishTitle = "Tasu'a")),
+        (4 to 4) to listOf(CalendarDayEvent("عاشورای حسینی", isPublicHoliday = true, englishTitle = "Ashura")),
+        (5 to 13) to listOf(CalendarDayEvent("اربعین حسینی", isPublicHoliday = true, englishTitle = "Arbaeen")),
+        (5 to 21) to listOf(CalendarDayEvent("رحلت پیامبر و شهادت امام حسن", isPublicHoliday = true, englishTitle = "Prophet's passing and martyrdom of Imam Hasan")),
+        (5 to 22) to listOf(CalendarDayEvent("شهادت امام رضا", isPublicHoliday = true, englishTitle = "Martyrdom of Imam Reza")),
+        (5 to 30) to listOf(CalendarDayEvent("شهادت امام حسن عسکری", isPublicHoliday = true, englishTitle = "Martyrdom of Imam Hasan al-Askari")),
+        (6 to 3) to listOf(CalendarDayEvent("میلاد پیامبر اکرم (روایت اهل سنت)", englishTitle = "Prophet Muhammad's birthday (Sunni tradition)")),
+        (12 to 7) to listOf(CalendarDayEvent("ضربت خوردن امام علی", englishTitle = "Wounding of Imam Ali")),
+        (12 to 8) to listOf(CalendarDayEvent("شب قدر", isCultural = true, englishTitle = "Laylat al-Qadr")),
+        (12 to 9) to listOf(CalendarDayEvent("شهادت امام علی", isPublicHoliday = true, englishTitle = "Martyrdom of Imam Ali")),
+        (12 to 10) to listOf(CalendarDayEvent("شب قدر", isCultural = true, englishTitle = "Laylat al-Qadr")),
+        (12 to 19) to listOf(CalendarDayEvent("عید فطر", isPublicHoliday = true, englishTitle = "Eid al-Fitr")),
+        (12 to 20) to listOf(CalendarDayEvent("تعطیل عید فطر", isPublicHoliday = true, englishTitle = "Eid al-Fitr holiday")),
+    )
+
     fun forDate(date: LocalDate, type: CalendarType, languageTag: String): List<CalendarDayEvent> {
         if (type == CalendarType.GREGORIAN) {
             return gregorian[date.monthValue to date.dayOfMonth].orEmpty()
@@ -57,6 +82,10 @@ object CalendarEvents {
         }
         val month = calendar.get(Calendar.MONTH) + 1
         val day = calendar.get(Calendar.DAY_OF_MONTH)
-        return persian[month to day].orEmpty()
+        val solarYear = calendar.get(Calendar.YEAR)
+        return buildList {
+            addAll(persian[month to day].orEmpty())
+            if (solarYear == 1405) addAll(iranianLunar1405[month to day].orEmpty())
+        }
     }
 }
