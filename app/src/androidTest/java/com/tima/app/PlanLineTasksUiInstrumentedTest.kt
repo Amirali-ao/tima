@@ -84,6 +84,8 @@ class PlanLineTasksUiInstrumentedTest {
             composeRule.onNodeWithText("Plan Line").assertExists()
             composeRule.onNodeWithText("Daily timeline").assertExists()
         } finally {
+            composeRule.setContent { }
+            composeRule.waitForIdle()
             database.close()
         }
     }
@@ -111,6 +113,8 @@ class PlanLineTasksUiInstrumentedTest {
             composeRule.onNodeWithContentDescription("Add custom subject").performClick()
             composeRule.onNodeWithText("Subject name").assertExists()
         } finally {
+            composeRule.setContent { }
+            composeRule.waitForIdle()
             database.close()
         }
     }
