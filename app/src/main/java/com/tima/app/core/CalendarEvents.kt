@@ -13,6 +13,7 @@ data class CalendarDayEvent(
     val isPublicHoliday: Boolean = false,
     val isCultural: Boolean = false,
     val englishTitle: String = title,
+    val persianTitle: String = title,
 )
 
 object CalendarEvents {
