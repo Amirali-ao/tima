@@ -182,7 +182,7 @@ fun MonthlyPlannerScreen(
                     val dayShape = RoundedCornerShape(12.dp)
                     Column(
                         Modifier.padding(2.dp).fillMaxWidth().height(48.dp).clip(dayShape)
-                            .then(if (today && !selected) Modifier.border(1.5.dp, MaterialTheme.colorScheme.primary, dayShape) else Modifier)
+                            .then(if (today) Modifier.border(1.5.dp, MaterialTheme.colorScheme.primary, dayShape) else Modifier)
                             .background(if (selected) MaterialTheme.colorScheme.primaryContainer else if (today) MaterialTheme.colorScheme.primary.copy(alpha = 0.12f) else Color.Transparent)
                             .clickable {
                                 selectedDate = day.date
@@ -218,7 +218,7 @@ fun MonthlyPlannerScreen(
                                 if (event.isPublicHoliday) MaterialTheme.colorScheme.error else if (event.isCultural) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.primary
                             ))
                             Column(Modifier.weight(1f)) {
-                                Text(event.title, style = MaterialTheme.typography.bodyMedium)
+                                Text(if (language.startsWith("fa")) event.title else event.englishTitle, style = MaterialTheme.typography.bodyMedium)
                                 Text(
                                     stringResource(if (event.isPublicHoliday) R.string.calendar_event_public_holiday else if (event.isCultural) R.string.calendar_event_cultural else R.string.calendar_event_observance),
                                     style = MaterialTheme.typography.labelSmall,
