@@ -26,6 +26,8 @@ interface PlanNodeDao {
     fun observeForWorkspace(workspaceId: Long): Flow<List<PlanNodeEntity>>
     @Query("SELECT * FROM plan_nodes WHERE id = :id")
     suspend fun get(id: Long): PlanNodeEntity?
+    @Query("SELECT * FROM plan_nodes WHERE workspaceId = :workspaceId")
+    suspend fun getForWorkspace(workspaceId: Long): List<PlanNodeEntity>
     @Query("SELECT COALESCE(MAX(sortOrder), -1) FROM plan_nodes WHERE workspaceId = :workspaceId AND ((parentId IS NULL AND :parentId IS NULL) OR parentId = :parentId)")
     suspend fun maxOrder(workspaceId: Long, parentId: Long?): Int
     @Insert
@@ -36,6 +38,8 @@ interface PlanNodeDao {
     suspend fun renameRoot(workspaceId: Long, title: String, now: Long)
     @Query("UPDATE plan_nodes SET isCompleted = :completed, updatedAt = :now WHERE id = :id")
     suspend fun setCompleted(id: Long, completed: Boolean, now: Long)
+    @Query("UPDATE plan_nodes SET parentId = NULL WHERE parentId = :id")
+    suspend fun detachChildren(id: Long)
     @Query("DELETE FROM plan_nodes WHERE id = :id")
     suspend fun delete(id: Long)
 }

@@ -13,6 +13,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -113,7 +115,7 @@ fun MonthlyPlannerScreen(
     val dayEntries = entries.filter { selectedDate.toEpochDay() in it.dateEpochDay..(it.endDateEpochDay ?: it.dateEpochDay) }
         .sortedWith(compareBy<EventEntity> { it.startMinute ?: -1 }.thenBy { it.title.lowercase() })
 
-    Column(modifier.fillMaxSize()) {
+    Column(modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         ScreenHeader(stringResource(R.string.screen_month))
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             FilterChip(
@@ -243,43 +245,37 @@ fun MonthlyPlannerScreen(
                 }
             }
         }
-        LazyColumn(
-            Modifier.weight(1f).fillMaxWidth().padding(horizontal = 14.dp),
+        Column(
+            Modifier.fillMaxWidth().padding(horizontal = 14.dp),
             verticalArrangement = Arrangement.spacedBy(7.dp),
         ) {
             if (dayTasks.isEmpty() && dayEntries.isEmpty()) {
-                item {
-                    Text(stringResource(R.string.planner_empty_day), modifier = Modifier.padding(16.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
+                Text(stringResource(R.string.planner_empty_day), modifier = Modifier.padding(16.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             if (dayTasks.isNotEmpty()) {
-                item {
-                    Text(
-                        stringResource(R.string.planner_day_tasks),
-                        style = MaterialTheme.typography.titleSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(start = 4.dp, top = 6.dp),
-                    )
-                }
-                items(dayTasks.size) { index ->
+                Text(
+                    stringResource(R.string.planner_day_tasks),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(start = 4.dp, top = 6.dp),
+                )
+                dayTasks.forEach { task ->
                     PlannerTaskCard(
-                        dayTasks[index],
-                        onEdit = { editingTask = dayTasks[index]; showTaskEditor = true },
-                        onToggle = { viewModel.setTaskCompleted(dayTasks[index].task.id, !dayTasks[index].task.isCompleted) },
+                        task,
+                        onEdit = { editingTask = task; showTaskEditor = true },
+                        onToggle = { viewModel.setTaskCompleted(task.task.id, !task.task.isCompleted) },
                     )
                 }
             }
             if (dayEntries.isNotEmpty()) {
-                item {
-                    Text(
-                        stringResource(R.string.planner_day_events),
-                        style = MaterialTheme.typography.titleSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(start = 4.dp, top = 8.dp),
-                    )
-                }
-                items(dayEntries.size) { index ->
-                    PlannerEntryCard(dayEntries[index], onEdit = { editing = dayEntries[index]; showEditor = true }, onDelete = { viewModel.deleteEntry(dayEntries[index].id) })
+                Text(
+                    stringResource(R.string.planner_day_events),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(start = 4.dp, top = 8.dp),
+                )
+                dayEntries.forEach { entry ->
+                    PlannerEntryCard(entry, onEdit = { editing = entry; showEditor = true }, onDelete = { viewModel.deleteEntry(entry.id) })
                 }
             }
         }

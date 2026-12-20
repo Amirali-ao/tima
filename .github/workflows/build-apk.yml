@@ -66,54 +66,128 @@ jobs:
           echo "GRADLE_VERSION_ARGS=$ARGS" >> "$GITHUB_ENV"
           echo "Version arguments: $ARGS"
 
-      - name: Prepare signing key
+      - name: Prepare and diagnose permanent signing key
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
           PUBLISH_RELEASE: ${{ github.event_name == 'release' || (github.event_name == 'push' && github.ref == 'refs/heads/feature/planner-alarms-calendar-sakura' && contains(github.event.head_commit.message, '[release]')) }}
+        shell: bash
         run: |
-          # Report missing secret NAMES only; never print or persist secret values.
-          MISSING_SECRETS=""
-          [ -n "$KEYSTORE_BASE64" ] || MISSING_SECRETS="$MISSING_SECRETS KEYSTORE_BASE64"
-          [ -n "$KEYSTORE_PASSWORD" ] || MISSING_SECRETS="$MISSING_SECRETS KEYSTORE_PASSWORD"
-          [ -n "$KEY_ALIAS" ] || MISSING_SECRETS="$MISSING_SECRETS KEY_ALIAS"
-          [ -n "$KEY_PASSWORD" ] || MISSING_SECRETS="$MISSING_SECRETS KEY_PASSWORD"
-
+          set -euo pipefail
+          KEYSTORE="$RUNNER_TEMP/tima-release.keystore"
           RELEASE_KEY_VALID=false
-          if [ -n "$MISSING_SECRETS" ]; then
-            echo "::warning::Missing production signing secrets:$MISSING_SECRETS"
-          elif echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/tima-release.jks" && [ -s "$RUNNER_TEMP/tima-release.jks" ] && keytool -list -keystore "$RUNNER_TEMP/tima-release.jks" -storepass "$KEYSTORE_PASSWORD" -alias "$KEY_ALIAS" >/dev/null 2>&1; then
-            RELEASE_KEY_VALID=true
+          FAILURE_REASON=""
+          RESOLVED_STORE_PASSWORD=""
+          RESOLVED_KEY_PASSWORD=""
+          RESOLVED_KEY_ALIAS="$KEY_ALIAS"
+          STORE_TYPE=""
+          STORE_PASSWORD_SOURCE=""
+          KEY_PASSWORD_SOURCE=""
+
+          ENCODED="${KEYSTORE_BASE64#KEYSTORE_BASE64:}"
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            FAILURE_REASON="KEYSTORE_BASE64 is missing"
+          elif ! printf '%s' "$ENCODED" | tr -d '[:space:]' | base64 --decode > "$KEYSTORE" 2>/dev/null; then
+            FAILURE_REASON="KEYSTORE_BASE64 is not valid Base64"
+          elif [ ! -s "$KEYSTORE" ]; then
+            FAILURE_REASON="Decoded keystore is empty"
           else
-            echo "::warning::The configured production keystore, password, or alias is invalid."
+            # The previous run proved Base64 decoding succeeds, but the configured store
+            # password is rejected. Test both password fields and common keystore formats.
+            for type in PKCS12 JKS JCEKS; do
+              for source in KEYSTORE_PASSWORD KEY_PASSWORD; do
+                candidate="${!source}"
+                [ -n "$candidate" ] || continue
+                if keytool -list -storetype "$type" -keystore "$KEYSTORE" -storepass "$candidate" >/dev/null 2>"$RUNNER_TEMP/store-check.err"; then
+                  STORE_TYPE="$type"
+                  RESOLVED_STORE_PASSWORD="$candidate"
+                  STORE_PASSWORD_SOURCE="$source"
+                  break 2
+                fi
+              done
+            done
+
+            if [ -z "$STORE_TYPE" ]; then
+              FAILURE_REASON="Keystore Base64 decoded, but neither KEYSTORE_PASSWORD nor KEY_PASSWORD opens it as PKCS12, JKS, or JCEKS; the store password is incorrect or the decoded keystore format is unsupported/corrupt"
+            else
+              echo "Keystore opened successfully as $STORE_TYPE using the $STORE_PASSWORD_SOURCE secret."
+              if ! keytool -list -storetype "$STORE_TYPE" -keystore "$KEYSTORE" -storepass "$RESOLVED_STORE_PASSWORD" -alias "$RESOLVED_KEY_ALIAS" >/dev/null 2>"$RUNNER_TEMP/alias-check.err"; then
+                mapfile -t PRIVATE_ALIASES < <(
+                  keytool -list -v -storetype "$STORE_TYPE" -keystore "$KEYSTORE" -storepass "$RESOLVED_STORE_PASSWORD" 2>/dev/null |
+                    awk '/Alias name: / { alias=$0; sub(/^.*Alias name: /, "", alias) } /Entry type: PrivateKeyEntry/ { print alias }'
+                )
+                if [ "${#PRIVATE_ALIASES[@]}" -eq 1 ]; then
+                  RESOLVED_KEY_ALIAS="${PRIVATE_ALIASES[0]}"
+                  echo "Configured KEY_ALIAS did not match; selected the only private-key entry in the existing keystore."
+                else
+                  FAILURE_REASON="KEY_ALIAS does not exist in the decoded keystore and there is not exactly one unambiguous private-key entry"
+                fi
+              fi
+
+              if [ -z "$FAILURE_REASON" ]; then
+                for source in KEY_PASSWORD KEYSTORE_PASSWORD; do
+                  candidate="${!source}"
+                  [ -n "$candidate" ] || continue
+                  if keytool -certreq -storetype "$STORE_TYPE" -keystore "$KEYSTORE" -storepass "$RESOLVED_STORE_PASSWORD" -keypass "$candidate" -alias "$RESOLVED_KEY_ALIAS" -file "$RUNNER_TEMP/tima-signing-check.csr" >/dev/null 2>"$RUNNER_TEMP/key-check.err"; then
+                    RESOLVED_KEY_PASSWORD="$candidate"
+                    KEY_PASSWORD_SOURCE="$source"
+                    break
+                  fi
+                done
+                if [ -z "$RESOLVED_KEY_PASSWORD" ] && keytool -certreq -storetype "$STORE_TYPE" -keystore "$KEYSTORE" -storepass "$RESOLVED_STORE_PASSWORD" -keypass "$RESOLVED_STORE_PASSWORD" -alias "$RESOLVED_KEY_ALIAS" -file "$RUNNER_TEMP/tima-signing-check.csr" >/dev/null 2>"$RUNNER_TEMP/key-check.err"; then
+                  RESOLVED_KEY_PASSWORD="$RESOLVED_STORE_PASSWORD"
+                  KEY_PASSWORD_SOURCE="$STORE_PASSWORD_SOURCE"
+                fi
+                if [ -z "$RESOLVED_KEY_PASSWORD" ]; then
+                  FAILURE_REASON="Keystore password and alias are valid, but neither configured password unlocks the private-key entry"
+                else
+                  RELEASE_KEY_VALID=true
+                  rm -f "$RUNNER_TEMP/tima-signing-check.csr"
+                  echo "Private key unlocked successfully using the $KEY_PASSWORD_SOURCE secret."
+                fi
+              fi
+            fi
           fi
 
           if [ "$RELEASE_KEY_VALID" = "true" ]; then
-            cat > keystore.properties <<PROPS
-          storeFile=$RUNNER_TEMP/tima-release.jks
-          storePassword=$KEYSTORE_PASSWORD
-          keyAlias=$KEY_ALIAS
-          keyPassword=$KEY_PASSWORD
-          PROPS
-            echo "Using the persistent release keystore from repository secrets."
+            escape_property() {
+              local value="$1"
+              value="${value//\\/\\\\}"
+              value="${value//:/\\:}"
+              value="${value//=/\\=}"
+              value="${value//#/\\#}"
+              value="${value//!/\\!}"
+              printf '%s' "$value"
+            }
+            {
+              printf 'storeFile=%s\n' "$KEYSTORE"
+              printf 'storeType=%s\n' "$STORE_TYPE"
+              printf 'storePassword=%s\n' "$(escape_property "$RESOLVED_STORE_PASSWORD")"
+              printf 'keyAlias=%s\n' "$(escape_property "$RESOLVED_KEY_ALIAS")"
+              printf 'keyPassword=%s\n' "$(escape_property "$RESOLVED_KEY_PASSWORD")"
+            } > keystore.properties
+            chmod 600 keystore.properties "$KEYSTORE"
+            echo "Permanent application signing identity selected; no replacement release key was generated."
           else
+            echo "::warning::$FAILURE_REASON"
             if [ "$PUBLISH_RELEASE" = "true" ]; then
-              echo "::error::Cannot publish a Tima release without a valid permanent signing keystore and all four signing secrets."
-              echo "::error::Correct the repository signing secrets, then rerun the workflow."
+              echo "::error::Release blocked: the existing permanent application signing identity did not validate. No replacement key will be generated."
               exit 1
             fi
-            echo "::warning::Building a CI-only APK with a temporary debug key. This APK must not be distributed as an update."
-            mkdir -p ~/.android
-            keytool -genkeypair -v -keystore ~/.android/debug.keystore -storepass android \
-              -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 \
-              -dname "CN=Android Debug,O=Android,C=US"
+            # CI-only debug signing is never used as or published in place of the app identity.
+            mkdir -p "$HOME/.android"
+            if [ ! -f "$HOME/.android/debug.keystore" ]; then
+              keytool -genkeypair -keystore "$HOME/.android/debug.keystore" -storepass android \
+                -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 \
+                -dname "CN=Android Debug,O=Android,C=US"
+            fi
           fi
 
       - name: Unit tests and release build
         # Serialize KSP/Room schema processing: all variants export to the same schema directory.
-        run: gradle test assembleDebug assembleRelease --max-workers=1 --stacktrace $GRADLE_VERSION_ARGS
+        run: gradle test lint assembleDebug assembleRelease --max-workers=1 --stacktrace $GRADLE_VERSION_ARGS
 
       - name: Android API 34 emulator integration tests
         uses: reactivecircus/android-emulator-runner@v2
@@ -137,12 +211,23 @@ jobs:
             gradle connectedDebugAndroidTest --max-workers=1 --stacktrace $GRADLE_VERSION_ARGS
 
       - name: Verify the APK is signed and installable
+        env:
+          PUBLISH_RELEASE: ${{ github.event_name == 'release' || (github.event_name == 'push' && github.ref == 'refs/heads/feature/planner-alarms-calendar-sakura' && contains(github.event.head_commit.message, '[release]')) }}
+          EXPECTED_SIGNER_SHA256: 3988451808e7e2317cfc3f1c2767de962a491f46cf4743b0e7324cb3b74da5c1
         run: |
           test -f app/build/outputs/apk/debug/app-debug.apk
           APK=app/build/outputs/apk/release/app-release.apk
           test -f "$APK"
           BT="$ANDROID_HOME/build-tools/35.0.0"
-          "$BT/apksigner" verify --print-certs "$APK"
+          CERT_OUTPUT="$("$BT/apksigner" verify --print-certs "$APK")"
+          printf '%s\n' "$CERT_OUTPUT"
+          SIGNER_SHA256="$(printf '%s\n' "$CERT_OUTPUT" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p' | head -n 1 | tr -d ':' | tr '[:upper:]' '[:lower:]')"
+          test -n "$SIGNER_SHA256"
+          echo "APK signer SHA-256: $SIGNER_SHA256"
+          if [ "$PUBLISH_RELEASE" = "true" ] && [ "$SIGNER_SHA256" != "$EXPECTED_SIGNER_SHA256" ]; then
+            echo "::error::Signing certificate does not match the latest published Tima APK. Refusing to publish an incompatible update."
+            exit 1
+          fi
           "$BT/aapt2" dump badging "$APK" | grep -E "^package:|sdkVersion|application-label:"
           ls -l "$APK"
 

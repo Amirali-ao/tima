@@ -41,6 +41,7 @@ android {
                 storePassword = keystoreProps.getProperty("storePassword")
                 keyAlias = keystoreProps.getProperty("keyAlias")
                 keyPassword = keystoreProps.getProperty("keyPassword")
+                storeType = keystoreProps.getProperty("storeType")
             }
         }
     }

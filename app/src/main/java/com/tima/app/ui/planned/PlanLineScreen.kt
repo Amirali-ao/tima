@@ -62,8 +62,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.tima.app.data.db.PlanNodeEntity
 import com.tima.app.data.db.PlanWorkspaceEntity
 
-private data class RoadmapItem(val node: PlanNodeEntity, val depth: Int)
-
 @Composable
 fun PlanLineScreen(viewModel: PlanLineViewModel) {
     val workspaces by viewModel.workspaces.collectAsStateWithLifecycle()
@@ -164,16 +162,7 @@ fun PlanLineScreen(viewModel: PlanLineViewModel) {
         }
 
         if (selectedWorkspace != null) {
-            val ordered = remember(nodes) {
-                val children = nodes.filterNot { it.isRoot }.groupBy { it.parentId }
-                val result = mutableListOf<RoadmapItem>()
-                fun visit(node: PlanNodeEntity, depth: Int) {
-                    result += RoadmapItem(node, depth)
-                    children[node.id].orEmpty().forEach { visit(it, depth + 1) }
-                }
-                nodes.firstOrNull { it.isRoot }?.let { visit(it, 0) }
-                result
-            }
+            val ordered = remember(nodes) { PlanLineTree.flatten(nodes) }
             val completedCount = nodes.count { it.isCompleted }
             Card(
                 modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
@@ -303,7 +292,7 @@ fun PlanLineScreen(viewModel: PlanLineViewModel) {
 
 @Composable
 private fun RoadmapNode(
-    item: RoadmapItem,
+    item: PlanLineItem,
     onToggle: (Boolean) -> Unit,
     onEdit: () -> Unit,
     onAddChild: () -> Unit,
@@ -311,7 +300,7 @@ private fun RoadmapNode(
 ) {
     val root = item.node.isRoot
     val connectorColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.65f)
-    Row(Modifier.fillMaxWidth().padding(start = (item.depth * 22).dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().padding(start = (item.depth.coerceAtMost(5) * 22).dp), verticalAlignment = Alignment.CenterVertically) {
         if (item.depth > 0) {
             androidx.compose.foundation.Canvas(Modifier.width(18.dp).height(56.dp)) {
                 drawLine(connectorColor, Offset(0f, 0f), Offset(0f, size.height), strokeWidth = 2.dp.toPx())
@@ -352,12 +341,7 @@ private fun NodeEditorDialog(
     var parentId by remember(node?.id, initialParentId) { mutableStateOf(initialParentId) }
     var expanded by remember { mutableStateOf(false) }
     val descendants = remember(node?.id, nodes) {
-        val result = mutableSetOf<Long>()
-        fun collect(id: Long) {
-            nodes.filter { it.parentId == id }.forEach { child -> result += child.id; collect(child.id) }
-        }
-        node?.let { collect(it.id) }
-        result
+        node?.let { PlanLineTree.descendantIds(nodes, it.id) }.orEmpty()
     }
     val options = nodes.filter { it.id != node?.id && it.id !in descendants }
     AlertDialog(
