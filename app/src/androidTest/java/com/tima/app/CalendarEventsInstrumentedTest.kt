@@ -19,7 +19,7 @@ class CalendarEventsInstrumentedTest {
     }
 
     @Test fun jalaliCalendarShowsIranianEventsWithoutGregorianCollection() {
-        val events = CalendarEvents.forDate(LocalDate.of(2026, 3, 22), CalendarType.PERSIAN, "fa")
+        val events = CalendarEvents.forDate(LocalDate.of(2026, 3, 21), CalendarType.PERSIAN, "fa")
         assertTrue(events.any { it.englishTitle == "Nowruz" })
         assertTrue(events.any { it.englishTitle == "Eid al-Fitr" })
         assertFalse(events.any { it.englishTitle == "World Water Day" })
