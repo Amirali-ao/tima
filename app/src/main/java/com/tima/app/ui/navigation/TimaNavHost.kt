@@ -140,11 +140,11 @@ fun TimaNavHost(
         composable(Routes.STATS) { ProductivityScreen(productivityViewModel) }
 
         // Routed now, implemented in the stage shown on each screen
-        composable(Routes.DAILY) { TasksScreen(tasksViewModel, settings.calendarType, onBackHome = { navController.navigate(Routes.HOME) { popUpTo(Routes.HOME) { inclusive = false }; launchSingleTop = true } }) }
+        composable(Routes.DAILY) { TasksScreen(tasksViewModel, settings.calendarType, onBackHome = { navController.navigate(Routes.HOME) { popUpTo(Routes.HOME) { inclusive = false }; launchSingleTop = true } }, onOpenPlanLine = { open(Routes.PLAN_LINE) }) }
         composable(Routes.WEEK) { PlannedScreen(R.string.screen_week, PlannedGroup.CALENDAR, onBack = back) }
         composable(Routes.YEAR) { PlannedScreen(R.string.screen_year, PlannedGroup.CALENDAR, onBack = back) }
         composable(Routes.HOLIDAYS) { PlannedScreen(R.string.screen_holidays, PlannedGroup.CALENDAR, onBack = back) }
-        composable(Routes.ADD_TASK) { TasksScreen(tasksViewModel, settings.calendarType, onBackHome = back, initiallyOpenEditor = true) }
+        composable(Routes.ADD_TASK) { TasksScreen(tasksViewModel, settings.calendarType, onBackHome = back, initiallyOpenEditor = true, onOpenPlanLine = { open(Routes.PLAN_LINE) }) }
         composable(
             Routes.EDIT_TASK_PATTERN,
             arguments = listOf(navArgument(Routes.TASK_ID_ARG) { type = NavType.LongType }),
