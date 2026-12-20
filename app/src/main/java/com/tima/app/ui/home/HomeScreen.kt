@@ -283,7 +283,7 @@ fun HomeScreen(
                     Text(stringResource(R.string.home_no_daily_items), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
-            items(selectedTasks, key = { "task-\${it.task.id}" }) { item ->
+            items(selectedTasks, key = { "task-${it.task.id}" }) { item ->
                 HomeTaskRow(item, onToggle = { tasksViewModel.complete(item.task.id, !item.task.isCompleted) }, onOpen = onOpenDaily)
             }
             items(selectedEntries, key = { "entry-\${it.id}" }) { entry -> HomeEntryRow(entry) }
