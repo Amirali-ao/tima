@@ -32,6 +32,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -472,10 +473,11 @@ private fun TaskDialog(
                 Text(stringResource(R.string.planner_priority), style = MaterialTheme.typography.labelMedium)
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     listOf(Priority.HIGH, Priority.MEDIUM, Priority.LOW).forEach { value ->
+                        val lightPriorityPalette = MaterialTheme.colorScheme.background.luminance() > 0.5f
                         val priorityColor = when (value) {
-                            Priority.HIGH -> Color(0xFFE53935)
-                            Priority.MEDIUM -> Color(0xFFF9A825)
-                            Priority.LOW -> Color(0xFF2E7D32)
+                            Priority.HIGH -> if (lightPriorityPalette) Color(0xFFC62828) else Color(0xFFFF6B6B)
+                            Priority.MEDIUM -> if (lightPriorityPalette) Color(0xFF7A5A00) else Color(0xFFFFD54F)
+                            Priority.LOW -> if (lightPriorityPalette) Color(0xFF2E7D32) else Color(0xFF66BB6A)
                             else -> MaterialTheme.colorScheme.primary
                         }
                         FilterChip(selected = priority == value, onClick = { priority = value },
