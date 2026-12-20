@@ -61,6 +61,8 @@ class PlanLineTasksUiInstrumentedTest {
             composeRule.onNodeWithText("Plan Line").assertExists().performClick()
             assertTrue(openedPlanLine.get())
         } finally {
+            composeRule.setContent { }
+            composeRule.waitForIdle()
             database.close()
         }
     }
