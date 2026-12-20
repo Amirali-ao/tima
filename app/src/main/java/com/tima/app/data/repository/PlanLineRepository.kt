@@ -8,6 +8,8 @@ import kotlinx.coroutines.flow.Flow
 
 /** Persistent workspaces and their parent/child roadmap nodes. All mutations are serialized by Room transactions. */
 class PlanLineRepository(private val database: TimaDatabase) {
+    companion object { const val MAX_HIERARCHY_DEPTH = 128 }
+
     private val workspaces = database.planWorkspaceDao()
     private val nodes = database.planNodeDao()
 
@@ -38,6 +40,7 @@ class PlanLineRepository(private val database: TimaDatabase) {
         val now = System.currentTimeMillis()
         if (id == null) {
             if (parentId != null) require(nodes.get(parentId)?.workspaceId == workspaceId) { "Parent belongs to another workspace." }
+            require(parentDepth(workspaceId, parentId) < MAX_HIERARCHY_DEPTH) { "This milestone would exceed the maximum nesting depth of $MAX_HIERARCHY_DEPTH." }
             val order = nodes.maxOrder(workspaceId, parentId) + 1
             nodes.insert(PlanNodeEntity(workspaceId = workspaceId, parentId = parentId, title = clean.take(100), sortOrder = order, createdAt = now, updatedAt = now))
         } else {
@@ -50,6 +53,7 @@ class PlanLineRepository(private val database: TimaDatabase) {
                 require(parentId != id) { "A milestone cannot be its own parent." }
                 // Validate the entire ancestor chain defensively. A pre-existing malformed
                 // cycle must not trap a move operation in an infinite loop.
+                require(parentDepth(workspaceId, parentId) < MAX_HIERARCHY_DEPTH) { "This milestone would exceed the maximum nesting depth of $MAX_HIERARCHY_DEPTH." }
                 var cursor: Long? = parentId
                 val visitedAncestors = HashSet<Long>()
                 while (cursor != null) {
@@ -61,6 +65,20 @@ class PlanLineRepository(private val database: TimaDatabase) {
             nodes.update(existing.copy(parentId = parentId, title = clean.take(100), updatedAt = now))
             id
         }
+    }
+
+    private suspend fun parentDepth(workspaceId: Long, parentId: Long?): Int {
+        var depth = 0
+        var cursor = parentId
+        val visited = HashSet<Long>()
+        while (cursor != null) {
+            require(visited.add(cursor)) { "The existing parent hierarchy contains a cycle." }
+            val parent = nodes.get(cursor) ?: error("Parent no longer exists.")
+            require(parent.workspaceId == workspaceId) { "Parent belongs to another workspace." }
+            depth++
+            cursor = parent.parentId
+        }
+        return depth
     }
 
     suspend fun setCompleted(id: Long, completed: Boolean) {
