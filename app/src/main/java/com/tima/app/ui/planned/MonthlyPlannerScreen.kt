@@ -218,7 +218,7 @@ fun MonthlyPlannerScreen(
                                 if (event.isPublicHoliday) MaterialTheme.colorScheme.error else if (event.isCultural) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.primary
                             ))
                             Column(Modifier.weight(1f)) {
-                                Text(if (language.startsWith("fa")) event.title else event.englishTitle, style = MaterialTheme.typography.bodyMedium)
+                                Text(if (language.startsWith("fa")) event.persianTitle else event.englishTitle, style = MaterialTheme.typography.bodyMedium)
                                 Text(
                                     stringResource(if (event.isPublicHoliday) R.string.calendar_event_public_holiday else if (event.isCultural) R.string.calendar_event_cultural else R.string.calendar_event_observance),
                                     style = MaterialTheme.typography.labelSmall,
