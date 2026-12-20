@@ -62,7 +62,6 @@ class PlanLineTasksUiInstrumentedTest {
             assertTrue(openedPlanLine.get())
         } finally {
             composeRule.setContent { }
-            composeRule.waitForIdle()
             database.close()
         }
     }
