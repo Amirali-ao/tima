@@ -50,15 +50,17 @@ class SettingsRepository(context: Context) {
 
     val settings: Flow<AppSettings> = store.data
         .onStart {
-            // Snapshot the legacy shared preferences once, before the first settings emission.
-            // Subsequent Home changes can no longer leak into other screens.
+            // Copy old shared settings only when the user had explicitly saved them.
+            // Fresh installs stay empty so the first-run tutorial preference is unchanged.
             store.edit { prefs ->
-                val legacyCalendar = prefs[Keys.CALENDAR] ?: defaultCalendar.name
-                val legacyLayout = prefs[Keys.CALENDAR_VIEW_MODE] ?: CalendarViewMode.WEEK.name
-                if (Keys.MONTHLY_CALENDAR !in prefs) prefs[Keys.MONTHLY_CALENDAR] = legacyCalendar
-                if (Keys.MONTHLY_CALENDAR_VIEW_MODE !in prefs) prefs[Keys.MONTHLY_CALENDAR_VIEW_MODE] = legacyLayout
-                if (Keys.TASKS_CALENDAR !in prefs) prefs[Keys.TASKS_CALENDAR] = legacyCalendar
-                if (Keys.REMINDERS_CALENDAR !in prefs) prefs[Keys.REMINDERS_CALENDAR] = legacyCalendar
+                prefs[Keys.CALENDAR]?.let { legacyCalendar ->
+                    if (Keys.MONTHLY_CALENDAR !in prefs) prefs[Keys.MONTHLY_CALENDAR] = legacyCalendar
+                    if (Keys.TASKS_CALENDAR !in prefs) prefs[Keys.TASKS_CALENDAR] = legacyCalendar
+                    if (Keys.REMINDERS_CALENDAR !in prefs) prefs[Keys.REMINDERS_CALENDAR] = legacyCalendar
+                }
+                prefs[Keys.CALENDAR_VIEW_MODE]?.let { legacyLayout ->
+                    if (Keys.MONTHLY_CALENDAR_VIEW_MODE !in prefs) prefs[Keys.MONTHLY_CALENDAR_VIEW_MODE] = legacyLayout
+                }
             }
         }
         .catch { e -> if (e is IOException) emit(emptyPreferences()) else throw e }
@@ -74,7 +76,7 @@ class SettingsRepository(context: Context) {
                 yearlyReminderLeadMinutes = (prefs[Keys.YEARLY_REMINDER_LEAD] ?: 10).coerceIn(0, 525600),
                 calendarViewMode = prefs[Keys.CALENDAR_VIEW_MODE]?.let { value -> CalendarViewMode.entries.firstOrNull { it.name == value } } ?: CalendarViewMode.WEEK,
                 monthlyCalendarType = prefs[Keys.MONTHLY_CALENDAR]?.toEnumOrNull<CalendarType>() ?: defaultCalendar,
-                monthlyCalendarViewMode = prefs[Keys.MONTHLY_CALENDAR_VIEW_MODE]?.let { value -> CalendarViewMode.entries.firstOrNull { it.name == value } } ?: CalendarViewMode.MONTH,
+                monthlyCalendarViewMode = prefs[Keys.MONTHLY_CALENDAR_VIEW_MODE]?.let { value -> CalendarViewMode.entries.firstOrNull { it.name == value } } ?: CalendarViewMode.WEEK,
                 tasksCalendarType = prefs[Keys.TASKS_CALENDAR]?.toEnumOrNull<CalendarType>() ?: defaultCalendar,
                 remindersCalendarType = prefs[Keys.REMINDERS_CALENDAR]?.toEnumOrNull<CalendarType>() ?: defaultCalendar,
                 hasSeenTutorial = prefs[Keys.HAS_SEEN_TUTORIAL] ?: prefs.asMap().isNotEmpty(),
