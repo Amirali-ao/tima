@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -413,7 +414,7 @@ private fun PlannerTaskDialog(
         tonalElevation = 6.dp,
         title = { Text(stringResource(if (initial == null) R.string.planner_new_task else R.string.planner_edit_task), style = MaterialTheme.typography.titleLarge) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.heightIn(max = 560.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(title, { title = TaskTextLimits.taskName(it) }, label = { Text(stringResource(R.string.planner_title)) }, singleLine = true,
                     supportingText = { Text("${title.length}/1200", modifier = Modifier.fillMaxWidth(), textAlign = androidx.compose.ui.text.style.TextAlign.End) })
                 OutlinedTextField(description, { description = TaskTextLimits.description(it) }, label = { Text(stringResource(R.string.planner_description)) }, minLines = 3,
