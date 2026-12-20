@@ -425,6 +425,8 @@ private fun TaskDialog(
     val alarm = PlannerTime.parseClock(alarmTime)
     val timeValid = (startText.isBlank() || start != null) && (endText.isBlank() || end != null) &&
         PlannerTime.isValidRange(start, end) && (!alarmEnabled || alarm != null)
+    val subjectEmptyMessage = stringResource(R.string.tasks_subject_empty)
+    val subjectDuplicateMessage = stringResource(R.string.tasks_subject_duplicate)
     val titleValid = title.isNotBlank()
 
     AlertDialog(
@@ -548,8 +550,8 @@ private fun TaskDialog(
             confirmButton = {
                 TextButton(onClick = {
                     when {
-                        normalized.isEmpty() -> subjectError = context.getString(R.string.tasks_subject_empty)
-                        duplicate -> subjectError = context.getString(R.string.tasks_subject_duplicate)
+                        normalized.isEmpty() -> subjectError = subjectEmptyMessage
+                        duplicate -> subjectError = subjectDuplicateMessage
                         else -> {
                             pendingSubject = normalized
                             onCreateCategory(normalized)
