@@ -235,7 +235,7 @@ fun PlanLineScreen(viewModel: PlanLineViewModel) {
     if (showWorkspaceDialog) {
         AlertDialog(
             onDismissRequest = { showWorkspaceDialog = false },
-            title = { Text(if (editingWorkspace == null) "New workspace" else "Rename workspace") },
+            title = { Text(stringResource(if (editingWorkspace == null) R.string.plan_line_new_workspace else R.string.plan_line_rename_workspace)) },
             text = { OutlinedTextField(value = workspaceDialogTitle, onValueChange = { workspaceDialogTitle = it }, label = { Text(stringResource(R.string.plan_line_main_goal)) }, singleLine = true) },
             confirmButton = {
                 TextButton(onClick = {
@@ -323,7 +323,7 @@ private fun RoadmapNode(
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f).clickable(onClick = onEdit)) {
             Text(item.node.title, style = if (root) MaterialTheme.typography.titleMedium else MaterialTheme.typography.bodyLarge, fontWeight = if (root) FontWeight.Bold else FontWeight.Medium, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            Text(if (item.node.isCompleted) "Completed" else if (root) "Main goal" else "Milestone · Level ${item.depth}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(if (item.node.isCompleted) stringResource(R.string.plan_line_completed) else if (root) stringResource(R.string.plan_line_main_goal) else stringResource(R.string.plan_line_level, item.depth), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Checkbox(checked = item.node.isCompleted, onCheckedChange = onToggle)
         IconButton(onClick = onAddChild) { Icon(Icons.Rounded.Add, contentDescription = stringResource(R.string.plan_line_add_child), tint = MaterialTheme.colorScheme.primary) }
@@ -348,7 +348,7 @@ private fun NodeEditorDialog(
     val options = nodes.filter { it.id != node?.id && it.id !in descendants }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(if (node == null) "Add milestone" else "Edit milestone") },
+        title = { Text(stringResource(if (node == null) R.string.plan_line_add_milestone else R.string.plan_line_edit_milestone)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 OutlinedTextField(value = title, onValueChange = { title = it }, label = { Text(stringResource(R.string.plan_line_milestone_name)) }, singleLine = true)
@@ -365,6 +365,6 @@ private fun NodeEditorDialog(
             }
         },
         confirmButton = { TextButton(onClick = { if (title.isNotBlank() && parentId != null) onSave(title, parentId) }) { Text(stringResource(R.string.tasks_save)) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.tasks_cancel)) } },
     )
 }
