@@ -48,8 +48,8 @@
     <string name="settings_name_not_set">تنظیم نشده</string>
     <string name="settings_language">زبان</string>
     <string name="settings_theme">پوسته</string>
-    <string name="settings_calendar_type">نوع تقویم</string>
-    <string name="settings_calendar_view">نمای تقویم</string>
+    <string name="settings_calendar_type">نوع تقویم صفحه اصلی</string>
+    <string name="settings_calendar_view">نمای تقویم صفحه اصلی</string>
     <string name="settings_section_other_calendars">تنظیمات تقویم بخش‌های دیگر</string>
     <string name="settings_tasks_calendar">تقویم تاریخ کارها</string>
     <string name="settings_reminders_calendar">تقویم تاریخ یادآورها</string>
