@@ -118,6 +118,11 @@
     <string name="alarm_vibrate">لرزش</string>
     <string name="alarm_enabled">آلارم فعال</string>
     <string name="alarm_edit">ویرایش آلارم</string>
+    <string name="calendar_events">مناسبت‌های این روز</string>
+    <string name="calendar_events_empty">برای این تاریخ مناسبت یا تعطیلی ثبت‌شده‌ای وجود ندارد.</string>
+    <string name="calendar_event_public_holiday">تعطیل رسمی</string>
+    <string name="calendar_event_observance">مناسبت بین‌المللی</string>
+    <string name="calendar_event_cultural">مناسبت فرهنگی</string>
     <string name="calendar_gregorian">میلادی</string>
     <string name="calendar_persian">شمسی</string>
     <string name="calendar_previous_month">ماه قبل</string>
