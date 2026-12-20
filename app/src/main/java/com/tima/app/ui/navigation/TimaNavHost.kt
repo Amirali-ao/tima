@@ -117,6 +117,8 @@ fun TimaNavHost(
                 onNameChange = { viewModel.setUserName(it) },
                 onCalendarTypeChange = { viewModel.setCalendarType(it) },
                 onCalendarViewModeChange = { viewModel.setCalendarViewMode(it) },
+                onTasksCalendarTypeChange = { viewModel.setTasksCalendarType(it) },
+                onRemindersCalendarTypeChange = { viewModel.setRemindersCalendarType(it) },
                 onUse24HourChange = { viewModel.setUse24Hour(it) },
                 onOpenLanguage = { open(Routes.LANGUAGE) },
                 onOpenTheme = { open(Routes.THEME) },
