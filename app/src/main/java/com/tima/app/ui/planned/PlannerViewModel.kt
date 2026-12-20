@@ -67,6 +67,10 @@ class PlannerViewModel(
             }
         }
 
+    fun addCategory(name: String, colorArgb: Int) = viewModelScope.launch {
+        tasks.createCategory(name, colorArgb)
+    }
+
     fun setTaskCompleted(id: Long, completed: Boolean) = viewModelScope.launch {
         tasks.setCompleted(id, completed)
         alarms.setTaskAlarmsEnabled(id, !completed)
