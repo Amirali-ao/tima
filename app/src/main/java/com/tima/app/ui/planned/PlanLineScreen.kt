@@ -285,9 +285,9 @@ fun PlanLineScreen(viewModel: PlanLineViewModel) {
             title = { Text(stringResource(R.string.plan_line_delete_milestone_question)) },
             text = { Text(stringResource(R.string.plan_line_delete_milestone_confirmation, node.title)) },
             confirmButton = {
-                TextButton(onClick = { viewModel.deleteNode(node.id); showDeleteNode = null }) { Text("Delete", color = MaterialTheme.colorScheme.error) }
+                TextButton(onClick = { viewModel.deleteNode(node.id); showDeleteNode = null }) { Text(stringResource(R.string.tasks_delete), color = MaterialTheme.colorScheme.error) }
             },
-            dismissButton = { TextButton(onClick = { showDeleteNode = null }) { Text("Cancel") } },
+            dismissButton = { TextButton(onClick = { showDeleteNode = null }) { Text(stringResource(R.string.tasks_cancel)) } },
         )
     }
 }
