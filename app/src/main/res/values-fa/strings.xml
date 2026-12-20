@@ -50,6 +50,9 @@
     <string name="settings_theme">پوسته</string>
     <string name="settings_calendar_type">نوع تقویم</string>
     <string name="settings_calendar_view">نمای تقویم</string>
+    <string name="settings_section_other_calendars">تنظیمات تقویم بخش‌های دیگر</string>
+    <string name="settings_tasks_calendar">تقویم تاریخ کارها</string>
+    <string name="settings_reminders_calendar">تقویم تاریخ یادآورها</string>
     <string name="settings_time_format">ساعت ۲۴ ساعته</string>
     <string name="settings_time_format_desc">نمایش ساعت به‌صورت ۱۴:۳۰ به‌جای ۲:۳۰ بعدازظهر</string>
     <string name="settings_alarm_sounds">تنظیمات زنگ هشدار</string>
