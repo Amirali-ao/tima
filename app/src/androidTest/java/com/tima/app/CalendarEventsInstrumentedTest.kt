@@ -28,4 +28,9 @@ class CalendarEventsInstrumentedTest {
         val events = CalendarEvents.forDate(LocalDate.of(2026, 6, 25), CalendarType.PERSIAN, "fa")
         assertTrue(events.any { it.englishTitle == "Ashura" && it.isPublicHoliday })
     }
+
+    @Test fun official1406LunarDatesIncludeAshura() {
+        val events = CalendarEvents.forDate(LocalDate.of(2027, 6, 15), CalendarType.PERSIAN, "fa")
+        assertTrue(events.any { it.englishTitle == "Ashura" && it.isPublicHoliday })
+    }
 }
