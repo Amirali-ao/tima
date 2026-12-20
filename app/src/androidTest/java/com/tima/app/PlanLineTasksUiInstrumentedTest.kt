@@ -2,9 +2,14 @@ package com.tima.app
 
 import android.content.Context
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.test.assertExists
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
@@ -55,6 +60,55 @@ class PlanLineTasksUiInstrumentedTest {
             composeRule.onNodeWithText("Daily timeline").assertExists()
             composeRule.onNodeWithText("Plan Line").assertExists().performClick()
             assertTrue(openedPlanLine.get())
+        } finally {
+            database.close()
+        }
+    }
+
+    @Test fun tasksScreenRendersInDarkThemeAndRtlLayout() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val database = Room.inMemoryDatabaseBuilder(context, TimaDatabase::class.java)
+            .allowMainThreadQueries().build()
+        try {
+            val taskRepository = TaskRepository(database, ReminderScheduler(context))
+            runBlocking { taskRepository.ensureDefaultCategories() }
+            val viewModel = TasksViewModel(taskRepository, AlarmRepository(database, AlarmScheduler(context)))
+            composeRule.setContent {
+                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                    MaterialTheme(colorScheme = darkColorScheme()) {
+                        TasksScreen(viewModel, CalendarType.PERSIAN, onBackHome = {}, onOpenPlanLine = {})
+                    }
+                }
+            }
+            composeRule.onNodeWithText("Plan Line").assertExists()
+            composeRule.onNodeWithText("Daily timeline").assertExists()
+        } finally {
+            database.close()
+        }
+    }
+
+    @Test fun newTaskDialogShowsLiveLimitsAndCustomSubjectEntry() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val database = Room.inMemoryDatabaseBuilder(context, TimaDatabase::class.java)
+            .allowMainThreadQueries().build()
+        try {
+            val taskRepository = TaskRepository(database, ReminderScheduler(context))
+            runBlocking { taskRepository.ensureDefaultCategories() }
+            val viewModel = TasksViewModel(taskRepository, AlarmRepository(database, AlarmScheduler(context)))
+            composeRule.setContent {
+                MaterialTheme {
+                    TasksScreen(
+                        viewModel = viewModel,
+                        calendarType = CalendarType.GREGORIAN,
+                        initiallyOpenEditor = true,
+                        onOpenPlanLine = {},
+                    )
+                }
+            }
+            composeRule.onNodeWithText("0/1200").assertExists()
+            composeRule.onNodeWithText("0/20000").assertExists()
+            composeRule.onNodeWithContentDescription("Add custom subject").performClick()
+            composeRule.onNodeWithText("Subject name").assertExists()
         } finally {
             database.close()
         }
