@@ -263,6 +263,7 @@ fun TasksScreen(
                 editing = null
                 presetStartMinute = null
             },
+            onCreateCategory = { name -> viewModel.addCategory(name, 0xFF2563EB.toInt()) },
             onDelete = {
                 editing?.let { viewModel.delete(it.task.id) }
                 editor = false
@@ -381,11 +382,24 @@ private fun TaskDialog(
     language: String,
     onDismiss: () -> Unit,
     onSave: (String, String, LocalDate, Int?, Int?, Priority, Long?, Boolean, Boolean, Int?, String) -> Unit,
+    onCreateCategory: (String) -> Unit,
     onDelete: () -> Unit,
 ) {
     var title by remember(initial) { mutableStateOf(initial?.task?.title.orEmpty()) }
     var description by remember(initial) { mutableStateOf(initial?.task?.description.orEmpty()) }
     var category by remember(initial) { mutableStateOf(initial?.task?.categoryId) }
+    var showSubjectDialog by remember { mutableStateOf(false) }
+    var customSubject by remember { mutableStateOf("") }
+    var pendingSubject by remember { mutableStateOf<String?>(null) }
+    var subjectError by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(categories, pendingSubject) {
+        pendingSubject?.let { name ->
+            categories.firstOrNull { it.name.equals(name, ignoreCase = true) && it.defaultKey == null }?.let { created ->
+                category = created.id
+                pendingSubject = null
+            }
+        }
+    }
     var priority by remember(initial) { mutableStateOf(Priority.fromValue(initial?.task?.priority ?: Priority.MEDIUM.value)) }
     var selectedDate by remember(initial, initialDate) {
         mutableStateOf(initial?.task?.dateEpochDay?.let(LocalDate::ofEpochDay) ?: initialDate)
@@ -438,9 +452,14 @@ private fun TaskDialog(
                     OutlinedTextField(endText, { endText = it.take(5) }, label = { Text(stringResource(R.string.tasks_end_time)) }, placeholder = { Text("10:00") }, singleLine = true, modifier = Modifier.weight(1f))
                 }
                 if (!timeValid) Text(stringResource(R.string.tasks_invalid_time), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
-                Text(stringResource(R.string.planner_category), style = MaterialTheme.typography.labelMedium)
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(R.string.planner_category), style = MaterialTheme.typography.labelMedium, modifier = Modifier.weight(1f))
+                    FilledTonalIconButton(onClick = { customSubject = ""; subjectError = null; showSubjectDialog = true }) {
+                        Icon(Icons.Rounded.Add, contentDescription = stringResource(R.string.tasks_add_custom_subject))
+                    }
+                }
                 Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    categories.forEach { item ->
+                    categories.filterNot { it.defaultKey == "other" }.forEach { item ->
                         FilterChip(selected = category == item.id, onClick = { category = item.id }, label = { Text(item.name) })
                     }
                 }
@@ -503,6 +522,42 @@ private fun TaskDialog(
             selectedDate = it
             showCalendar = false
         })
+    }
+    if (showSubjectDialog) {
+        val normalized = customSubject.trim()
+        val duplicate = categories.any { it.name.equals(normalized, ignoreCase = true) }
+        AlertDialog(
+            onDismissRequest = { showSubjectDialog = false },
+            title = { Text(stringResource(R.string.tasks_add_custom_subject)) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    OutlinedTextField(
+                        value = customSubject,
+                        onValueChange = { customSubject = it.take(1200); subjectError = null },
+                        label = { Text(stringResource(R.string.tasks_custom_subject_name)) },
+                        singleLine = true,
+                        isError = subjectError != null,
+                        supportingText = { Text("${customSubject.length}/1200", modifier = Modifier.fillMaxWidth(), textAlign = androidx.compose.ui.text.style.TextAlign.End) },
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    if (subjectError != null) Text(subjectError.orEmpty(), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    when {
+                        normalized.isEmpty() -> subjectError = "Enter a subject name."
+                        duplicate -> subjectError = "This subject already exists."
+                        else -> {
+                            pendingSubject = normalized
+                            onCreateCategory(normalized)
+                            showSubjectDialog = false
+                        }
+                    }
+                }, enabled = normalized.isNotEmpty() && !duplicate) { Text(stringResource(R.string.tasks_save)) }
+            },
+            dismissButton = { TextButton(onClick = { showSubjectDialog = false }) { Text(stringResource(R.string.tasks_cancel)) } },
+        )
     }
 }
 
