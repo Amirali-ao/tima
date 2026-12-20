@@ -21,6 +21,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import kotlinx.coroutines.runBlocking
 import java.util.concurrent.atomic.AtomicBoolean
 
 @RunWith(AndroidJUnit4::class)
@@ -35,6 +36,7 @@ class PlanLineTasksUiInstrumentedTest {
             .build()
         try {
             val taskRepository = TaskRepository(database, ReminderScheduler(context))
+            runBlocking { taskRepository.ensureDefaultCategories() }
             val alarmRepository = AlarmRepository(database, AlarmScheduler(context))
             val viewModel = TasksViewModel(taskRepository, alarmRepository)
             val openedPlanLine = AtomicBoolean(false)
@@ -50,7 +52,7 @@ class PlanLineTasksUiInstrumentedTest {
                 }
             }
 
-            composeRule.onNodeWithText("Daily Timeline").assertExists()
+            composeRule.onNodeWithText("Daily timeline").assertExists()
             composeRule.onNodeWithText("Plan Line").assertExists().performClick()
             assertTrue(openedPlanLine.get())
         } finally {
