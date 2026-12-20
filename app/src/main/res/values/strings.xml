@@ -249,6 +249,8 @@
     <string name="tasks_add">Add task</string>
     <string name="tasks_new">New task</string>
     <string name="tasks_edit">Edit task</string>
+    <string name="tasks_add_custom_subject">Add custom subject</string>
+    <string name="tasks_custom_subject_name">Subject name</string>
     <string name="tasks_name">Task name</string>
     <string name="tasks_description">Description</string>
     <string name="tasks_start_time">Start (HH:mm)</string>
