@@ -23,7 +23,7 @@ data class AppSettings(
     val calendarViewMode: CalendarViewMode = CalendarViewMode.WEEK,
     // Independent preferences for Monthly Calendar; legacy calendar settings remain Home-only.
     val monthlyCalendarType: CalendarType = CalendarType.GREGORIAN,
-    val monthlyCalendarViewMode: CalendarViewMode = CalendarViewMode.MONTH,
+    val monthlyCalendarViewMode: CalendarViewMode = CalendarViewMode.WEEK,
     val tasksCalendarType: CalendarType = CalendarType.GREGORIAN,
     val remindersCalendarType: CalendarType = CalendarType.GREGORIAN,
     val hasSeenTutorial: Boolean = false,
