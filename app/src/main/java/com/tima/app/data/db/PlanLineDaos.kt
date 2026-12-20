@@ -26,6 +26,8 @@ interface PlanNodeDao {
     fun observeForWorkspace(workspaceId: Long): Flow<List<PlanNodeEntity>>
     @Query("SELECT * FROM plan_nodes WHERE id = :id")
     suspend fun get(id: Long): PlanNodeEntity?
+    @Query("SELECT * FROM plan_nodes WHERE workspaceId = :workspaceId")
+    suspend fun getForWorkspace(workspaceId: Long): List<PlanNodeEntity>
     @Query("SELECT COALESCE(MAX(sortOrder), -1) FROM plan_nodes WHERE workspaceId = :workspaceId AND ((parentId IS NULL AND :parentId IS NULL) OR parentId = :parentId)")
     suspend fun maxOrder(workspaceId: Long, parentId: Long?): Int
     @Insert
