@@ -14,6 +14,7 @@ class CalendarEventsInstrumentedTest {
     @Test fun gregorianCalendarShowsGlobalObservancesOnly() {
         val events = CalendarEvents.forDate(LocalDate.of(2026, 3, 22), CalendarType.GREGORIAN, "en")
         assertTrue(events.any { it.englishTitle == "World Water Day" })
+        assertTrue(events.any { it.persianTitle == "روز جهانی آب" })
         assertFalse(events.any { it.englishTitle.contains("Nowruz") })
     }
 
