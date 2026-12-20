@@ -55,6 +55,28 @@ class PlanLineRepositoryInstrumentedTest {
     }
 
     @Test
+    fun hierarchyDepthIsBoundedWithoutLosingExistingNodes() = runBlocking {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val database = Room.inMemoryDatabaseBuilder(context, TimaDatabase::class.java).build()
+        try {
+            val repository = PlanLineRepository(database)
+            val workspace = repository.createWorkspace("Depth guard")
+            var parent = repository.observeNodes(workspace).first().single().id
+            repeat(PlanLineRepository.MAX_HIERARCHY_DEPTH) { index ->
+                parent = repository.saveNode(null, workspace, parent, "Level ${index + 1}")
+            }
+            val before = repository.observeNodes(workspace).first()
+            assertEquals(PlanLineRepository.MAX_HIERARCHY_DEPTH + 1, before.size)
+            assertTrue(runCatching {
+                repository.saveNode(null, workspace, parent, "Beyond safe depth")
+            }.isFailure)
+            assertEquals(before.size, repository.observeNodes(workspace).first().size)
+        } finally {
+            database.close()
+        }
+    }
+
+    @Test
     fun movingNodesRejectsCyclesAndDeletingParentRemovesItsSubtree() = runBlocking {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val database = Room.inMemoryDatabaseBuilder(context, TimaDatabase::class.java).build()
