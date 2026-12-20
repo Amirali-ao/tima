@@ -77,6 +77,36 @@ class PlanLineRepositoryInstrumentedTest {
     }
 
     @Test
+    fun deletingLegacyHierarchyBeyondSqliteCascadeLimitIsSafe() = runBlocking {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val database = Room.inMemoryDatabaseBuilder(context, TimaDatabase::class.java).build()
+        try {
+            val repository = PlanLineRepository(database)
+            val workspace = repository.createWorkspace("Legacy deep tree")
+            val root = repository.observeNodes(workspace).first().single()
+            var parent = root.id
+            var firstChild = 0L
+            repeat(1_100) { index ->
+                val id = database.planNodeDao().insert(
+                    com.tima.app.data.db.PlanNodeEntity(
+                        workspaceId = workspace,
+                        parentId = parent,
+                        title = "Legacy level " + (index + 1),
+                        createdAt = index.toLong(),
+                        updatedAt = index.toLong(),
+                    ),
+                )
+                if (index == 0) firstChild = id
+                parent = id
+            }
+            repository.deleteNode(firstChild)
+            assertEquals(listOf(root.id), database.planNodeDao().getForWorkspace(workspace).map { it.id })
+        } finally {
+            database.close()
+        }
+    }
+
+    @Test
     fun movingNodesRejectsCyclesAndDeletingParentRemovesItsSubtree() = runBlocking {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val database = Room.inMemoryDatabaseBuilder(context, TimaDatabase::class.java).build()
