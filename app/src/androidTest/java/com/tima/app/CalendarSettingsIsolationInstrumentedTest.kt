@@ -21,11 +21,15 @@ class CalendarSettingsIsolationInstrumentedTest {
         repository.setCalendarViewMode(CalendarViewMode.WEEK)
         repository.setMonthlyCalendarType(CalendarType.GREGORIAN)
         repository.setMonthlyCalendarViewMode(CalendarViewMode.MONTH)
+        repository.setTasksCalendarType(CalendarType.GREGORIAN)
+        repository.setRemindersCalendarType(CalendarType.PERSIAN)
 
         val settings = repository.settings.first()
         assertEquals(CalendarType.PERSIAN, settings.calendarType)
         assertEquals(CalendarViewMode.WEEK, settings.calendarViewMode)
         assertEquals(CalendarType.GREGORIAN, settings.monthlyCalendarType)
         assertEquals(CalendarViewMode.MONTH, settings.monthlyCalendarViewMode)
+        assertEquals(CalendarType.GREGORIAN, settings.tasksCalendarType)
+        assertEquals(CalendarType.PERSIAN, settings.remindersCalendarType)
     }
 }
