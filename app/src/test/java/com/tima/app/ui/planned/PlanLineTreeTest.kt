@@ -5,6 +5,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
+// Release regression coverage: hierarchy traversal must remain iterative at extreme depth.
 class PlanLineTreeTest {
     private fun node(
         id: Long,
