@@ -21,6 +21,9 @@ data class AppSettings(
     val monthlyReminderLeadMinutes: Int = 10,
     val yearlyReminderLeadMinutes: Int = 10,
     val calendarViewMode: CalendarViewMode = CalendarViewMode.WEEK,
+    // Independent preferences for Monthly Calendar; legacy calendar settings remain Home-only.
+    val monthlyCalendarType: CalendarType = CalendarType.GREGORIAN,
+    val monthlyCalendarViewMode: CalendarViewMode = CalendarViewMode.MONTH,
     val hasSeenTutorial: Boolean = false,
 )
 
