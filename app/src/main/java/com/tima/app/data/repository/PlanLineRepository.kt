@@ -62,9 +62,27 @@ class PlanLineRepository(private val database: TimaDatabase) {
                     cursor = nodes.get(cursor)?.parentId
                 }
             }
+            val resultingDepth = parentDepth(workspaceId, parentId) + 1 + subtreeHeight(workspaceId, id)
+            require(resultingDepth <= MAX_HIERARCHY_DEPTH) { "Moving this milestone would exceed the maximum nesting depth of $MAX_HIERARCHY_DEPTH." }
             nodes.update(existing.copy(parentId = parentId, title = clean.take(100), updatedAt = now))
             id
         }
+    }
+
+    private suspend fun subtreeHeight(workspaceId: Long, rootId: Long): Int {
+        val workspaceNodes = nodes.getForWorkspace(workspaceId)
+        val children = workspaceNodes.groupBy { it.parentId }
+        var maximum = 0
+        val visited = HashSet<Long>()
+        val stack = ArrayDeque<Pair<Long, Int>>()
+        stack.addLast(rootId to 0)
+        while (stack.isNotEmpty()) {
+            val (id, depth) = stack.removeLast()
+            require(visited.add(id)) { "The existing child hierarchy contains a cycle." }
+            maximum = maxOf(maximum, depth)
+            children[id].orEmpty().forEach { child -> stack.addLast(child.id to depth + 1) }
+        }
+        return maximum
     }
 
     private suspend fun parentDepth(workspaceId: Long, parentId: Long?): Int {
