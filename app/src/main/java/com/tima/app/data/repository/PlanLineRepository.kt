@@ -31,7 +31,12 @@ class PlanLineRepository(private val database: TimaDatabase) {
         nodes.renameRoot(id, clean.take(100), System.currentTimeMillis())
     }
 
-    suspend fun deleteWorkspace(id: Long) = workspaces.delete(id)
+    suspend fun deleteWorkspace(id: Long) = database.withTransaction {
+        val workspaceNodes = nodes.getForWorkspace(id)
+        workspaceNodes.forEach { nodes.detachChildren(it.id) }
+        workspaceNodes.forEach { nodes.delete(it.id) }
+        workspaces.delete(id)
+    }
 
     suspend fun saveNode(id: Long?, workspaceId: Long, parentId: Long?, title: String): Long = database.withTransaction {
         val clean = title.trim()
@@ -40,7 +45,7 @@ class PlanLineRepository(private val database: TimaDatabase) {
         val now = System.currentTimeMillis()
         if (id == null) {
             if (parentId != null) require(nodes.get(parentId)?.workspaceId == workspaceId) { "Parent belongs to another workspace." }
-            require(parentDepth(workspaceId, parentId) < MAX_HIERARCHY_DEPTH) { "This milestone would exceed the maximum nesting depth of $MAX_HIERARCHY_DEPTH." }
+            require(parentDepth(workspaceId, parentId) <= MAX_HIERARCHY_DEPTH) { "This milestone would exceed the maximum nesting depth of $MAX_HIERARCHY_DEPTH." }
             val order = nodes.maxOrder(workspaceId, parentId) + 1
             nodes.insert(PlanNodeEntity(workspaceId = workspaceId, parentId = parentId, title = clean.take(100), sortOrder = order, createdAt = now, updatedAt = now))
         } else {
@@ -53,7 +58,7 @@ class PlanLineRepository(private val database: TimaDatabase) {
                 require(parentId != id) { "A milestone cannot be its own parent." }
                 // Validate the entire ancestor chain defensively. A pre-existing malformed
                 // cycle must not trap a move operation in an infinite loop.
-                require(parentDepth(workspaceId, parentId) < MAX_HIERARCHY_DEPTH) { "This milestone would exceed the maximum nesting depth of $MAX_HIERARCHY_DEPTH." }
+                require(parentDepth(workspaceId, parentId) <= MAX_HIERARCHY_DEPTH) { "This milestone would exceed the maximum nesting depth of $MAX_HIERARCHY_DEPTH." }
                 var cursor: Long? = parentId
                 val visitedAncestors = HashSet<Long>()
                 while (cursor != null) {
@@ -62,7 +67,7 @@ class PlanLineRepository(private val database: TimaDatabase) {
                     cursor = nodes.get(cursor)?.parentId
                 }
             }
-            val resultingDepth = parentDepth(workspaceId, parentId) + 1 + subtreeHeight(workspaceId, id)
+            val resultingDepth = parentDepth(workspaceId, parentId) + subtreeHeight(workspaceId, id)
             require(resultingDepth <= MAX_HIERARCHY_DEPTH) { "Moving this milestone would exceed the maximum nesting depth of $MAX_HIERARCHY_DEPTH." }
             nodes.update(existing.copy(parentId = parentId, title = clean.take(100), updatedAt = now))
             id
@@ -103,9 +108,23 @@ class PlanLineRepository(private val database: TimaDatabase) {
         nodes.setCompleted(id, completed, System.currentTimeMillis())
     }
 
+    private suspend fun subtreeIds(workspaceId: Long, rootId: Long): List<Long> {
+        val children = nodes.getForWorkspace(workspaceId).groupBy { it.parentId }
+        val visited = LinkedHashSet<Long>()
+        val stack = ArrayDeque<Long>()
+        stack.addLast(rootId)
+        while (stack.isNotEmpty()) {
+            val current = stack.removeLast()
+            if (visited.add(current)) children[current].orEmpty().forEach { stack.addLast(it.id) }
+        }
+        return visited.toList()
+    }
+
     suspend fun deleteNode(id: Long) = database.withTransaction {
         val node = nodes.get(id) ?: return@withTransaction
         require(!node.isRoot) { "The main goal cannot be deleted independently." }
-        nodes.delete(id)
+        val subtree = subtreeIds(node.workspaceId, id)
+        subtree.forEach { nodes.detachChildren(it) }
+        subtree.forEach { nodes.delete(it) }
     }
 }
