@@ -1,0 +1,60 @@
+package com.tima.app
+
+import android.content.Context
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.test.assertExists
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.room.Room
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.tima.app.data.db.TimaDatabase
+import com.tima.app.data.repository.AlarmRepository
+import com.tima.app.data.repository.TaskRepository
+import com.tima.app.domain.model.CalendarType
+import com.tima.app.platform.AlarmScheduler
+import com.tima.app.platform.ReminderScheduler
+import com.tima.app.ui.tasks.TasksScreen
+import com.tima.app.ui.tasks.TasksViewModel
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import java.util.concurrent.atomic.AtomicBoolean
+
+@RunWith(AndroidJUnit4::class)
+class PlanLineTasksUiInstrumentedTest {
+    @get:Rule
+    val composeRule = createAndroidComposeRule<MainActivity>()
+
+    @Test fun planLineButtonIsVisibleAboveDailyTimelineAndOpensFullSection() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val database = Room.inMemoryDatabaseBuilder(context, TimaDatabase::class.java)
+            .allowMainThreadQueries()
+            .build()
+        try {
+            val taskRepository = TaskRepository(database, ReminderScheduler(context))
+            val alarmRepository = AlarmRepository(database, AlarmScheduler(context))
+            val viewModel = TasksViewModel(taskRepository, alarmRepository)
+            val openedPlanLine = AtomicBoolean(false)
+
+            composeRule.setContent {
+                MaterialTheme {
+                    TasksScreen(
+                        viewModel = viewModel,
+                        calendarType = CalendarType.GREGORIAN,
+                        onBackHome = {},
+                        onOpenPlanLine = { openedPlanLine.set(true) },
+                    )
+                }
+            }
+
+            composeRule.onNodeWithText("Daily Timeline").assertExists()
+            composeRule.onNodeWithText("Plan Line").assertExists().performClick()
+            assertTrue(openedPlanLine.get())
+        } finally {
+            database.close()
+        }
+    }
+}
