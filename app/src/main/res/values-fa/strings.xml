@@ -252,6 +252,8 @@
     <string name="tasks_edit">ویرایش کار</string>
     <string name="tasks_add_custom_subject">افزودن موضوع دلخواه</string>
     <string name="tasks_custom_subject_name">نام موضوع</string>
+    <string name="tasks_subject_empty">نام موضوع را وارد کنید.</string>
+    <string name="tasks_subject_duplicate">این موضوع قبلاً وجود دارد.</string>
     <string name="tasks_name">عنوان کار</string>
     <string name="tasks_description">توضیحات</string>
     <string name="tasks_start_time">شروع (HH:mm)</string>
