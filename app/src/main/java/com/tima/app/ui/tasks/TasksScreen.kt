@@ -542,20 +542,21 @@ private fun TaskDialog(
                         modifier = Modifier.fillMaxWidth(),
                     )
                     if (subjectError != null) Text(subjectError.orEmpty(), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                    else if (duplicate) Text(stringResource(R.string.tasks_subject_duplicate), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
                 }
             },
             confirmButton = {
                 TextButton(onClick = {
                     when {
-                        normalized.isEmpty() -> subjectError = "Enter a subject name."
-                        duplicate -> subjectError = "This subject already exists."
+                        normalized.isEmpty() -> subjectError = context.getString(R.string.tasks_subject_empty)
+                        duplicate -> subjectError = context.getString(R.string.tasks_subject_duplicate)
                         else -> {
                             pendingSubject = normalized
                             onCreateCategory(normalized)
                             showSubjectDialog = false
                         }
                     }
-                }, enabled = normalized.isNotEmpty() && !duplicate) { Text(stringResource(R.string.tasks_save)) }
+                }) { Text(stringResource(R.string.tasks_save)) }
             },
             dismissButton = { TextButton(onClick = { showSubjectDialog = false }) { Text(stringResource(R.string.tasks_cancel)) } },
         )
