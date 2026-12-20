@@ -19,6 +19,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.AccountTree
 import androidx.compose.material.icons.rounded.Alarm
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.CheckCircle
@@ -59,6 +60,7 @@ fun TasksScreen(
     calendarType: CalendarType,
     onBackHome: () -> Unit = {},
     initiallyOpenEditor: Boolean = false,
+    onOpenPlanLine: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -172,6 +174,11 @@ fun TasksScreen(
                     }) { Text(stringResource(R.string.alarm_allow_notifications)) }
                 }
             }
+        }
+        OutlinedButton(onClick = onOpenPlanLine, modifier = Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 8.dp)) {
+            Icon(Icons.Rounded.AccountTree, contentDescription = null)
+            Spacer(Modifier.width(8.dp))
+            Text(stringResource(R.string.nav_plan_line))
         }
         Row(Modifier.fillMaxWidth().padding(top = 6.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(R.string.tasks_timeline), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
@@ -411,13 +418,15 @@ private fun TaskDialog(
         text = {
             Column(Modifier.heightIn(max = 560.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 OutlinedTextField(
-                    value = title, onValueChange = { title = it.take(80) },
+                    value = title, onValueChange = { title = it.take(1200) },
                     label = { Text(stringResource(R.string.tasks_name)) }, singleLine = true,
                     isError = !titleValid && title.isNotEmpty(), modifier = Modifier.fillMaxWidth(),
+                    supportingText = { Text("${title.length}/1200", modifier = Modifier.fillMaxWidth(), textAlign = androidx.compose.ui.text.style.TextAlign.End) },
                 )
                 OutlinedTextField(
-                    value = description, onValueChange = { description = it.take(500) },
-                    label = { Text(stringResource(R.string.tasks_description)) }, minLines = 2, modifier = Modifier.fillMaxWidth(),
+                    value = description, onValueChange = { description = it.take(20000) },
+                    label = { Text(stringResource(R.string.tasks_description)) }, minLines = 3, modifier = Modifier.fillMaxWidth(),
+                    supportingText = { Text("${description.length}/20000", modifier = Modifier.fillMaxWidth(), textAlign = androidx.compose.ui.text.style.TextAlign.End) },
                 )
                 OutlinedButton(onClick = { showCalendar = true }, modifier = Modifier.fillMaxWidth()) {
                     Icon(Icons.Rounded.CalendarMonth, contentDescription = null)
@@ -438,7 +447,18 @@ private fun TaskDialog(
                 Text(stringResource(R.string.planner_priority), style = MaterialTheme.typography.labelMedium)
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     listOf(Priority.HIGH, Priority.MEDIUM, Priority.LOW).forEach { value ->
+                        val priorityColor = when (value) {
+                            Priority.HIGH -> Color(0xFFE53935)
+                            Priority.MEDIUM -> Color(0xFFF9A825)
+                            Priority.LOW -> Color(0xFF2E7D32)
+                            else -> MaterialTheme.colorScheme.primary
+                        }
                         FilterChip(selected = priority == value, onClick = { priority = value },
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = priorityColor.copy(alpha = 0.18f),
+                                selectedLabelColor = priorityColor,
+                            ),
+                            leadingIcon = { Box(Modifier.size(8.dp).clip(CircleShape).background(priorityColor)) },
                             label = { Text(stringResource(when (value) {
                                 Priority.HIGH -> R.string.priority_high
                                 Priority.MEDIUM -> R.string.priority_medium
