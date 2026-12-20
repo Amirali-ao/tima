@@ -216,7 +216,7 @@ jobs:
 
       - name: Verify the APK is signed and installable
         env:
-          PUBLISH_RELEASE: ${{ github.event_name == 'release' || (github.event_name == 'push' && github.ref == 'refs/heads/feature/planner-alarms-calendar-sakura' && contains(github.event.head_commit.message, '[release]')) }}
+          PUBLISH_RELEASE: ${{ github.event_name == 'release' || (github.event_name == 'push' && (github.ref == 'refs/heads/feature/planner-alarms-calendar-sakura' || github.ref == 'refs/heads/feature/calendar-planline-task-redesign-events') && contains(github.event.head_commit.message, '[release]')) }}
           EXPECTED_SIGNER_SHA256: 3988451808e7e2317cfc3f1c2767de962a491f46cf4743b0e7324cb3b74da5c1
         run: |
           test -f app/build/outputs/apk/debug/app-debug.apk
