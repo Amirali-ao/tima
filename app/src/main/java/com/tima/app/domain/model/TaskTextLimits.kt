@@ -9,4 +9,9 @@ object TaskTextLimits {
     fun taskName(value: String): String = value.take(TASK_NAME_MAX)
     fun description(value: String): String = value.take(DESCRIPTION_MAX)
     fun customSubject(value: String): String = value.take(CUSTOM_SUBJECT_MAX)
+
+    fun isDuplicateSubject(value: String, existing: Iterable<String>): Boolean {
+        val candidate = value.trim()
+        return candidate.isNotEmpty() && existing.any { it.trim().equals(candidate, ignoreCase = true) }
+    }
 }
