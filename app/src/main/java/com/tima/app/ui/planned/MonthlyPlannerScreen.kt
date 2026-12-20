@@ -58,6 +58,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.tima.app.R
 import com.tima.app.core.CalendarMath
+import com.tima.app.core.CalendarEvents
 import com.tima.app.core.LanguageManager
 import com.tima.app.core.PlannerTime
 import com.tima.app.data.db.CategoryEntity
@@ -193,6 +194,37 @@ fun MonthlyPlannerScreen(
                         Row(horizontalArrangement = Arrangement.spacedBy(3.dp), modifier = Modifier.height(6.dp)) {
                             if (hasTasks) Box(Modifier.size(4.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary))
                             if (hasEntries) Box(Modifier.size(4.dp).clip(CircleShape).background(MaterialTheme.colorScheme.tertiary))
+                        }
+                    }
+                }
+            }
+        }
+        val calendarEvents = remember(selectedDate, settingsCalendar, language) {
+            CalendarEvents.forDate(selectedDate, settingsCalendar, language)
+        }
+        Card(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+            shape = RoundedCornerShape(16.dp),
+        ) {
+            Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(stringResource(R.string.calendar_events), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                if (calendarEvents.isEmpty()) {
+                    Text(stringResource(R.string.calendar_events_empty), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                } else {
+                    calendarEvents.forEach { event ->
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Box(Modifier.size(8.dp).clip(CircleShape).background(
+                                if (event.isPublicHoliday) MaterialTheme.colorScheme.error else if (event.isCultural) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.primary
+                            ))
+                            Column(Modifier.weight(1f)) {
+                                Text(event.title, style = MaterialTheme.typography.bodyMedium)
+                                Text(
+                                    stringResource(if (event.isPublicHoliday) R.string.calendar_event_public_holiday else if (event.isCultural) R.string.calendar_event_cultural else R.string.calendar_event_observance),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
                         }
                     }
                 }
