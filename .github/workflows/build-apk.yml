@@ -10,7 +10,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [main, feature/planner-alarms-calendar-sakura]
+    branches: [main, feature/planner-alarms-calendar-sakura, feature/calendar-planline-task-redesign-events]
   release:
     types: [published]
   workflow_dispatch:
@@ -72,7 +72,7 @@ jobs:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-          PUBLISH_RELEASE: ${{ github.event_name == 'release' || (github.event_name == 'push' && github.ref == 'refs/heads/feature/planner-alarms-calendar-sakura' && contains(github.event.head_commit.message, '[release]')) }}
+          PUBLISH_RELEASE: ${{ github.event_name == 'release' || (github.event_name == 'push' && (github.ref == 'refs/heads/feature/planner-alarms-calendar-sakura' || github.ref == 'refs/heads/feature/calendar-planline-task-redesign-events') && contains(github.event.head_commit.message, '[release]')) }}
         shell: bash
         run: |
           set -euo pipefail
@@ -259,10 +259,10 @@ jobs:
           TAG: ${{ github.event.release.tag_name }}
         run: gh release upload "$TAG" tima-*.apk tima-*.apk.sha256 --clobber
 
-      # A commit explicitly marked [release] on the development branch publishes the tested APK.
+      # A commit explicitly marked [release] on an approved development branch publishes the tested APK.
       # Pull-request workflows never publish releases.
       - name: Publish verified development APK as a GitHub Release
-        if: github.event_name == 'push' && github.ref == 'refs/heads/feature/planner-alarms-calendar-sakura' && contains(github.event.head_commit.message, '[release]')
+        if: github.event_name == 'push' && (github.ref == 'refs/heads/feature/planner-alarms-calendar-sakura' || github.ref == 'refs/heads/feature/calendar-planline-task-redesign-events') && contains(github.event.head_commit.message, '[release]')
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: v0.2.0-build.${{ github.run_number }}
@@ -270,7 +270,7 @@ jobs:
           gh release create "$TAG" tima-*.apk tima-*.apk.sha256 \
             --target "$GITHUB_SHA" \
             --title "Tima $TAG" \
-            --notes "Verified Tima Android APK. Built from development branch feature/planner-alarms-calendar-sakura after unit tests, emulator integration tests, and APK signature verification."
+            --notes "Verified Tima Android APK. Built from development branch $GITHUB_REF_NAME after unit tests, emulator integration tests, and production signing identity verification."
 
       # If anything above failed, keep the detailed reports so the error can be read.
       - name: Upload build reports on failure
