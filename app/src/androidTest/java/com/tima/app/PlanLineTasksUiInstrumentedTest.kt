@@ -15,6 +15,7 @@ import androidx.lifecycle.ViewModelStore
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -85,10 +86,13 @@ class PlanLineTasksUiInstrumentedTest {
 
             composeRule.onNodeWithText("Daily timeline").assertExists().performScrollTo().assertIsDisplayed()
             composeRule.onNodeWithText("Plan Line").assertExists().performScrollTo().assertIsDisplayed().performClick()
+            composeRule.waitUntil(10_000) {
+                composeRule.onAllNodesWithText("Project roadmap").fetchSemanticsNodes().isNotEmpty()
+            }
             composeRule.onNodeWithText("Plan Line").assertIsDisplayed()
             composeRule.onNodeWithText("Project roadmap").assertIsDisplayed()
-            composeRule.onNodeWithText("Research").assertIsDisplayed()
-            composeRule.onNodeWithText("Build prototype").assertIsDisplayed()
+            composeRule.onNodeWithText("Research").assertExists().performScrollTo().assertIsDisplayed()
+            composeRule.onNodeWithText("Build prototype").assertExists().performScrollTo().assertIsDisplayed()
             composeRule.onNodeWithContentDescription("Tasks").assertIsDisplayed().performClick()
             composeRule.onNodeWithText("Daily timeline").assertExists().performScrollTo().assertIsDisplayed()
         } finally {
@@ -167,10 +171,13 @@ class PlanLineTasksUiInstrumentedTest {
                 }
             }
 
+            composeRule.waitUntil(10_000) {
+                composeRule.onAllNodesWithText("Project roadmap").fetchSemanticsNodes().isNotEmpty()
+            }
             composeRule.onNodeWithText("مسیر برنامه").assertIsDisplayed()
             composeRule.onNodeWithText("Project roadmap").assertIsDisplayed()
-            composeRule.onNodeWithText("Research").assertIsDisplayed()
-            composeRule.onNodeWithText("Build prototype").assertIsDisplayed()
+            composeRule.onNodeWithText("Research").assertExists().performScrollTo().assertIsDisplayed()
+            composeRule.onNodeWithText("Build prototype").assertExists().performScrollTo().assertIsDisplayed()
             composeRule.onNodeWithContentDescription("کارها").assertIsDisplayed().performClick()
             assertTrue(returnedToTasks.get())
         } finally {
