@@ -190,6 +190,14 @@ jobs:
         # Serialize KSP/Room schema processing: all variants export to the same schema directory.
         run: gradle test lint assembleDebug --max-workers=1 --stacktrace $GRADLE_VERSION_ARGS
 
+      # Publish a separate debug-package preview as soon as it is built.
+      # This can be downloaded and installed alongside the production app, even if emulator tests fail.
+      - name: Upload separate-install debug APK preview
+        uses: actions/upload-artifact@v4
+        with:
+          name: tima-debug-apk-preview
+          path: app/build/outputs/apk/debug/app-debug.apk
+
       - name: Start Android Debug Bridge
         run: |
           adb start-server
@@ -217,21 +225,7 @@ jobs:
             # to prevent intermittent Integrity verification timeouts during APK installation.
             adb shell settings put global package_verifier_enable 0 || true
             adb shell settings put global verifier_verify_adb_installs 0 || true
-            installed=false
-            for attempt in 1 2 3; do
-              if adb install --no-streaming -r app/build/outputs/apk/debug/app-debug.apk; then
-                installed=true
-                break
-              fi
-              echo "APK install attempt $attempt failed; retrying after package-verifier settings were applied."
-              adb shell settings put global package_verifier_enable 0 || true
-              adb shell settings put global verifier_verify_adb_installs 0 || true
-              sleep 5
-            done
-            if [ "$installed" != "true" ]; then
-              adb logcat -d -t 500 | tail -n 120
-              exit 1
-            fi
+            adb install --no-streaming -r app/build/outputs/apk/debug/app-debug.apk || (sleep 5 && adb install --no-streaming -r app/build/outputs/apk/debug/app-debug.apk)
             adb shell appops set com.tima.app.debug SCHEDULE_EXACT_ALARM allow
             adb shell pm grant com.tima.app.debug android.permission.POST_NOTIFICATIONS
             gradle connectedDebugAndroidTest --max-workers=1 --stacktrace $GRADLE_VERSION_ARGS
