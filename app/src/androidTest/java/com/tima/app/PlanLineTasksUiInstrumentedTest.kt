@@ -5,6 +5,8 @@ import android.content.res.Configuration
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
@@ -56,24 +58,39 @@ class PlanLineTasksUiInstrumentedTest {
             val alarmRepository = AlarmRepository(database, AlarmScheduler(context))
             val viewModel = TasksViewModel(taskRepository, alarmRepository)
             viewModelStore.put("tasks", viewModel)
-            val openedPlanLine = AtomicBoolean(false)
+
+            val planLineRepository = PlanLineRepository(database)
+            val workspaceId = runBlocking { planLineRepository.createWorkspace("Project roadmap") }
+            val rootId = runBlocking { planLineRepository.observeNodes(workspaceId).first().single().id }
+            val researchId = runBlocking { planLineRepository.saveNode(null, workspaceId, rootId, "Research") }
+            runBlocking { planLineRepository.saveNode(null, workspaceId, researchId, "Build prototype") }
+            val planLineViewModel = PlanLineViewModel(planLineRepository)
+            viewModelStore.put("planLine", planLineViewModel)
 
             composeRule.setContent {
+                var showingPlanLine by remember { mutableStateOf(false) }
                 MaterialTheme {
-                    TasksScreen(
-                        viewModel = viewModel,
-                        calendarType = CalendarType.GREGORIAN,
-                        onBackHome = {},
-                        onOpenPlanLine = { openedPlanLine.set(true) },
-                    )
+                    if (showingPlanLine) {
+                        PlanLineScreen(planLineViewModel, onBack = { showingPlanLine = false })
+                    } else {
+                        TasksScreen(
+                            viewModel = viewModel,
+                            calendarType = CalendarType.GREGORIAN,
+                            onBackHome = {},
+                            onOpenPlanLine = { showingPlanLine = true },
+                        )
+                    }
                 }
             }
 
-            val timeline = composeRule.onNodeWithText("Daily timeline").assertExists()
-            timeline.performScrollTo().assertIsDisplayed()
-            val planLineAction = composeRule.onNodeWithText("Plan Line").assertExists()
-            planLineAction.performScrollTo().assertIsDisplayed().performClick()
-            assertTrue(openedPlanLine.get())
+            composeRule.onNodeWithText("Daily timeline").assertExists().performScrollTo().assertIsDisplayed()
+            composeRule.onNodeWithText("Plan Line").assertExists().performScrollTo().assertIsDisplayed().performClick()
+            composeRule.onNodeWithText("Plan Line").assertIsDisplayed()
+            composeRule.onNodeWithText("Project roadmap").assertIsDisplayed()
+            composeRule.onNodeWithText("Research").assertIsDisplayed()
+            composeRule.onNodeWithText("Build prototype").assertIsDisplayed()
+            composeRule.onNodeWithContentDescription("Tasks").assertIsDisplayed().performClick()
+            composeRule.onNodeWithText("Daily timeline").assertExists().performScrollTo().assertIsDisplayed()
         } finally {
             composeRule.waitForIdle()
             viewModelStore.clear()
