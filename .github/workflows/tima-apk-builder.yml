@@ -1,0 +1,121 @@
+name: TIMA APK Builder
+
+on:
+  workflow_dispatch:
+    inputs:
+      build_type:
+        description: "APK type to build"
+        required: true
+        type: choice
+        options:
+          - release
+          - debug
+        default: release
+  push:
+    branches:
+      - feature/standalone-apk-builder
+    paths:
+      - ".github/workflows/tima-apk-builder.yml"
+      - "app/**"
+      - "build.gradle*"
+      - "settings.gradle*"
+      - "gradle/**"
+      - "gradle.properties"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tima-apk-builder-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-apk:
+    name: Build and verify TIMA APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Configure Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: false
+
+      - name: Validate release signing secrets
+        if: inputs.build_type == 'release'
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          for name in KEYSTORE_BASE64 KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
+            if [ -z "${!name:-}" ]; then
+              echo "::error::Missing required GitHub secret: $name"
+              exit 1
+            fi
+          done
+          mkdir -p "$RUNNER_TEMP/tima-signing"
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/tima-signing/release.jks"
+          test -s "$RUNNER_TEMP/tima-signing/release.jks"
+          echo "TIMA_KEYSTORE_FILE=$RUNNER_TEMP/tima-signing/release.jks" >> "$GITHUB_ENV"
+          echo "TIMA_KEYSTORE_PASSWORD=$KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
+          echo "TIMA_KEY_ALIAS=$KEY_ALIAS" >> "$GITHUB_ENV"
+          echo "TIMA_KEY_PASSWORD=$KEY_PASSWORD" >> "$GITHUB_ENV"
+
+      - name: Build release APK
+        if: inputs.build_type == 'release'
+        run: gradle :app:assembleRelease --no-daemon --stacktrace --build-cache
+
+      - name: Build debug APK
+        if: inputs.build_type == 'debug'
+        run: gradle :app:assembleDebug --no-daemon --stacktrace --build-cache
+
+      - name: Verify APK and signing identity
+        shell: bash
+        env:
+          BUILD_TYPE: ${{ inputs.build_type }}
+        run: |
+          set -euo pipefail
+          APK="app/build/outputs/apk/${BUILD_TYPE}/app-${BUILD_TYPE}.apk"
+          test -s "$APK"
+          if [ "$BUILD_TYPE" = "release" ]; then
+            APKSIGNER="$ANDROID_HOME/build-tools/35.0.0/apksigner"
+            if [ ! -x "$APKSIGNER" ]; then
+              APKSIGNER="$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -n 1)"
+            fi
+            test -x "$APKSIGNER"
+            "$APKSIGNER" verify --verbose --print-certs "$APK"
+            CERT_OUTPUT="$($APKSIGNER" verify --print-certs "$APK")"
+            SIGNER_SHA256="$(printf '%s\n' "$CERT_OUTPUT" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p' | head -n 1 | tr -d ':' | tr '[:upper:]' '[:lower:]')"
+            EXPECTED_SIGNER_SHA256="3988451808e7e2317cfc3f1c2767de962a491f46cf4743b0e7324cb3b74da5c1"
+            if [ "$SIGNER_SHA256" != "$EXPECTED_SIGNER_SHA256" ]; then
+              echo "::error::APK signer does not match the established TIMA production signing identity. Artifact will not be published."
+              exit 1
+            fi
+          fi
+          mkdir -p dist
+          cp "$APK" dist/TIMA-${BUILD_TYPE}.apk
+          sha256sum dist/TIMA-${BUILD_TYPE}.apk | tee dist/TIMA-${BUILD_TYPE}.apk.sha256
+
+      - name: Upload downloadable APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: TIMA-${{ inputs.build_type }}-APK
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 30
