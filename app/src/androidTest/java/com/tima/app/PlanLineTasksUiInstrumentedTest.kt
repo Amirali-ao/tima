@@ -1,10 +1,13 @@
 package com.tima.app
 
 import android.content.Context
+import android.content.res.Configuration
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.lifecycle.ViewModelStore
 import androidx.compose.ui.test.assertIsDisplayed
@@ -12,16 +15,20 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.tima.app.data.db.TimaDatabase
 import com.tima.app.data.repository.AlarmRepository
 import com.tima.app.data.repository.TaskRepository
+import com.tima.app.data.repository.PlanLineRepository
 import com.tima.app.domain.model.CalendarType
 import com.tima.app.platform.AlarmScheduler
 import com.tima.app.platform.ReminderScheduler
 import com.tima.app.ui.tasks.TasksScreen
+import com.tima.app.ui.planned.PlanLineScreen
+import com.tima.app.ui.planned.PlanLineViewModel
 import com.tima.app.ui.tasks.TasksViewModel
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -29,6 +36,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import kotlinx.coroutines.runBlocking
 import java.util.concurrent.atomic.AtomicBoolean
+import java.util.Locale
 
 @RunWith(AndroidJUnit4::class)
 class PlanLineTasksUiInstrumentedTest {
@@ -60,8 +68,10 @@ class PlanLineTasksUiInstrumentedTest {
                 }
             }
 
-            composeRule.onNodeWithText("Daily timeline").assertIsDisplayed()
-            composeRule.onNodeWithText("Plan Line").assertExists().performClick()
+            val timeline = composeRule.onNodeWithText("Daily timeline").assertExists()
+            timeline.performScrollTo().assertIsDisplayed()
+            val planLineAction = composeRule.onNodeWithText("Plan Line").assertExists()
+            planLineAction.performScrollTo().assertIsDisplayed().performClick()
             assertTrue(openedPlanLine.get())
         } finally {
             composeRule.waitForIdle()
@@ -72,6 +82,11 @@ class PlanLineTasksUiInstrumentedTest {
 
     @Test fun tasksScreenRendersInDarkThemeAndRtlLayout() {
         val context = ApplicationProvider.getApplicationContext<Context>()
+        val persianConfiguration = Configuration(context.resources.configuration).apply {
+            setLocale(Locale.forLanguageTag("fa"))
+            setLayoutDirection(Locale.forLanguageTag("fa"))
+        }
+        val persianContext = context.createConfigurationContext(persianConfiguration)
         val database = Room.inMemoryDatabaseBuilder(context, TimaDatabase::class.java)
             .allowMainThreadQueries().build()
         val viewModelStore = ViewModelStore()
@@ -81,14 +96,65 @@ class PlanLineTasksUiInstrumentedTest {
             val viewModel = TasksViewModel(taskRepository, AlarmRepository(database, AlarmScheduler(context)))
             viewModelStore.put("tasks", viewModel)
             composeRule.setContent {
-                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                CompositionLocalProvider(
+                    LocalContext provides persianContext,
+                    LocalConfiguration provides persianConfiguration,
+                    LocalLayoutDirection provides LayoutDirection.Rtl,
+                ) {
                     MaterialTheme(colorScheme = darkColorScheme()) {
                         TasksScreen(viewModel, CalendarType.PERSIAN, onBackHome = {}, onOpenPlanLine = {})
                     }
                 }
             }
-            composeRule.onNodeWithText("Plan Line").assertExists()
-            composeRule.onNodeWithText("Daily timeline").assertExists()
+            val persianPlanLine = composeRule.onNodeWithText("مسیر برنامه").assertExists()
+            persianPlanLine.performScrollTo().assertIsDisplayed()
+            val persianTimeline = composeRule.onNodeWithText("برنامه روزانه").assertExists()
+            persianTimeline.performScrollTo().assertIsDisplayed()
+        } finally {
+            composeRule.waitForIdle()
+            viewModelStore.clear()
+            database.close()
+        }
+    }
+
+    @Test fun planLineShowsSavedWorkspacesAndNestedMilestonesAndReturnsToTasksInPersianRtl() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val persianConfiguration = Configuration(context.resources.configuration).apply {
+            setLocale(Locale.forLanguageTag("fa"))
+            setLayoutDirection(Locale.forLanguageTag("fa"))
+        }
+        val persianContext = context.createConfigurationContext(persianConfiguration)
+        val database = Room.inMemoryDatabaseBuilder(context, TimaDatabase::class.java)
+            .allowMainThreadQueries().build()
+        val viewModelStore = ViewModelStore()
+        val returnedToTasks = AtomicBoolean(false)
+        try {
+            val repository = PlanLineRepository(database)
+            val workspaceId = runBlocking { repository.createWorkspace("Project roadmap") }
+            val rootId = runBlocking { repository.observeNodes(workspaceId).first().single().id }
+            val researchId = runBlocking { repository.saveNode(null, workspaceId, rootId, "Research") }
+            runBlocking { repository.saveNode(null, workspaceId, researchId, "Build prototype") }
+            val planLineViewModel = PlanLineViewModel(repository)
+            viewModelStore.put("planLine", planLineViewModel)
+
+            composeRule.setContent {
+                CompositionLocalProvider(
+                    LocalContext provides persianContext,
+                    LocalConfiguration provides persianConfiguration,
+                    LocalLayoutDirection provides LayoutDirection.Rtl,
+                ) {
+                    MaterialTheme(colorScheme = darkColorScheme()) {
+                        PlanLineScreen(planLineViewModel, onBack = { returnedToTasks.set(true) })
+                    }
+                }
+            }
+
+            composeRule.onNodeWithText("مسیر برنامه").assertIsDisplayed()
+            composeRule.onNodeWithText("Project roadmap").assertIsDisplayed()
+            composeRule.onNodeWithText("Research").assertIsDisplayed()
+            composeRule.onNodeWithText("Build prototype").assertIsDisplayed()
+            composeRule.onNodeWithContentDescription("کارها").assertIsDisplayed().performClick()
+            assertTrue(returnedToTasks.get())
         } finally {
             composeRule.waitForIdle()
             viewModelStore.clear()
