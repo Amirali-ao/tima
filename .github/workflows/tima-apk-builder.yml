@@ -11,23 +11,13 @@ on:
           - release
           - debug
         default: release
-  push:
-    branches:
-      - feature/standalone-apk-builder
-    paths:
-      - ".github/workflows/tima-apk-builder.yml"
-      - "app/**"
-      - "build.gradle*"
-      - "settings.gradle*"
-      - "gradle/**"
-      - "gradle.properties"
 
 permissions:
   contents: read
 
 concurrency:
-  group: tima-apk-builder-${{ github.ref }}
-  cancel-in-progress: true
+  group: tima-apk-builder
+  cancel-in-progress: false
 
 jobs:
   build-apk:
@@ -48,12 +38,10 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
 
-      - name: Configure Gradle
+      - name: Configure Gradle and cache
         uses: gradle/actions/setup-gradle@v4
-        with:
-          cache-read-only: false
 
-      - name: Validate release signing secrets
+      - name: Prepare and validate the existing production signing key
         if: inputs.build_type == 'release'
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
@@ -69,23 +57,79 @@ jobs:
               exit 1
             fi
           done
-          mkdir -p "$RUNNER_TEMP/tima-signing"
-          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/tima-signing/release.jks"
-          test -s "$RUNNER_TEMP/tima-signing/release.jks"
-          echo "TIMA_KEYSTORE_FILE=$RUNNER_TEMP/tima-signing/release.jks" >> "$GITHUB_ENV"
-          echo "TIMA_KEYSTORE_PASSWORD=$KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
-          echo "TIMA_KEY_ALIAS=$KEY_ALIAS" >> "$GITHUB_ENV"
-          echo "TIMA_KEY_PASSWORD=$KEY_PASSWORD" >> "$GITHUB_ENV"
+
+          KEYSTORE="$RUNNER_TEMP/tima-release.keystore"
+          ENCODED="${KEYSTORE_BASE64#KEYSTORE_BASE64:}"
+          printf '%s' "$ENCODED" | tr -d '[:space:]' | base64 --decode > "$KEYSTORE"
+          test -s "$KEYSTORE"
+
+          STORE_TYPE=""
+          STORE_PASSWORD=""
+          for type in PKCS12 JKS JCEKS; do
+            for candidate in "$KEYSTORE_PASSWORD" "$KEY_PASSWORD"; do
+              if keytool -list -storetype "$type" -keystore "$KEYSTORE" -storepass "$candidate" >/dev/null 2>&1; then
+                STORE_TYPE="$type"
+                STORE_PASSWORD="$candidate"
+                break 2
+              fi
+            done
+          done
+          if [ -z "$STORE_TYPE" ]; then
+            echo "::error::The existing keystore could not be opened with the configured password secrets."
+            exit 1
+          fi
+
+          ALIAS="$KEY_ALIAS"
+          if ! keytool -list -storetype "$STORE_TYPE" -keystore "$KEYSTORE" -storepass "$STORE_PASSWORD" -alias "$ALIAS" >/dev/null 2>&1; then
+            mapfile -t ALIASES < <(keytool -list -v -storetype "$STORE_TYPE" -keystore "$KEYSTORE" -storepass "$STORE_PASSWORD" 2>/dev/null | awk '/Alias name: / {a=$0; sub(/^.*Alias name: /,"",a)} /Entry type: PrivateKeyEntry/ {print a}')
+            if [ "${#ALIASES[@]}" -ne 1 ]; then
+              echo "::error::KEY_ALIAS did not match and the keystore does not contain exactly one unambiguous private key."
+              exit 1
+            fi
+            ALIAS="${ALIASES[0]}"
+          fi
+
+          KEY_PASS=""
+          for candidate in "$KEY_PASSWORD" "$KEYSTORE_PASSWORD" "$STORE_PASSWORD"; do
+            if keytool -certreq -storetype "$STORE_TYPE" -keystore "$KEYSTORE" -storepass "$STORE_PASSWORD" -keypass "$candidate" -alias "$ALIAS" -file "$RUNNER_TEMP/tima-check.csr" >/dev/null 2>&1; then
+              KEY_PASS="$candidate"
+              break
+            fi
+          done
+          if [ -z "$KEY_PASS" ]; then
+            echo "::error::The existing private key could not be unlocked. No replacement key will be generated."
+            exit 1
+          fi
+          rm -f "$RUNNER_TEMP/tima-check.csr"
+
+          escape_property() {
+            local value="$1"
+            value="${value//\\/\\\\}"
+            value="${value//:/\\:}"
+            value="${value//=/\\=}"
+            value="${value//#/\\#}"
+            value="${value//!/\\!}"
+            printf '%s' "$value"
+          }
+          {
+            printf 'storeFile=%s\n' "$KEYSTORE"
+            printf 'storeType=%s\n' "$STORE_TYPE"
+            printf 'storePassword=%s\n' "$(escape_property "$STORE_PASSWORD")"
+            printf 'keyAlias=%s\n' "$(escape_property "$ALIAS")"
+            printf 'keyPassword=%s\n' "$(escape_property "$KEY_PASS")"
+          } > keystore.properties
+          chmod 600 keystore.properties "$KEYSTORE"
+          echo "Existing TIMA production signing key validated; signing identity preserved."
 
       - name: Build release APK
         if: inputs.build_type == 'release'
-        run: gradle :app:assembleRelease --no-daemon --stacktrace --build-cache
+        run: gradle :app:assembleRelease --no-daemon --stacktrace --build-cache -PappVersionCode=${{ github.run_number }}
 
       - name: Build debug APK
         if: inputs.build_type == 'debug'
-        run: gradle :app:assembleDebug --no-daemon --stacktrace --build-cache
+        run: gradle :app:assembleDebug --no-daemon --stacktrace --build-cache -PappVersionCode=${{ github.run_number }}
 
-      - name: Verify APK and signing identity
+      - name: Verify APK and production signing identity
         shell: bash
         env:
           BUILD_TYPE: ${{ inputs.build_type }}
@@ -94,23 +138,20 @@ jobs:
           APK="app/build/outputs/apk/${BUILD_TYPE}/app-${BUILD_TYPE}.apk"
           test -s "$APK"
           if [ "$BUILD_TYPE" = "release" ]; then
-            APKSIGNER="$ANDROID_HOME/build-tools/35.0.0/apksigner"
-            if [ ! -x "$APKSIGNER" ]; then
-              APKSIGNER="$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -n 1)"
-            fi
+            APKSIGNER="$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -n 1)"
             test -x "$APKSIGNER"
             "$APKSIGNER" verify --verbose --print-certs "$APK"
-            CERT_OUTPUT="$($APKSIGNER" verify --print-certs "$APK")"
+            CERT_OUTPUT="$("$APKSIGNER" verify --print-certs "$APK")"
             SIGNER_SHA256="$(printf '%s\n' "$CERT_OUTPUT" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p' | head -n 1 | tr -d ':' | tr '[:upper:]' '[:lower:]')"
             EXPECTED_SIGNER_SHA256="3988451808e7e2317cfc3f1c2767de962a491f46cf4743b0e7324cb3b74da5c1"
             if [ "$SIGNER_SHA256" != "$EXPECTED_SIGNER_SHA256" ]; then
-              echo "::error::APK signer does not match the established TIMA production signing identity. Artifact will not be published."
+              echo "::error::APK signer does not match the established TIMA production signing identity. Artifact will not be uploaded."
               exit 1
             fi
           fi
           mkdir -p dist
-          cp "$APK" dist/TIMA-${BUILD_TYPE}.apk
-          sha256sum dist/TIMA-${BUILD_TYPE}.apk | tee dist/TIMA-${BUILD_TYPE}.apk.sha256
+          cp "$APK" "dist/TIMA-${BUILD_TYPE}.apk"
+          sha256sum "dist/TIMA-${BUILD_TYPE}.apk" | tee "dist/TIMA-${BUILD_TYPE}.apk.sha256"
 
       - name: Upload downloadable APK
         uses: actions/upload-artifact@v4
