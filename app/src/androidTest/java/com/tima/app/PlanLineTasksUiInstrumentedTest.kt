@@ -1,6 +1,7 @@
 package com.tima.app
 
 import android.content.Context
+import androidx.activity.ComponentActivity
 import android.content.res.Configuration
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
@@ -15,7 +16,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.lifecycle.ViewModelStore
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -47,7 +48,7 @@ import java.util.Locale
 @RunWith(AndroidJUnit4::class)
 class PlanLineTasksUiInstrumentedTest {
     @get:Rule
-    val composeRule = createComposeRule()
+    val composeRule = createAndroidComposeRule<ComponentActivity>()
 
     @Test fun planLineButtonIsVisibleAboveDailyTimelineAndOpensFullSection() {
         val context = ApplicationProvider.getApplicationContext<Context>()
@@ -92,7 +93,7 @@ class PlanLineTasksUiInstrumentedTest {
                 composeRule.onAllNodesWithText("Project roadmap").fetchSemanticsNodes().isNotEmpty()
             }
             composeRule.onNodeWithText("Plan Line").assertIsDisplayed()
-            composeRule.onNodeWithText("Project roadmap").assertIsDisplayed()
+            composeRule.onAllNodesWithText("Project roadmap")[0].assertIsDisplayed()
             composeRule.onNodeWithText("Research").assertExists().performScrollTo().assertIsDisplayed()
             composeRule.onNodeWithText("Build prototype").assertExists().performScrollTo().assertIsDisplayed()
             composeRule.onNodeWithContentDescription("Tasks").assertIsDisplayed().performClick()
