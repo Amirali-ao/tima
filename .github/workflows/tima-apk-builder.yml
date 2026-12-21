@@ -128,7 +128,7 @@ jobs:
           echo "Existing TIMA production signing key validated; signing identity preserved."
 
       - name: Build release APK
-        if: inputs.build_type == 'release'
+        if: inputs.build_type != 'debug'
         run: gradle :app:assembleRelease --no-daemon --stacktrace --build-cache -PappVersionCode=$((GITHUB_RUN_ID % 2000000000))
 
       - name: Build debug APK
