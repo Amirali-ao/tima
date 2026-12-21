@@ -45,7 +45,7 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
 
       - name: Prepare and validate the existing production signing key
-        if: inputs.build_type == 'release'
+        if: inputs.build_type != 'debug'
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
@@ -135,7 +135,7 @@ jobs:
       - name: Verify APK and production signing identity
         shell: bash
         env:
-          BUILD_TYPE: ${{ inputs.build_type }}
+          BUILD_TYPE: ${{ inputs.build_type || 'release' }}
         run: |
           set -euo pipefail
           APK="app/build/outputs/apk/${BUILD_TYPE}/app-${BUILD_TYPE}.apk"
@@ -159,7 +159,7 @@ jobs:
       - name: Upload downloadable APK
         uses: actions/upload-artifact@v4
         with:
-          name: TIMA-${{ inputs.build_type }}-APK
+          name: TIMA-${{ inputs.build_type || 'release' }}-APK
           path: dist/*
           if-no-files-found: error
           retention-days: 30
