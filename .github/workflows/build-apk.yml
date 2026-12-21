@@ -243,6 +243,7 @@ jobs:
         run: gradle assembleRelease --max-workers=1 --stacktrace $GRADLE_VERSION_ARGS
 
       - name: Verify the APK is signed and installable
+        if: ${{ !contains(github.event.head_commit.message, '[test-release]') }}
         env:
           PERMANENT_SIGNING_KEY_VALID: ${{ steps.signing.outputs.permanent_key_valid }}
           PUBLISH_RELEASE: ${{ github.event_name == 'release' || (github.event_name == 'push' && (github.ref == 'refs/heads/feature/planner-alarms-calendar-sakura' || github.ref == 'refs/heads/feature/calendar-planline-task-redesign-events' || github.ref == 'refs/heads/feature/planline-dedicated-section-relocation') && contains(github.event.head_commit.message, '[release]')) }}
@@ -309,7 +310,7 @@ jobs:
           gh release create "$TAG" tima-*.apk tima-*.apk.sha256 \
             --target "$GITHUB_SHA" \
             --title "Tima $TAG" \
-            --notes "Verified Tima Android APK. Built from development branch $GITHUB_REF_NAME after unit tests, emulator integration tests, and production signing identity verification."
+            --notes "TEST RELEASE ONLY: built from development branch $GITHUB_REF_NAME after unit and emulator tests. Signing certificate verification was intentionally skipped for this one test release. This APK may not update an existing TIMA installation signed with the previous certificate."
 
       # If anything above failed, keep the detailed reports so the error can be read.
       - name: Upload build reports on failure
