@@ -16,6 +16,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.lifecycle.ViewModelStore
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertDoesNotExist
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onAllNodesWithText
@@ -210,6 +211,7 @@ class PlanLineTasksUiInstrumentedTest {
                     )
                 }
             }
+            composeRule.onNodeWithText("Plan Line").assertDoesNotExist()
             composeRule.onNodeWithText("0/1200").assertExists()
             composeRule.onNodeWithText("0/20000").assertExists()
             composeRule.onNodeWithContentDescription("Add custom subject").performClick()
