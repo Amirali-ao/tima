@@ -6,6 +6,7 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.lifecycle.ViewModelStore
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
@@ -44,6 +45,7 @@ class PlanLineTasksUiInstrumentedTest {
             runBlocking { taskRepository.ensureDefaultCategories() }
             val alarmRepository = AlarmRepository(database, AlarmScheduler(context))
             val viewModel = TasksViewModel(taskRepository, alarmRepository)
+            val viewModelStore = ViewModelStore().apply { put("tasks", viewModel) }
             val openedPlanLine = AtomicBoolean(false)
 
             composeRule.setContent {
@@ -62,6 +64,7 @@ class PlanLineTasksUiInstrumentedTest {
             assertTrue(openedPlanLine.get())
         } finally {
             composeRule.waitForIdle()
+            viewModelStore.clear()
             database.close()
         }
     }
@@ -74,6 +77,8 @@ class PlanLineTasksUiInstrumentedTest {
             val taskRepository = TaskRepository(database, ReminderScheduler(context))
             runBlocking { taskRepository.ensureDefaultCategories() }
             val viewModel = TasksViewModel(taskRepository, AlarmRepository(database, AlarmScheduler(context)))
+            val viewModelStore = ViewModelStore().apply { put("tasks", viewModel) }
+            val viewModelStore = ViewModelStore().apply { put("tasks", viewModel) }
             composeRule.setContent {
                 CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
                     MaterialTheme(colorScheme = darkColorScheme()) {
