@@ -259,14 +259,15 @@ fun PlanLineScreen(viewModel: PlanLineViewModel, onBack: () -> Unit = {}) {
         )
     }
 
-    if (showNodeDialog && selectedWorkspaceId != null) {
+    val nodeEditorWorkspaceId = selectedWorkspaceId
+    if (showNodeDialog && nodeEditorWorkspaceId != null) {
         NodeEditorDialog(
             node = editingNode,
             nodes = nodes,
             initialParentId = addParentId,
             onDismiss = { showNodeDialog = false },
             onSave = { title, parent ->
-                viewModel.saveNode(editingNode?.id, selectedWorkspaceId!!, parent, title)
+                viewModel.saveNode(editingNode?.id, nodeEditorWorkspaceId, parent, title)
                 showNodeDialog = false
             },
         )
