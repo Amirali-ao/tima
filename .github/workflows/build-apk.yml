@@ -56,10 +56,12 @@ jobs:
         env:
           EVENT: ${{ github.event_name }}
           TAG: ${{ github.event.release.tag_name }}
-          RUN_NUMBER: ${{ github.run_number }}
+          RUN_ID: ${{ github.run_id }}
         run: |
-          # versionCode always increases with the run number, so each build can update the previous one.
-          ARGS="-PappVersionCode=$RUN_NUMBER"
+          # Use the repository-wide run ID, not per-workflow run numbers.
+          # Modulo keeps Android's versionCode below its 2.1-billion limit.
+          VERSION_CODE=$((RUN_ID % 2000000000))
+          ARGS="-PappVersionCode=$VERSION_CODE"
           if [ "$EVENT" = "release" ]; then
             ARGS="$ARGS -PappVersionName=${TAG#v}"
           fi
