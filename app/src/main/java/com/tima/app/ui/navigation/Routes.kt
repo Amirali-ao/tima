@@ -3,7 +3,6 @@ package com.tima.app.ui.navigation
 import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Alarm
-import androidx.compose.material.icons.rounded.AccountTree
 import androidx.compose.material.icons.rounded.BarChart
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.Home
@@ -43,7 +42,6 @@ enum class TopLevel(val route: String, val icon: ImageVector, @StringRes val lab
     Home(Routes.HOME, Icons.Rounded.Home, R.string.nav_home),
     Tasks(Routes.DAILY, Icons.Rounded.TaskAlt, R.string.nav_tasks),
     Calendar(Routes.MONTH, Icons.Rounded.CalendarMonth, R.string.nav_calendar),
-    PlanLine(Routes.PLAN_LINE, Icons.Rounded.AccountTree, R.string.nav_plan_line),
     Alarms(Routes.ALARMS, Icons.Rounded.Alarm, R.string.nav_alarms),
     Stats(Routes.STATS, Icons.Rounded.BarChart, R.string.nav_stats),
     Settings(Routes.SETTINGS, Icons.Rounded.Settings, R.string.nav_settings);
