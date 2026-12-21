@@ -78,7 +78,6 @@ class PlanLineTasksUiInstrumentedTest {
             runBlocking { taskRepository.ensureDefaultCategories() }
             val viewModel = TasksViewModel(taskRepository, AlarmRepository(database, AlarmScheduler(context)))
             val viewModelStore = ViewModelStore().apply { put("tasks", viewModel) }
-            val viewModelStore = ViewModelStore().apply { put("tasks", viewModel) }
             composeRule.setContent {
                 CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
                     MaterialTheme(colorScheme = darkColorScheme()) {
@@ -90,6 +89,7 @@ class PlanLineTasksUiInstrumentedTest {
             composeRule.onNodeWithText("Daily timeline").assertExists()
         } finally {
             composeRule.waitForIdle()
+            viewModelStore.clear()
             database.close()
         }
     }
@@ -102,6 +102,7 @@ class PlanLineTasksUiInstrumentedTest {
             val taskRepository = TaskRepository(database, ReminderScheduler(context))
             runBlocking { taskRepository.ensureDefaultCategories() }
             val viewModel = TasksViewModel(taskRepository, AlarmRepository(database, AlarmScheduler(context)))
+            val viewModelStore = ViewModelStore().apply { put("tasks", viewModel) }
             composeRule.setContent {
                 MaterialTheme {
                     TasksScreen(
