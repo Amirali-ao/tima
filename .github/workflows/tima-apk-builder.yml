@@ -129,11 +129,11 @@ jobs:
 
       - name: Build release APK
         if: inputs.build_type == 'release'
-        run: gradle :app:assembleRelease --no-daemon --stacktrace --build-cache -PappVersionCode=${{ github.run_number }}
+        run: gradle :app:assembleRelease --no-daemon --stacktrace --build-cache -PappVersionCode=$((GITHUB_RUN_ID % 2000000000))
 
       - name: Build debug APK
         if: inputs.build_type == 'debug'
-        run: gradle :app:assembleDebug --no-daemon --stacktrace --build-cache -PappVersionCode=${{ github.run_number }}
+        run: gradle :app:assembleDebug --no-daemon --stacktrace --build-cache -PappVersionCode=$((GITHUB_RUN_ID % 2000000000))
 
       - name: Verify APK and production signing identity
         shell: bash
