@@ -213,7 +213,25 @@ jobs:
           script: |
             adb start-server
             adb wait-for-device
-            adb install -r app/build/outputs/apk/debug/app-debug.apk
+            # This is a disposable emulator; disable package verification and avoid ADB streaming
+            # to prevent intermittent Integrity verification timeouts during APK installation.
+            adb shell settings put global package_verifier_enable 0 || true
+            adb shell settings put global verifier_verify_adb_installs 0 || true
+            installed=false
+            for attempt in 1 2 3; do
+              if adb install --no-streaming -r app/build/outputs/apk/debug/app-debug.apk; then
+                installed=true
+                break
+              fi
+              echo "APK install attempt $attempt failed; retrying after package-verifier settings were applied."
+              adb shell settings put global package_verifier_enable 0 || true
+              adb shell settings put global verifier_verify_adb_installs 0 || true
+              sleep 5
+            done
+            if [ "$installed" != "true" ]; then
+              adb logcat -d -t 500 | tail -n 120
+              exit 1
+            fi
             adb shell appops set com.tima.app.debug SCHEDULE_EXACT_ALARM allow
             adb shell pm grant com.tima.app.debug android.permission.POST_NOTIFICATIONS
             gradle connectedDebugAndroidTest --max-workers=1 --stacktrace $GRADLE_VERSION_ARGS
