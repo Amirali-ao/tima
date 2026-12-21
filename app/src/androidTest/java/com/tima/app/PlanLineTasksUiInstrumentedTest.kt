@@ -119,6 +119,7 @@ class PlanLineTasksUiInstrumentedTest {
             composeRule.onNodeWithText("Subject name").assertExists()
         } finally {
             composeRule.waitForIdle()
+            viewModelStore.clear()
             database.close()
         }
     }
