@@ -10,7 +10,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [main, feature/planner-alarms-calendar-sakura, feature/calendar-planline-task-redesign-events]
+    branches: [main, feature/planner-alarms-calendar-sakura, feature/calendar-planline-task-redesign-events, feature/planline-dedicated-section-relocation]
   release:
     types: [published]
   workflow_dispatch:
