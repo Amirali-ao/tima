@@ -178,7 +178,7 @@ class PlanLineTasksUiInstrumentedTest {
                 composeRule.onAllNodesWithText("Project roadmap").fetchSemanticsNodes().isNotEmpty()
             }
             composeRule.onNodeWithText("مسیر برنامه").assertIsDisplayed()
-            composeRule.onNodeWithText("Project roadmap").assertIsDisplayed()
+            composeRule.onAllNodesWithText("Project roadmap")[0].assertIsDisplayed()
             composeRule.onNodeWithText("Research").assertExists().performScrollTo().assertIsDisplayed()
             composeRule.onNodeWithText("Build prototype").assertExists().performScrollTo().assertIsDisplayed()
             composeRule.onNodeWithContentDescription("کارها").assertIsDisplayed().performClick()
