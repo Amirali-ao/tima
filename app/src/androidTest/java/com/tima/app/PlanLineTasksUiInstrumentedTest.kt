@@ -40,12 +40,13 @@ class PlanLineTasksUiInstrumentedTest {
         val database = Room.inMemoryDatabaseBuilder(context, TimaDatabase::class.java)
             .allowMainThreadQueries()
             .build()
+        val viewModelStore = ViewModelStore()
         try {
             val taskRepository = TaskRepository(database, ReminderScheduler(context))
             runBlocking { taskRepository.ensureDefaultCategories() }
             val alarmRepository = AlarmRepository(database, AlarmScheduler(context))
             val viewModel = TasksViewModel(taskRepository, alarmRepository)
-            val viewModelStore = ViewModelStore().apply { put("tasks", viewModel) }
+            viewModelStore.put("tasks", viewModel)
             val openedPlanLine = AtomicBoolean(false)
 
             composeRule.setContent {
@@ -73,11 +74,12 @@ class PlanLineTasksUiInstrumentedTest {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val database = Room.inMemoryDatabaseBuilder(context, TimaDatabase::class.java)
             .allowMainThreadQueries().build()
+        val viewModelStore = ViewModelStore()
         try {
             val taskRepository = TaskRepository(database, ReminderScheduler(context))
             runBlocking { taskRepository.ensureDefaultCategories() }
             val viewModel = TasksViewModel(taskRepository, AlarmRepository(database, AlarmScheduler(context)))
-            val viewModelStore = ViewModelStore().apply { put("tasks", viewModel) }
+            viewModelStore.put("tasks", viewModel)
             composeRule.setContent {
                 CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
                     MaterialTheme(colorScheme = darkColorScheme()) {
@@ -98,11 +100,12 @@ class PlanLineTasksUiInstrumentedTest {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val database = Room.inMemoryDatabaseBuilder(context, TimaDatabase::class.java)
             .allowMainThreadQueries().build()
+        val viewModelStore = ViewModelStore()
         try {
             val taskRepository = TaskRepository(database, ReminderScheduler(context))
             runBlocking { taskRepository.ensureDefaultCategories() }
             val viewModel = TasksViewModel(taskRepository, AlarmRepository(database, AlarmScheduler(context)))
-            val viewModelStore = ViewModelStore().apply { put("tasks", viewModel) }
+            viewModelStore.put("tasks", viewModel)
             composeRule.setContent {
                 MaterialTheme {
                     TasksScreen(
