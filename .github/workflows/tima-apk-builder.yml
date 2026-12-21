@@ -1,6 +1,9 @@
 name: TIMA APK Builder
 
 on:
+  push:
+    branches:
+      - feature/standalone-apk-builder
   workflow_dispatch:
     inputs:
       build_type:
