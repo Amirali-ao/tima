@@ -62,7 +62,7 @@ fun TasksScreen(
     calendarType: CalendarType,
     onBackHome: () -> Unit = {},
     initiallyOpenEditor: Boolean = false,
-    onOpenPlanLine: () -> Unit = {},
+    onOpenPlanLine: (() -> Unit)? = null,
 ) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -177,10 +177,12 @@ fun TasksScreen(
                 }
             }
         }
-        OutlinedButton(onClick = onOpenPlanLine, modifier = Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 8.dp)) {
-            Icon(Icons.Rounded.AccountTree, contentDescription = null)
-            Spacer(Modifier.width(8.dp))
-            Text(stringResource(R.string.nav_plan_line))
+        if (onOpenPlanLine != null) {
+            OutlinedButton(onClick = onOpenPlanLine, modifier = Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 8.dp)) {
+                Icon(Icons.Rounded.AccountTree, contentDescription = null)
+                Spacer(Modifier.width(8.dp))
+                Text(stringResource(R.string.nav_plan_line))
+            }
         }
         Row(Modifier.fillMaxWidth().padding(top = 6.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(R.string.tasks_timeline), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
