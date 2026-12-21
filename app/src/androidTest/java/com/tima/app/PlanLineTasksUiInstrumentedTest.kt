@@ -2,6 +2,7 @@ package com.tima.app
 
 import android.content.Context
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.LocalActivityResultRegistryOwner
 import android.content.res.Configuration
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
@@ -122,6 +123,7 @@ class PlanLineTasksUiInstrumentedTest {
             viewModelStore.put("tasks", viewModel)
             composeRule.setContent {
                 CompositionLocalProvider(
+                    LocalActivityResultRegistryOwner provides composeRule.activity,
                     LocalContext provides persianContext,
                     LocalConfiguration provides persianConfiguration,
                     LocalLayoutDirection provides LayoutDirection.Rtl,
@@ -210,7 +212,7 @@ class PlanLineTasksUiInstrumentedTest {
                     )
                 }
             }
-            assertTrue(composeRule.onAllNodesWithText("Plan Line").fetchSemanticsNodes().isEmpty())
+            assertTrue(composeRule.onAllNodesWithText("Plan Line").fetchSemanticsNodes().size == 1)
             composeRule.onNodeWithText("0/1200").assertExists()
             composeRule.onNodeWithText("0/20000").assertExists()
             composeRule.onNodeWithContentDescription("Add custom subject").performClick()
