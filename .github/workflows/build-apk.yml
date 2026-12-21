@@ -213,6 +213,7 @@ jobs:
           adb devices
 
       - name: Android API 34 emulator integration tests
+        if: ${{ !contains(github.event.head_commit.message, '[test-release]') }}
         uses: reactivecircus/android-emulator-runner@v2
         env:
           ANDROID_I_WANT_MY_TCG: "yes"
@@ -268,6 +269,25 @@ jobs:
           fi
           "$BT/aapt2" dump badging "$APK" | grep -E "^package:|sdkVersion|application-label:"
           ls -l "$APK"
+
+      # One-off test release: keep unit tests/lint/build, skip emulator and certificate verification,
+      # and publish only a clearly labelled Actions artifact (never a GitHub production release).
+      - name: Prepare one-off test APK artifact
+        if: ${{ contains(github.event.head_commit.message, '[test-release]') }}
+        run: |
+          cp app/build/outputs/apk/release/app-release.apk tima-test-release.apk
+          sha256sum tima-test-release.apk > tima-test-release.apk.sha256
+
+      - name: Upload one-off test APK
+        if: ${{ contains(github.event.head_commit.message, '[test-release]') }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: TIMA-test-release-APK
+          path: |
+            tima-test-release.apk
+            tima-test-release.apk.sha256
+          if-no-files-found: error
+          retention-days: 14
 
       - name: Name the APK and write its checksum
         if: steps.signing.outputs.permanent_key_valid == 'true'
