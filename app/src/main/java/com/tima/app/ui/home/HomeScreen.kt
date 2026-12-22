@@ -2,6 +2,18 @@
 
 package com.tima.app.ui.home
 
+import com.tima.app.ui.components.GroupDivider
+import com.tima.app.ui.components.SettingsRow
+import com.tima.app.ui.components.SettingsGroup
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.material.icons.rounded.ExpandMore
+import androidx.compose.material.icons.rounded.ExpandLess
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.annotation.StringRes
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
@@ -167,15 +179,16 @@ fun HomeScreen(
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 112.dp),
-            verticalArrangement = Arrangement.spacedBy(20.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             item(key = "header") { Reveal(0) { HomeHeader(now, settings, locale) } }
             item(key = "hero") { Reveal(1) { ProgressHero(summary, locale) } }
             item(key = "tiles") {
                 Reveal(2) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                        InfoTile(Modifier.weight(1f), Icons.Rounded.Alarm, R.string.home_next_alarm, alarmSummary, onOpenAlarms)
-                        InfoTile(Modifier.weight(1f), Icons.Rounded.NotificationsActive, R.string.home_reminders, remindersSummary, onOpenReminders)
+                    SettingsGroup {
+                        SettingsRow(Icons.Rounded.Alarm, stringResource(R.string.home_next_alarm), subtitle = alarmSummary, onClick = onOpenAlarms)
+                        GroupDivider()
+                        SettingsRow(Icons.Rounded.NotificationsActive, stringResource(R.string.home_reminders), subtitle = remindersSummary, onClick = onOpenReminders)
                     }
                 }
             }
@@ -188,8 +201,18 @@ fun HomeScreen(
                             CalendarMath.month(selectedDate, settings.calendarType, locale.toLanguageTag())
                         }
                     }
-                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        SectionHeader(R.string.home_calendar_title, actionLabel = R.string.home_see_calendar, onAction = onOpenCalendar)
+                    var expanded by rememberSaveable { mutableStateOf(true) }
+                    TimaSurface(Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            SectionHeader(R.string.home_calendar_title, Modifier.weight(1f), actionLabel = R.string.home_see_calendar, onAction = onOpenCalendar)
+                            IconButton(onClick = { expanded = !expanded }) {
+                                Icon(if (expanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
+                                    contentDescription = stringResource(R.string.home_calendar_title))
+                            }
+                        }
+                        AnimatedVisibility(expanded, enter = expandVertically() + fadeIn(), exit = shrinkVertically() + fadeOut()) {
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                             IconButton(onClick = {
                                 selectedDate = if (settings.calendarViewMode == CalendarViewMode.WEEK) selectedDate.minusWeeks(1)
@@ -272,6 +295,9 @@ fun HomeScreen(
                                 }
                             }
                         }
+                        }
+                        }
+                    }
                     }
                 }
             }
@@ -280,13 +306,13 @@ fun HomeScreen(
             }
             if (selectedTasks.isEmpty() && selectedEntries.isEmpty()) {
                 item(key = "daily_empty") {
-                    Text(stringResource(R.string.home_no_daily_items), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    DashedEmptyState(Icons.Rounded.EventAvailable, R.string.home_no_daily_items)
                 }
             }
             items(selectedTasks, key = { "task-${it.task.id}" }) { item ->
                 HomeTaskRow(item, onToggle = { tasksViewModel.complete(item.task.id, !item.task.isCompleted) }, onOpen = onOpenDaily)
             }
-            items(selectedEntries, key = { "entry-\${it.id}" }) { entry -> HomeEntryRow(entry) }
+            items(selectedEntries, key = { "entry-${it.id}" }) { entry -> HomeEntryRow(entry) }
         }
 
         var fabVisible by remember { mutableStateOf(false) }
@@ -320,7 +346,9 @@ private fun HomeTaskRow(item: TaskWithDetails, onToggle: () -> Unit, onOpen: () 
                 )
             }
             Column(Modifier.weight(1f)) {
-                Text(item.task.title, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
+                Text(item.task.title, style = MaterialTheme.typography.titleSmall,
+                    textDecoration = if (item.task.isCompleted) TextDecoration.LineThrough else null,
+                    color = if (item.task.isCompleted) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface)
                 val time = item.task.startMinute?.let { "%02d:%02d".format(it / 60, it % 60) }
                 if (time != null) Text(time, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
@@ -389,9 +417,8 @@ private fun HomeHeader(now: Long, settings: AppSettings, locale: Locale) {
             Spacer(Modifier.width(12.dp))
             Text(greetingLine, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        Spacer(Modifier.height(12.dp))
-        Text(time, style = MaterialTheme.typography.displayMedium, color = MaterialTheme.colorScheme.onBackground)
-        Spacer(Modifier.height(4.dp))
+        Spacer(Modifier.height(8.dp))
+        Text(time, style = MaterialTheme.typography.displaySmall, color = MaterialTheme.colorScheme.onBackground)
         DateLine(if (persianFirst) persian else gregorian, MaterialTheme.colorScheme.primary, strong = true)
         DateLine(if (persianFirst) gregorian else persian, MaterialTheme.colorScheme.tertiary, strong = false)
     }
@@ -412,78 +439,22 @@ private fun DateLine(text: String, dot: Color, strong: Boolean) {
 
 @Composable
 private fun ProgressHero(summary: DaySummary, locale: Locale) {
-    val shape = RoundedCornerShape(Radius.XLarge)
-    val gradient = TimaTheme.extras.heroGradient
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .shadow(14.dp, shape, ambientColor = MaterialTheme.colorScheme.primary, spotColor = MaterialTheme.colorScheme.primary)
-            .clip(shape)
-            .background(Brush.linearGradient(gradient))
-            .drawBehind {
-                drawCircle(Color.White.copy(alpha = 0.08f), size.minDimension * 0.62f, Offset(size.width * 0.96f, size.height * 0.02f))
-                drawCircle(Color.White.copy(alpha = 0.06f), size.minDimension * 0.4f, Offset(size.width * 0.35f, size.height * 1.08f))
+    val progress by animateFloatAsState(summary.progress.coerceIn(0f, 1f), label = "dayProgress")
+    TimaSurface(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.home_today_progress), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+                Text(if (summary.total == 0) "—" else formatPercent(locale, summary.progress),
+                    style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)
             }
-            .padding(22.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        ProgressRing(
-            progress = summary.progress,
-            trackColor = Color.White.copy(alpha = 0.22f),
-            progressColor = Color.White,
-            size = 116.dp,
-            strokeWidth = 11.dp,
-        ) {
-            Text(
-                if (summary.total == 0) "—" else formatPercent(locale, summary.progress),
-                style = MaterialTheme.typography.titleLarge,
-                color = Color.White,
-            )
-        }
-        Spacer(Modifier.width(20.dp))
-        Column(Modifier.weight(1f)) {
-            Text(
-                stringResource(R.string.home_today_progress),
-                style = MaterialTheme.typography.titleMedium,
-                color = Color.White.copy(alpha = 0.88f),
-            )
-            Spacer(Modifier.height(12.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                HeroStat(Modifier.weight(1f), formatNumber(locale, summary.completed), R.string.home_completed)
-                HeroStat(Modifier.weight(1f), formatNumber(locale, summary.remaining), R.string.home_remaining)
+            Box(Modifier.fillMaxWidth().height(8.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceVariant)) {
+                Box(Modifier.fillMaxWidth(progress).height(8.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary))
             }
-        }
-    }
-}
-
-@Composable
-private fun HeroStat(modifier: Modifier, value: String, @StringRes label: Int) {
-    Column(
-        modifier
-            .clip(RoundedCornerShape(Radius.Medium))
-            .background(Color.White.copy(alpha = 0.14f))
-            .padding(horizontal = 12.dp, vertical = 10.dp),
-    ) {
-        Text(value, style = MaterialTheme.typography.headlineSmall, color = Color.White)
-        Text(stringResource(label), style = MaterialTheme.typography.labelMedium, color = Color.White.copy(alpha = 0.8f), maxLines = 1)
-    }
-}
-
-@Composable
-private fun InfoTile(
-    modifier: Modifier,
-    icon: ImageVector,
-    @StringRes title: Int,
-    value: String,
-    onClick: () -> Unit,
-) {
-    TimaSurface(modifier, shape = RoundedCornerShape(Radius.Large), onClick = onClick) {
-        Column(Modifier.fillMaxWidth().padding(16.dp)) {
-            IconChip(icon, size = 38.dp)
-            Spacer(Modifier.height(14.dp))
-            Text(stringResource(title), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Spacer(Modifier.height(2.dp))
-            Text(value, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
+            Text(
+                formatNumber(locale, summary.completed) + " " + stringResource(R.string.home_completed) + " · " +
+                    formatNumber(locale, summary.remaining) + " " + stringResource(R.string.home_remaining),
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }
