@@ -197,12 +197,12 @@ fun TasksScreen(
         Column(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp)) {
             val anytime = visible.filter { it.task.startMinute == null }
             if (anytime.isNotEmpty()) {
-                Text(stringResource(R.string.tasks_any_time), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 12.dp))
+                Text(stringResource(R.string.tasks_any_time), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 2.dp))
                 anytime.forEach { item ->
                     TaskCard(item, { viewModel.complete(item.task.id, !item.task.isCompleted) }, { editing = item; presetStartMinute = null; editor = true })
                 }
             }
-            Text(stringResource(R.string.tasks_active_tasks), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(top = 14.dp))
+            Text(stringResource(R.string.tasks_active_tasks), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(top = 2.dp))
             all.filter { showDone || !it.task.isCompleted }.forEach { item ->
                 TaskCard(
                     item,
