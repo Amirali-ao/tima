@@ -189,7 +189,7 @@ fun TasksScreen(
         ) {
             Text(stringResource(R.string.tasks_active_tasks), style = MaterialTheme.typography.titleLarge)
             val activeTasks = all.filter { showDone || !it.task.isCompleted }
-            activeTasks.forEachIndexed { index, item ->
+            activeTasks.forEach { item ->
                 key(item.task.id) {
                     AnimatedVisibility(
                         visible = true,
@@ -263,7 +263,11 @@ fun TasksScreen(
         )
     }
 
-    if (editor) {
+    AnimatedVisibility(
+        visible = editor,
+        enter = fadeIn(tween(180)) + slideInVertically(tween(260)) { it / 5 },
+        exit = fadeOut(tween(120)) + slideOutVertically(tween(180)) { it / 6 },
+    ) {
         TaskDialog(
             initial = editing,
             initialDate = date,
@@ -355,7 +359,7 @@ private fun HourSlot(
 private fun TaskCard(item: TaskWithDetails, toggle: () -> Unit, edit: () -> Unit, dateLabel: String? = null) {
     val task = item.task
     Card(
-        Modifier.fillMaxWidth().clickable(onClick = edit),
+        Modifier.fillMaxWidth().animateContentSize(tween(220)).clickable(onClick = edit),
         shape = RoundedCornerShape(14.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
     ) {
