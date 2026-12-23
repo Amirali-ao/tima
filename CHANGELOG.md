@@ -8,7 +8,7 @@
 - Fixed: swiping between tabs went the wrong way in Persian.
 
 ### Tests
-Not compiled or run: no Android SDK was available. Syntax check only.
+Validated by GitHub Actions Build #464: unit tests, lint, release/debug builds, Android API 34 emulator tests, APK signature and installability checks all passed.
 
 ### Not done yet
 Per-screen redesign (Home, Tasks, details, Calendar, Plan Line, Settings, History, Alarm, dialogs) and dialog/expand animations.

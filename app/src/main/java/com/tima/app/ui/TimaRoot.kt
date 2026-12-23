@@ -67,7 +67,7 @@ fun TimaRoot(settings: AppSettings, viewModel: SettingsViewModel) {
         detectHorizontalDragGestures(
             onHorizontalDrag = { _, amount -> dragDistance += amount },
             onDragEnd = {
-                val forward = if (rtl) dragDistance else -dragDistance
+                val forward = if (rtl) -dragDistance else dragDistance
                 val destinationIndex = when {
                     forward > 90f -> (selectedTopLevel + 1).coerceAtMost(TopLevel.entries.lastIndex)
                     forward < -90f -> (selectedTopLevel - 1).coerceAtLeast(0)
