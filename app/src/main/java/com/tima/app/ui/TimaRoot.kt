@@ -7,6 +7,13 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.foundation.nestedScroll
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.unit.Velocity
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -48,7 +55,24 @@ fun TimaRoot(settings: AppSettings, viewModel: SettingsViewModel) {
     val productivityViewModel: ProductivityViewModel = viewModel(factory = ProductivityViewModel.Factory)
     val entry by navController.currentBackStackEntryAsState()
     val route = entry?.destination?.route
-    val showBar = route != null && route in TopLevel.routes && (route != Routes.HOME || settings.hasSeenTutorial)
+    val topLevelVisible = route != null && route in TopLevel.routes && (route != Routes.HOME || settings.hasSeenTutorial)
+    val (barShownByScroll, setBarShownByScroll) = remember { mutableStateOf(true) }
+    LaunchedEffect(route) { setBarShownByScroll(true) }
+    val scrollBarConnection = remember {
+        object : NestedScrollConnection {
+            override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
+                if (consumed.y < -3f) setBarShownByScroll(true)
+                else if (consumed.y > 3f) setBarShownByScroll(false)
+                return Offset.Zero
+            }
+            override suspend fun onPostFling(consumed: Velocity, available: Velocity): Velocity {
+                if (consumed.y < -80f) setBarShownByScroll(true)
+                else if (consumed.y > 80f) setBarShownByScroll(false)
+                return Velocity.Zero
+            }
+        }
+    }
+    val showBar = topLevelVisible && barShownByScroll
     val selectedTopLevel = TopLevel.entries.indexOfFirst { it.route == route }
     val swipeModifier = if (selectedTopLevel >= 0) Modifier.pointerInput(route) {
         var dragDistance = 0f
@@ -71,6 +95,7 @@ fun TimaRoot(settings: AppSettings, viewModel: SettingsViewModel) {
 
     Box(Modifier.fillMaxSize()) {
         Scaffold(
+            modifier = Modifier.nestedScroll(scrollBarConnection),
             containerColor = MaterialTheme.colorScheme.background,
             bottomBar = {
                 AnimatedVisibility(visible = showBar, enter = slideInVertically { it } + fadeIn(), exit = slideOutVertically { it } + fadeOut()) {
