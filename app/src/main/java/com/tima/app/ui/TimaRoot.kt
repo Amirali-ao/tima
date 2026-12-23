@@ -12,6 +12,10 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -50,14 +54,18 @@ fun TimaRoot(settings: AppSettings, viewModel: SettingsViewModel) {
     val route = entry?.destination?.route
     val showBar = route != null && route in TopLevel.routes && (route != Routes.HOME || settings.hasSeenTutorial)
     val selectedTopLevel = TopLevel.entries.indexOfFirst { it.route == route }
-    val swipeModifier = if (selectedTopLevel >= 0) Modifier.pointerInput(route) {
+    val layoutDirection = LocalLayoutDirection.current
+    val swipeThresholdPx = with(LocalDensity.current) { 64.dp.toPx() }
+    val swipeModifier = if (selectedTopLevel >= 0) Modifier.pointerInput(route, layoutDirection, selectedTopLevel, swipeThresholdPx) {
         var dragDistance = 0f
         detectHorizontalDragGestures(
             onHorizontalDrag = { _, amount -> dragDistance += amount },
             onDragEnd = {
+                // Positive logical movement always means "next", independent of LTR/RTL.
+                val logicalDrag = if (layoutDirection == LayoutDirection.Ltr) -dragDistance else dragDistance
                 val destinationIndex = when {
-                    dragDistance < -90f -> (selectedTopLevel + 1).coerceAtMost(TopLevel.entries.lastIndex)
-                    dragDistance > 90f -> (selectedTopLevel - 1).coerceAtLeast(0)
+                    logicalDrag > swipeThresholdPx -> (selectedTopLevel + 1).coerceAtMost(TopLevel.entries.lastIndex)
+                    logicalDrag < -swipeThresholdPx -> (selectedTopLevel - 1).coerceAtLeast(0)
                     else -> selectedTopLevel
                 }
                 if (destinationIndex != selectedTopLevel) navController.navigate(TopLevel.entries[destinationIndex].route) {
