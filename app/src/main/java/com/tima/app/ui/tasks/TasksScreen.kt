@@ -6,6 +6,13 @@ import android.content.pm.PackageManager
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -173,6 +180,40 @@ fun TasksScreen(
                 }
             }
         }
+
+        // Keep the task list directly under the category filters; don't leave a blank
+        // timeline-sized gap before the user's active work.
+        Column(
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+            modifier = Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 10.dp),
+        ) {
+            Text(stringResource(R.string.tasks_active_tasks), style = MaterialTheme.typography.titleLarge)
+            val activeTasks = all.filter { showDone || !it.task.isCompleted }
+            activeTasks.forEachIndexed { index, item ->
+                key(item.task.id) {
+                    AnimatedVisibility(
+                        visible = true,
+                        enter = fadeIn(tween(220)) + slideInVertically(tween(260)) { it / 3 },
+                    ) {
+                        TaskCard(
+                            item,
+                            { viewModel.complete(item.task.id, !item.task.isCompleted) },
+                            { editing = item; date = LocalDate.ofEpochDay(item.task.dateEpochDay); presetStartMinute = null; editor = true },
+                            dateLabel = CalendarMath.displayDate(LocalDate.ofEpochDay(item.task.dateEpochDay), calendarType, language),
+                        )
+                    }
+                }
+            }
+            if (activeTasks.isEmpty()) {
+                Text(
+                    stringResource(R.string.tasks_empty_day),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.padding(vertical = 8.dp),
+                )
+            }
+        }
+
         Row(Modifier.fillMaxWidth().padding(top = 6.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(R.string.tasks_timeline), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
             TextButton(onClick = { showDone = !showDone }) {
@@ -194,29 +235,14 @@ fun TasksScreen(
                 onAdd = { hour -> presetStartMinute = hour * 60; editing = null; editor = true },
             )
         }
-        Column(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp)) {
-            val anytime = visible.filter { it.task.startMinute == null }
-            if (anytime.isNotEmpty()) {
-                Text(stringResource(R.string.tasks_any_time), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 12.dp))
-                anytime.forEach { item ->
-                    TaskCard(item, { viewModel.complete(item.task.id, !item.task.isCompleted) }, { editing = item; presetStartMinute = null; editor = true })
-                }
-            }
-            Text(stringResource(R.string.tasks_active_tasks), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(top = 14.dp))
-            all.filter { showDone || !it.task.isCompleted }.forEach { item ->
-                TaskCard(
-                    item,
-                    { viewModel.complete(item.task.id, !item.task.isCompleted) },
-                    { editing = item; date = LocalDate.ofEpochDay(item.task.dateEpochDay); presetStartMinute = null; editor = true },
-                    dateLabel = CalendarMath.displayDate(LocalDate.ofEpochDay(item.task.dateEpochDay), calendarType, language),
-                )
-            }
-            if (visible.isEmpty()) {
-                Card(Modifier.fillMaxWidth().padding(top = 8.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
-                    Column(Modifier.fillMaxWidth().padding(22.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(stringResource(R.string.tasks_empty_day), style = MaterialTheme.typography.titleMedium)
-                        Text(stringResource(R.string.tasks_empty_day_hint), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
+        if (visible.isEmpty()) {
+            Card(
+                Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 8.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+            ) {
+                Column(Modifier.fillMaxWidth().padding(22.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(stringResource(R.string.tasks_empty_day), style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.tasks_empty_day_hint), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         }
