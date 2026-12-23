@@ -221,6 +221,30 @@ fun TasksScreen(
             }
         }
 
+        val anytimeTasks = visible.filter { it.task.startMinute == null }
+        AnimatedVisibility(
+            visible = anytimeTasks.isNotEmpty(),
+            enter = fadeIn(tween(180)) + slideInVertically(tween(220)) { it / 4 },
+            exit = fadeOut(tween(120)) + slideOutVertically(tween(160)) { it / 5 },
+        ) {
+            Column(
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+                modifier = Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 10.dp),
+            ) {
+                Text(stringResource(R.string.tasks_any_time), style = MaterialTheme.typography.titleMedium)
+                anytimeTasks.forEach { item ->
+                    key(item.task.id) {
+                        TaskCard(
+                            item,
+                            { viewModel.complete(item.task.id, !item.task.isCompleted) },
+                            { editing = item; date = LocalDate.ofEpochDay(item.task.dateEpochDay); presetStartMinute = null; editor = true },
+                            dateLabel = CalendarMath.displayDate(LocalDate.ofEpochDay(item.task.dateEpochDay), calendarType, language),
+                        )
+                    }
+                }
+            }
+        }
+
         Column(verticalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
             Text(stringResource(R.string.tasks_am), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
             HourTimeline(
