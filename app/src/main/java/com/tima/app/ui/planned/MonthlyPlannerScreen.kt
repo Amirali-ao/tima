@@ -84,6 +84,7 @@ fun MonthlyPlannerScreen(
     onCalendarViewModeChange: (CalendarViewMode) -> Unit,
     viewModel: PlannerViewModel,
     modifier: Modifier = Modifier,
+    onOpenYearlyEvents: () -> Unit = {},
 ) {
     var selectedDate by remember { mutableStateOf(LocalDate.now()) }
     var monthAnchor by remember { mutableStateOf(LocalDate.now()) }
@@ -124,7 +125,10 @@ fun MonthlyPlannerScreen(
         .sortedWith(compareBy<EventEntity> { it.startMinute ?: -1 }.thenBy { it.title.lowercase() })
 
     Column(modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-        ScreenHeader(stringResource(R.string.screen_month))
+        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.weight(1f)) { ScreenHeader(stringResource(R.string.screen_month)) }
+            TextButton(onClick = onOpenYearlyEvents) { Text(stringResource(R.string.year_events_open)) }
+        }
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             FilterChip(
                 selected = settingsCalendar == CalendarType.GREGORIAN,
