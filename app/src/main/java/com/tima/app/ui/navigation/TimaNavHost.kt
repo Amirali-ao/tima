@@ -146,7 +146,7 @@ fun TimaNavHost(
         // Tab screens (no back button)
         composable(Routes.MONTH) { MonthlyPlannerScreen(settings.monthlyCalendarType, viewModel::setMonthlyCalendarType, settings.monthlyCalendarViewMode, viewModel::setMonthlyCalendarViewMode, plannerViewModel, onOpenYearlyEvents = { open(Routes.YEAR) }) }
         composable(Routes.PLAN_LINE) { PlanLineScreen(planLineViewModel, onBack = back) }
-        composable(Routes.ALARMS) { AlarmScreen(alarmViewModel) }
+        composable(Routes.ALARMS) { AlarmScreen(alarmViewModel, onBack = back) }
         composable(Routes.STATS) { ProductivityScreen(productivityViewModel) }
 
         // Routed now, implemented in the stage shown on each screen
@@ -164,7 +164,7 @@ fun TimaNavHost(
             arguments = listOf(navArgument(Routes.TASK_ID_ARG) { type = NavType.LongType }),
         ) { PlannedScreen(R.string.screen_task_details, PlannedGroup.TASKS, onBack = back) }
         composable(Routes.CATEGORIES) { PlannedScreen(R.string.screen_categories, PlannedGroup.TASKS, onBack = back) }
-        composable(Routes.ALARM_SOUNDS) { AlarmScreen(alarmViewModel) }
+        composable(Routes.ALARM_SOUNDS) { AlarmScreen(alarmViewModel, onBack = back) }
         composable(Routes.REMINDERS) { RemindersScreen(tasksViewModel, plannerViewModel, settings.remindersCalendarType, settings.use24Hour, settings, viewModel::setDailyReminderLeadMinutes, viewModel::setMonthlyReminderLeadMinutes, viewModel::setYearlyReminderLeadMinutes, onBack = back, onOpenTasks = { open(Routes.DAILY) }) }
     }
 }
