@@ -163,7 +163,10 @@ fun TasksScreen(
                 }
             }
         }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(
+            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
             FilterChip(selected = categoryId == null, onClick = { categoryId = null }, label = { Text(stringResource(R.string.tasks_all_categories)) })
             categories.forEach { category ->
                 FilterChip(
@@ -390,11 +393,11 @@ private fun HourSlot(
 @Composable
 private fun TaskCard(item: TaskWithDetails, toggle: () -> Unit, edit: () -> Unit, dateLabel: String? = null) {
     val task = item.task
+    val lightPriorityPalette = MaterialTheme.colorScheme.background.luminance() > 0.5f
     val priorityColor = when (Priority.fromValue(task.priority)) {
-        Priority.CRITICAL -> MaterialTheme.colorScheme.error
-        Priority.HIGH -> MaterialTheme.colorScheme.tertiary
-        Priority.MEDIUM -> MaterialTheme.colorScheme.primary
-        Priority.LOW -> MaterialTheme.colorScheme.outline
+        Priority.CRITICAL, Priority.HIGH -> if (lightPriorityPalette) Color(0xFFC62828) else Color(0xFFFF6B6B)
+        Priority.MEDIUM -> if (lightPriorityPalette) Color(0xFF9A7200) else Color(0xFFFFD54F)
+        Priority.LOW -> if (lightPriorityPalette) Color(0xFF2E7D32) else Color(0xFF66BB6A)
     }
     Card(
         Modifier.fillMaxWidth().animateContentSize(spring(stiffness = 520f)).clickable(onClick = edit),
