@@ -12,7 +12,7 @@ object LauncherIconController {
     private const val CHRISTMAS_ALIAS = ".ChristmasLauncher"
     private const val SAKURA_ALIAS = ".SakuraLauncher"
 
-    fun apply(context: Context, themeMode: ThemeMode) {
+    fun apply(context: Context, @Suppress("UNUSED_PARAMETER") themeMode: ThemeMode) {
         val packageManager = context.packageManager
         fun component(alias: String) = ComponentName(
             context.packageName,
