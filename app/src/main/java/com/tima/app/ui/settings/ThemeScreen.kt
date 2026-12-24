@@ -38,7 +38,7 @@ fun ThemeScreen(current: ThemeMode, onSelect: (ThemeMode) -> Unit, onBack: () ->
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            ThemeMode.entries.forEach { mode ->
+            listOf(ThemeMode.SYSTEM, ThemeMode.LIGHT, ThemeMode.DARK).forEach { mode ->
                 SelectableCard(selected = current == mode, onClick = { onSelect(mode) }) {
                     ThemePreview(mode)
                     Spacer(Modifier.width(16.dp))
