@@ -83,7 +83,6 @@ fun TimaRoot(settings: AppSettings, viewModel: SettingsViewModel) {
                         onSelect = { dest -> navController.navigate(dest.route) {
                             popUpTo(Routes.HOME) { inclusive = false }; launchSingleTop = true
                         } },
-                        themeMode = settings.themeMode,
                     )
                 }
             },
