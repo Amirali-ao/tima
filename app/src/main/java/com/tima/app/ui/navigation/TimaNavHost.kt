@@ -22,6 +22,7 @@ import com.tima.app.ui.planned.PlannerViewModel
 import com.tima.app.ui.planned.PlanLineViewModel
 import com.tima.app.ui.planned.PlanLineScreen
 import com.tima.app.ui.planned.MonthlyPlannerScreen
+import com.tima.app.ui.planned.YearlyEventsScreen
 import com.tima.app.ui.settings.LanguageScreen
 import com.tima.app.ui.settings.SettingsScreen
 import com.tima.app.ui.settings.SettingsViewModel
@@ -136,7 +137,7 @@ fun TimaNavHost(
         }
 
         // Tab screens (no back button)
-        composable(Routes.MONTH) { MonthlyPlannerScreen(settings.monthlyCalendarType, viewModel::setMonthlyCalendarType, settings.monthlyCalendarViewMode, viewModel::setMonthlyCalendarViewMode, plannerViewModel) }
+        composable(Routes.MONTH) { MonthlyPlannerScreen(settings.monthlyCalendarType, viewModel::setMonthlyCalendarType, settings.monthlyCalendarViewMode, viewModel::setMonthlyCalendarViewMode, plannerViewModel, onOpenYearlyEvents = { open(Routes.YEAR) }) }
         composable(Routes.PLAN_LINE) { PlanLineScreen(planLineViewModel, onBack = back) }
         composable(Routes.ALARMS) { AlarmScreen(alarmViewModel) }
         composable(Routes.STATS) { ProductivityScreen(productivityViewModel) }
@@ -144,7 +145,7 @@ fun TimaNavHost(
         // Routed now, implemented in the stage shown on each screen
         composable(Routes.DAILY) { TasksScreen(tasksViewModel, settings.tasksCalendarType, onBackHome = { navController.navigate(Routes.HOME) { popUpTo(Routes.HOME) { inclusive = false }; launchSingleTop = true } }, onOpenPlanLine = { open(Routes.PLAN_LINE) }) }
         composable(Routes.WEEK) { PlannedScreen(R.string.screen_week, PlannedGroup.CALENDAR, onBack = back) }
-        composable(Routes.YEAR) { PlannedScreen(R.string.screen_year, PlannedGroup.CALENDAR, onBack = back) }
+        composable(Routes.YEAR) { YearlyEventsScreen(settings.monthlyCalendarType, onBack = back) }
         composable(Routes.HOLIDAYS) { PlannedScreen(R.string.screen_holidays, PlannedGroup.CALENDAR, onBack = back) }
         composable(Routes.ADD_TASK) { TasksScreen(tasksViewModel, settings.tasksCalendarType, onBackHome = back, initiallyOpenEditor = true) }
         composable(
