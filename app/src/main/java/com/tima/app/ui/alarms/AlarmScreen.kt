@@ -19,6 +19,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Alarm
 import androidx.compose.material.icons.rounded.Delete
@@ -61,7 +62,7 @@ import java.time.format.TextStyle
 import java.util.Locale
 
 @Composable
-fun AlarmScreen(viewModel: AlarmViewModel, modifier: Modifier = Modifier) {
+fun AlarmScreen(viewModel: AlarmViewModel, modifier: Modifier = Modifier, onBack: (() -> Unit)? = null) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     val alarms by viewModel.alarms.collectAsStateWithLifecycle()
@@ -97,6 +98,11 @@ fun AlarmScreen(viewModel: AlarmViewModel, modifier: Modifier = Modifier) {
             Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            if (onBack != null) {
+                IconButton(onClick = onBack) {
+                    Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.common_back))
+                }
+            }
             Column(Modifier.weight(1f)) {
                 Text(stringResource(R.string.screen_alarms), style = MaterialTheme.typography.headlineMedium)
                 Text(stringResource(R.string.alarm_screen_subtitle), color = MaterialTheme.colorScheme.onSurfaceVariant)
