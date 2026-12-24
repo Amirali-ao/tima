@@ -1,6 +1,7 @@
 package com.tima.app.ui.navigation
 
 import androidx.compose.animation.AnimatedContentTransitionScope
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -67,8 +68,8 @@ fun TimaNavHost(
                 val to = TopLevel.entries.indexOfFirst { it.route == targetState.destination.route }
                 slideIntoContainer(
                     if (to >= from) AnimatedContentTransitionScope.SlideDirection.Start else AnimatedContentTransitionScope.SlideDirection.End,
-                    tween(300),
-                ) + fadeIn(tween(180))
+                    tween(260, easing = FastOutSlowInEasing),
+                )
             } else fadeIn(tween(300)) + slideIntoContainer(
                 AnimatedContentTransitionScope.SlideDirection.Start, tween(340), initialOffset = { it / 7 },
             )
@@ -79,14 +80,20 @@ fun TimaNavHost(
                 val to = TopLevel.entries.indexOfFirst { it.route == targetState.destination.route }
                 slideOutOfContainer(
                     if (to >= from) AnimatedContentTransitionScope.SlideDirection.Start else AnimatedContentTransitionScope.SlideDirection.End,
-                    tween(300),
-                ) + fadeOut(tween(160))
+                    tween(260, easing = FastOutSlowInEasing),
+                )
             } else fadeOut(tween(220))
         },
-        popEnterTransition = { fadeIn(tween(300)) },
+        popEnterTransition = {
+            slideIntoContainer(
+                AnimatedContentTransitionScope.SlideDirection.End,
+                tween(260, easing = FastOutSlowInEasing),
+            )
+        },
         popExitTransition = {
-            fadeOut(tween(220)) + slideOutOfContainer(
-                AnimatedContentTransitionScope.SlideDirection.End, tween(300), targetOffset = { it / 7 },
+            slideOutOfContainer(
+                AnimatedContentTransitionScope.SlideDirection.End,
+                tween(260, easing = FastOutSlowInEasing),
             )
         },
     ) {
