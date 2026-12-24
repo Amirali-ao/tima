@@ -337,4 +337,7 @@
     <string name="tutorial_next">Next</string>
     <string name="tutorial_get_started">Get started</string>
     <string name="tutorial_step">Step %1$d of %2$d</string>
+    <string name="year_events_title">Annual events</string>
+    <string name="year_events_subtitle">Upcoming holidays and observances over the next 12 months</string>
+    <string name="year_events_open">Year events</string>
 </resources>
