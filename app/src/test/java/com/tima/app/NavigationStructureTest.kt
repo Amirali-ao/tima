@@ -12,5 +12,7 @@ class NavigationStructureTest {
         assertTrue(TopLevel.entries.any { it.route == Routes.DAILY })
         assertFalse(TopLevel.entries.any { it.route == Routes.PLAN_LINE })
         assertFalse(Routes.PLAN_LINE in TopLevel.routes)
+        assertFalse(TopLevel.entries.any { it.route == Routes.ALARMS })
+        assertFalse(Routes.ALARMS in TopLevel.routes)
     }
 }
