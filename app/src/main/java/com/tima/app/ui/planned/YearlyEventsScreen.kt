@@ -53,7 +53,7 @@ fun YearlyEventsScreen(calendarType: CalendarType, onBack: () -> Unit = {}) {
             }
         }.distinctBy { Triple(it.date, it.title, it.kind) }
     }
-    val grouped = datedEvents.groupBy { it.date.month }
+    val grouped = datedEvents.groupBy { java.time.YearMonth.from(it.date) }
 
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 18.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -72,9 +72,9 @@ fun YearlyEventsScreen(calendarType: CalendarType, onBack: () -> Unit = {}) {
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 grouped.forEach { (month, events) ->
-                    item(key = "month-${month.value}") {
+                    item(key = "month-${month.year}-${month.monthValue}") {
                         Text(
-                            month.getDisplayName(java.time.format.TextStyle.FULL, java.util.Locale.forLanguageTag(language)),
+                            CalendarMath.month(events.first().date, calendarType, language).title,
                             modifier = Modifier.padding(start = 4.dp, top = 8.dp),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.SemiBold,
