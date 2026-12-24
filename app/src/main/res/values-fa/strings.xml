@@ -334,4 +334,7 @@
     <string name="tutorial_next">بعدی</string>
     <string name="tutorial_get_started">شروع کنید</string>
     <string name="tutorial_step">مرحلهٔ %1$d از %2$d</string>
+    <string name="year_events_title">رویدادهای سالانه</string>
+    <string name="year_events_subtitle">مناسبت‌ها و تعطیلات ۱۲ ماه آینده</string>
+    <string name="year_events_open">رویدادهای سال</string>
 </resources>
