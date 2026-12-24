@@ -1,5 +1,7 @@
 package com.tima.app.ui.planned
 
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -73,7 +75,6 @@ import com.tima.app.domain.model.CalendarViewMode
 import com.tima.app.domain.model.Priority
 import com.tima.app.domain.model.TaskTextLimits
 import com.tima.app.data.db.TaskWithDetails
-import com.tima.app.ui.components.ScreenHeader
 import java.time.LocalDate
 
 @Composable
@@ -125,9 +126,18 @@ fun MonthlyPlannerScreen(
         .sortedWith(compareBy<EventEntity> { it.startMinute ?: -1 }.thenBy { it.title.lowercase() })
 
     Column(modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.weight(1f)) { ScreenHeader(stringResource(R.string.screen_month)) }
-            TextButton(onClick = onOpenYearlyEvents) { Text(stringResource(R.string.year_events_open)) }
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                stringResource(R.string.screen_month),
+                style = MaterialTheme.typography.headlineMedium,
+                modifier = Modifier.weight(1f),
+            )
+            TextButton(onClick = onOpenYearlyEvents) {
+                Text(stringResource(R.string.year_events_open))
+            }
         }
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             FilterChip(
@@ -178,7 +188,10 @@ fun MonthlyPlannerScreen(
         }
         LazyVerticalGrid(
             columns = GridCells.Fixed(7),
-            modifier = Modifier.fillMaxWidth().height((calendarDays.size / 7 * 52).dp).padding(horizontal = 8.dp),
+            modifier = Modifier.fillMaxWidth()
+                .height((calendarDays.size / 7 * 52).dp)
+                .padding(horizontal = 8.dp)
+                .animateContentSize(spring(stiffness = 460f)),
             userScrollEnabled = false,
         ) {
             items(calendarDays) { day ->
@@ -213,9 +226,11 @@ fun MonthlyPlannerScreen(
             CalendarEvents.forDate(selectedDate, settingsCalendar, language)
         }
         Card(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp)
+                .animateContentSize(spring(stiffness = 500f)),
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-            shape = RoundedCornerShape(16.dp),
+            shape = RoundedCornerShape(22.dp),
+            elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
         ) {
             Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(stringResource(R.string.calendar_events), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
@@ -358,7 +373,12 @@ fun MonthlyPlannerScreen(
 
 @Composable
 private fun PlannerTaskCard(task: TaskWithDetails, onEdit: () -> Unit, onToggle: () -> Unit) {
-    Card(Modifier.fillMaxWidth().clickable(onClick = onEdit), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
+    Card(
+        Modifier.fillMaxWidth().animateContentSize(spring(stiffness = 500f)).clickable(onClick = onEdit),
+        shape = RoundedCornerShape(18.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+    ) {
         Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onToggle) {
                 Icon(if (task.task.isCompleted) Icons.Rounded.CheckCircle else Icons.Rounded.RadioButtonUnchecked, contentDescription = stringResource(if (task.task.isCompleted) R.string.planner_task_done else R.string.planner_task_open))
@@ -510,7 +530,12 @@ private fun PlannerTaskDialog(
 
 @Composable
 private fun PlannerEntryCard(entry: EventEntity, onEdit: () -> Unit, onDelete: () -> Unit) {
-    Card(Modifier.fillMaxWidth().clickable(onClick = onEdit), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)) {
+    Card(
+        Modifier.fillMaxWidth().animateContentSize(spring(stiffness = 500f)).clickable(onClick = onEdit),
+        shape = RoundedCornerShape(18.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+    ) {
         Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(entry.title, style = MaterialTheme.typography.titleSmall)
