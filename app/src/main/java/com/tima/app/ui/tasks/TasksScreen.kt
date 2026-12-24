@@ -1,6 +1,8 @@
 package com.tima.app.ui.tasks
 
 import android.Manifest
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.spring
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
@@ -86,6 +88,8 @@ fun TasksScreen(
     val visible = day.filter { (categoryId == null || it.task.categoryId == categoryId) && (showDone || !it.task.isCompleted) }
     val completed = day.count { it.task.isCompleted }
     val progress = if (day.isEmpty()) 0f else completed.toFloat() / day.size
+    val activeTasks = all.filter { showDone || !it.task.isCompleted }
+        .sortedWith(compareBy<TaskWithDetails> { it.task.dateEpochDay }.thenBy { it.task.startMinute ?: Int.MAX_VALUE })
 
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
@@ -115,7 +119,12 @@ fun TasksScreen(
             }
             TextButton(onClick = onBackHome) { Text(stringResource(R.string.nav_home)) }
         }
-        Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer), shape = RoundedCornerShape(22.dp)) {
+        Card(
+            modifier = Modifier.fillMaxWidth().animateContentSize(spring(stiffness = 420f)),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
+            shape = RoundedCornerShape(26.dp),
+            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+        ) {
             Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(stringResource(R.string.tasks_daily_overview), style = MaterialTheme.typography.labelMedium)
                 Row(verticalAlignment = Alignment.Bottom) {
@@ -178,10 +187,44 @@ fun TasksScreen(
             }
         }
         if (onOpenPlanLine != null) {
-            OutlinedButton(onClick = onOpenPlanLine, modifier = Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 8.dp)) {
-                Icon(Icons.Rounded.AccountTree, contentDescription = null)
-                Spacer(Modifier.width(8.dp))
-                Text(stringResource(R.string.nav_plan_line))
+            Card(
+                modifier = Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 8.dp)
+                    .animateContentSize(spring(stiffness = 500f))
+                    .clickable(onClick = onOpenPlanLine),
+                shape = RoundedCornerShape(22.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
+                elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+            ) {
+                Row(
+                    Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 15.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Surface(
+                        shape = RoundedCornerShape(14.dp),
+                        color = MaterialTheme.colorScheme.secondary.copy(alpha = 0.14f),
+                    ) {
+                        Icon(
+                            Icons.Rounded.AccountTree,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.secondary,
+                            modifier = Modifier.padding(10.dp).size(23.dp),
+                        )
+                    }
+                    Column(Modifier.weight(1f)) {
+                        Text(stringResource(R.string.nav_plan_line), style = MaterialTheme.typography.titleMedium)
+                        Text(
+                            if (language.startsWith("fa")) "هدف‌ها، نقطه‌عطف‌ها و برنامه‌های تو" else "Goals, milestones and nested plans",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.78f),
+                        )
+                    }
+                    Icon(
+                        Icons.Rounded.ChevronRight,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                    )
+                }
             }
         }
         Row(Modifier.fillMaxWidth().padding(top = 6.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -206,15 +249,22 @@ fun TasksScreen(
             )
         }
         Column(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp)) {
-            val anytime = visible.filter { it.task.startMinute == null }
-            if (anytime.isNotEmpty()) {
-                Text(stringResource(R.string.tasks_any_time), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 12.dp))
-                anytime.forEach { item ->
-                    TaskCard(item, { viewModel.complete(item.task.id, !item.task.isCompleted) }, { editing = item; presetStartMinute = null; editor = true })
-                }
+            Row(
+                Modifier.fillMaxWidth().padding(top = 14.dp, bottom = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    stringResource(R.string.tasks_active_tasks),
+                    style = MaterialTheme.typography.titleLarge,
+                    modifier = Modifier.weight(1f),
+                )
+                Text(
+                    activeTasks.size.toString(),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                )
             }
-            Text(stringResource(R.string.tasks_active_tasks), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(top = 14.dp))
-            all.filter { showDone || !it.task.isCompleted }.forEach { item ->
+            activeTasks.forEach { item ->
                 TaskCard(
                     item,
                     { viewModel.complete(item.task.id, !item.task.isCompleted) },
@@ -340,12 +390,23 @@ private fun HourSlot(
 @Composable
 private fun TaskCard(item: TaskWithDetails, toggle: () -> Unit, edit: () -> Unit, dateLabel: String? = null) {
     val task = item.task
+    val priorityColor = when (Priority.fromValue(task.priority)) {
+        Priority.CRITICAL -> MaterialTheme.colorScheme.error
+        Priority.HIGH -> MaterialTheme.colorScheme.tertiary
+        Priority.MEDIUM -> MaterialTheme.colorScheme.primary
+        Priority.LOW -> MaterialTheme.colorScheme.outline
+    }
     Card(
-        Modifier.fillMaxWidth().clickable(onClick = edit),
-        shape = RoundedCornerShape(14.dp),
+        Modifier.fillMaxWidth().animateContentSize(spring(stiffness = 520f)).clickable(onClick = edit),
+        shape = RoundedCornerShape(18.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
     ) {
-        Row(Modifier.padding(horizontal = 9.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.padding(horizontal = 9.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(
+                Modifier.width(4.dp).heightIn(min = 46.dp).clip(RoundedCornerShape(4.dp)).background(priorityColor),
+            )
+            Spacer(Modifier.width(6.dp))
             IconButton(onClick = toggle, modifier = Modifier.size(38.dp)) {
                 Icon(
                     if (task.isCompleted) Icons.Rounded.CheckCircle else Icons.Rounded.RadioButtonUnchecked,
