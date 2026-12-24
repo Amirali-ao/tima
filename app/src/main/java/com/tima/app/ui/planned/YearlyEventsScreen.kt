@@ -95,7 +95,7 @@ fun YearlyEventsScreen(calendarType: CalendarType, onBack: () -> Unit = {}) {
                             )
                         }
                     }
-                    items(events, key = { "${it.date.toEpochDay()}-${it.title}" }) { event ->
+                    items(events, key = { "${it.date.toEpochDay()}-${it.kind}-${it.title}" }) { event ->
                         AnimatedVisibility(visible = true, enter = fadeIn() + slideInVertically { it / 7 }) {
                             val eventColor = when (event.kind) {
                                 2 -> MaterialTheme.colorScheme.error
