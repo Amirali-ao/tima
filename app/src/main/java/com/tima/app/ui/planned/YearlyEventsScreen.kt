@@ -3,6 +3,7 @@ package com.tima.app.ui.planned
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.slideInVertically
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -22,6 +23,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -38,8 +42,9 @@ private data class DatedCalendarEvent(val date: LocalDate, val title: String, va
 fun YearlyEventsScreen(calendarType: CalendarType, onBack: () -> Unit = {}) {
     val language = LanguageManager.current().tag
     val today = LocalDate.now()
-    val datedEvents = remember(today.year, today, calendarType, language) {
-        (0L..365L).map { today.plusDays(it) }.flatMap { date ->
+    val horizonDays = remember(today) { java.time.temporal.ChronoUnit.DAYS.between(today, today.plusYears(1)) }
+    val datedEvents = remember(today, horizonDays, calendarType, language) {
+        (0L..horizonDays).map { today.plusDays(it) }.flatMap { date ->
             CalendarEvents.forDate(date, calendarType, language).map { event ->
                 DatedCalendarEvent(
                     date = date,
@@ -73,40 +78,89 @@ fun YearlyEventsScreen(calendarType: CalendarType, onBack: () -> Unit = {}) {
             ) {
                 grouped.forEach { (month, events) ->
                     item(key = "month-${month.year}-${month.monthValue}") {
-                        Text(
-                            CalendarMath.month(events.first().date, calendarType, language).title,
-                            modifier = Modifier.padding(start = 4.dp, top = 8.dp),
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.SemiBold,
-                        )
+                        Row(
+                            Modifier.fillMaxWidth().padding(start = 4.dp, top = 10.dp, bottom = 2.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                CalendarMath.month(events.first().date, calendarType, language).title,
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                modifier = Modifier.weight(1f),
+                            )
+                            Text(
+                                events.size.toString(),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
                     }
                     items(events, key = { "${it.date.toEpochDay()}-${it.title}" }) { event ->
-                        AnimatedVisibility(visible = true, enter = fadeIn() + slideInVertically { it / 5 }) {
+                        AnimatedVisibility(visible = true, enter = fadeIn() + slideInVertically { it / 7 }) {
+                            val eventColor = when (event.kind) {
+                                2 -> MaterialTheme.colorScheme.error
+                                1 -> MaterialTheme.colorScheme.tertiary
+                                else -> MaterialTheme.colorScheme.primary
+                            }
                             Card(
                                 modifier = Modifier.fillMaxWidth(),
+                                shape = RoundedCornerShape(20.dp),
                                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+                                elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
                             ) {
-                                Row(Modifier.fillMaxWidth().padding(14.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                                    Column(Modifier.weight(1f)) {
-                                        Text(event.title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
+                                Row(
+                                    Modifier.fillMaxWidth().padding(12.dp),
+                                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    Column(
+                                        Modifier.size(width = 54.dp, height = 58.dp)
+                                            .clip(RoundedCornerShape(15.dp))
+                                            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                                            .padding(vertical = 6.dp),
+                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                        verticalArrangement = Arrangement.Center,
+                                    ) {
+                                        Text(
+                                            event.date.dayOfMonth.toString(),
+                                            style = MaterialTheme.typography.titleLarge,
+                                            fontWeight = FontWeight.Bold,
+                                            color = MaterialTheme.colorScheme.onSurface,
+                                        )
+                                        Text(
+                                            event.date.dayOfWeek.getDisplayName(
+                                                java.time.format.TextStyle.SHORT,
+                                                java.util.Locale.forLanguageTag(language),
+                                            ),
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
+                                    }
+                                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                        Text(
+                                            event.title,
+                                            style = MaterialTheme.typography.bodyLarge,
+                                            fontWeight = FontWeight.SemiBold,
+                                        )
                                         Text(
                                             CalendarMath.displayDate(event.date, calendarType, language),
                                             style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         )
+                                        Text(
+                                            stringResource(when (event.kind) {
+                                                2 -> R.string.calendar_event_public_holiday
+                                                1 -> R.string.calendar_event_cultural
+                                                else -> R.string.calendar_event_observance
+                                            }),
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = eventColor,
+                                        )
                                     }
-                                    Text(
-                                        stringResource(when (event.kind) {
-                                            2 -> R.string.calendar_event_public_holiday
-                                            1 -> R.string.calendar_event_cultural
-                                            else -> R.string.calendar_event_observance
-                                        }),
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = when (event.kind) {
-                                            2 -> MaterialTheme.colorScheme.error
-                                            1 -> MaterialTheme.colorScheme.tertiary
-                                            else -> MaterialTheme.colorScheme.primary
-                                        },
+                                    androidx.compose.material3.Icon(
+                                        androidx.compose.material.icons.Icons.Rounded.EventAvailable,
+                                        contentDescription = null,
+                                        tint = eventColor,
                                     )
                                 }
                             }
