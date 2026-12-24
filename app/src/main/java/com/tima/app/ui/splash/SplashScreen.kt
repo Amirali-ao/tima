@@ -40,7 +40,7 @@ import com.tima.app.ui.util.findActivity
 import kotlinx.coroutines.delay
 
 @Composable
-fun SplashScreen(themeMode: ThemeMode, onFinished: () -> Unit) {
+fun SplashScreen(@Suppress("UNUSED_PARAMETER") themeMode: ThemeMode, onFinished: () -> Unit) {
     val draw = remember { Animatable(0f) }
     val scale = remember { Animatable(0.82f) }
     val text = remember { Animatable(0f) }
