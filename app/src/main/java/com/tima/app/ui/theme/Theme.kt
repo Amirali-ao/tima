@@ -16,24 +16,15 @@ import com.tima.app.ui.util.findActivity
 
 @Composable
 fun TimaTheme(themeMode: ThemeMode, content: @Composable () -> Unit) {
+    // SAKURA and CHRISTMAS remain readable only for backward compatibility with
+    // previously persisted settings. They now fall back to the device appearance.
     val dark = when (themeMode) {
-        ThemeMode.SYSTEM -> isSystemInDarkTheme()
         ThemeMode.LIGHT -> false
-        ThemeMode.SAKURA, ThemeMode.CHRISTMAS -> isSystemInDarkTheme()
         ThemeMode.DARK -> true
+        ThemeMode.SYSTEM, ThemeMode.SAKURA, ThemeMode.CHRISTMAS -> isSystemInDarkTheme()
     }
-    val scheme = when (themeMode) {
-        ThemeMode.SAKURA, ThemeMode.CHRISTMAS -> (if (dark) DarkScheme else LightScheme).animated()
-        ThemeMode.DARK -> DarkScheme.animated()
-        ThemeMode.SYSTEM -> (if (dark) DarkScheme else LightScheme).animated()
-        ThemeMode.LIGHT -> LightScheme.animated()
-    }
-    val extras = when (themeMode) {
-        ThemeMode.SAKURA, ThemeMode.CHRISTMAS -> if (dark) DarkExtras else LightExtras
-        ThemeMode.DARK -> DarkExtras
-        ThemeMode.SYSTEM -> if (dark) DarkExtras else LightExtras
-        ThemeMode.LIGHT -> LightExtras
-    }
+    val scheme = (if (dark) DarkScheme else LightScheme).animated()
+    val extras = if (dark) DarkExtras else LightExtras
 
     val view = LocalView.current
     if (!view.isInEditMode) {
