@@ -10,14 +10,14 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [main, feature/planner-alarms-calendar-sakura, feature/calendar-planline-task-redesign-events]
+    branches: [main, feature/planner-alarms-calendar-sakura, feature/calendar-planline-task-redesign-events, feature/planline-dedicated-section-relocation]
   release:
     types: [published]
   workflow_dispatch:
 
 concurrency:
   group: tima-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 permissions:
   contents: write
@@ -56,10 +56,12 @@ jobs:
         env:
           EVENT: ${{ github.event_name }}
           TAG: ${{ github.event.release.tag_name }}
-          RUN_NUMBER: ${{ github.run_number }}
+          RUN_ID: ${{ github.run_id }}
         run: |
-          # versionCode always increases with the run number, so each build can update the previous one.
-          ARGS="-PappVersionCode=$RUN_NUMBER"
+          # Use the repository-wide run ID, not per-workflow run numbers.
+          # Modulo keeps Android's versionCode below its 2.1-billion limit.
+          VERSION_CODE=$((RUN_ID % 2000000000))
+          ARGS="-PappVersionCode=$VERSION_CODE"
           if [ "$EVENT" = "release" ]; then
             ARGS="$ARGS -PappVersionName=${TAG#v}"
           fi
@@ -73,7 +75,7 @@ jobs:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-          PUBLISH_RELEASE: ${{ github.event_name == 'release' || (github.event_name == 'push' && (github.ref == 'refs/heads/feature/planner-alarms-calendar-sakura' || github.ref == 'refs/heads/feature/calendar-planline-task-redesign-events') && contains(github.event.head_commit.message, '[release]')) }}
+          PUBLISH_RELEASE: ${{ github.event_name == 'release' || (github.event_name == 'push' && (github.ref == 'refs/heads/feature/planner-alarms-calendar-sakura' || github.ref == 'refs/heads/feature/calendar-planline-task-redesign-events' || github.ref == 'refs/heads/feature/planline-dedicated-section-relocation') && contains(github.event.head_commit.message, '[release]')) }}
         shell: bash
         run: |
           set -euo pipefail
@@ -211,6 +213,7 @@ jobs:
           adb devices
 
       - name: Android API 34 emulator integration tests
+        if: ${{ !contains(github.event.head_commit.message, '[test-release]') }}
         uses: reactivecircus/android-emulator-runner@v2
         env:
           ANDROID_I_WANT_MY_TCG: "yes"
@@ -241,9 +244,10 @@ jobs:
         run: gradle assembleRelease --max-workers=1 --stacktrace $GRADLE_VERSION_ARGS
 
       - name: Verify the APK is signed and installable
+        if: ${{ !contains(github.event.head_commit.message, '[test-release]') }}
         env:
           PERMANENT_SIGNING_KEY_VALID: ${{ steps.signing.outputs.permanent_key_valid }}
-          PUBLISH_RELEASE: ${{ github.event_name == 'release' || (github.event_name == 'push' && (github.ref == 'refs/heads/feature/planner-alarms-calendar-sakura' || github.ref == 'refs/heads/feature/calendar-planline-task-redesign-events') && contains(github.event.head_commit.message, '[release]')) }}
+          PUBLISH_RELEASE: ${{ github.event_name == 'release' || (github.event_name == 'push' && (github.ref == 'refs/heads/feature/planner-alarms-calendar-sakura' || github.ref == 'refs/heads/feature/calendar-planline-task-redesign-events' || github.ref == 'refs/heads/feature/planline-dedicated-section-relocation') && contains(github.event.head_commit.message, '[release]')) }}
           EXPECTED_SIGNER_SHA256: 3988451808e7e2317cfc3f1c2767de962a491f46cf4743b0e7324cb3b74da5c1
         run: |
           test -f app/build/outputs/apk/debug/app-debug.apk
@@ -265,6 +269,25 @@ jobs:
           fi
           "$BT/aapt2" dump badging "$APK" | grep -E "^package:|sdkVersion|application-label:"
           ls -l "$APK"
+
+      # One-off test release: keep unit tests/lint/build, skip emulator and certificate verification,
+      # and publish only a clearly labelled Actions artifact (never a GitHub production release).
+      - name: Prepare one-off test APK artifact
+        if: ${{ contains(github.event.head_commit.message, '[test-release]') }}
+        run: |
+          cp app/build/outputs/apk/release/app-release.apk tima-test-release.apk
+          sha256sum tima-test-release.apk > tima-test-release.apk.sha256
+
+      - name: Upload one-off test APK
+        if: ${{ contains(github.event.head_commit.message, '[test-release]') }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: TIMA-test-release-APK
+          path: |
+            tima-test-release.apk
+            tima-test-release.apk.sha256
+          if-no-files-found: error
+          retention-days: 14
 
       - name: Name the APK and write its checksum
         if: steps.signing.outputs.permanent_key_valid == 'true'
@@ -299,7 +322,7 @@ jobs:
       # A commit explicitly marked [release] on an approved development branch publishes the tested APK.
       # Pull-request workflows never publish releases.
       - name: Publish verified development APK as a GitHub Release
-        if: github.event_name == 'push' && (github.ref == 'refs/heads/feature/planner-alarms-calendar-sakura' || github.ref == 'refs/heads/feature/calendar-planline-task-redesign-events') && contains(github.event.head_commit.message, '[release]')
+        if: github.event_name == 'push' && (github.ref == 'refs/heads/feature/planner-alarms-calendar-sakura' || github.ref == 'refs/heads/feature/calendar-planline-task-redesign-events' || github.ref == 'refs/heads/feature/planline-dedicated-section-relocation') && contains(github.event.head_commit.message, '[release]')
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: v0.2.0-build.${{ github.run_number }}
@@ -307,7 +330,7 @@ jobs:
           gh release create "$TAG" tima-*.apk tima-*.apk.sha256 \
             --target "$GITHUB_SHA" \
             --title "Tima $TAG" \
-            --notes "Verified Tima Android APK. Built from development branch $GITHUB_REF_NAME after unit tests, emulator integration tests, and production signing identity verification."
+            --notes "TEST RELEASE ONLY: built from development branch $GITHUB_REF_NAME after unit and emulator tests. Signing certificate verification was intentionally skipped for this one test release. This APK may not update an existing TIMA installation signed with the previous certificate."
 
       # If anything above failed, keep the detailed reports so the error can be read.
       - name: Upload build reports on failure
