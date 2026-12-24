@@ -10,6 +10,10 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -19,6 +23,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.geometry.Offset
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -50,6 +58,19 @@ fun TimaRoot(settings: AppSettings, viewModel: SettingsViewModel) {
     val route = entry?.destination?.route
     val showBar = route != null && route in TopLevel.routes && (route != Routes.HOME || settings.hasSeenTutorial)
     val selectedTopLevel = TopLevel.entries.indexOfFirst { it.route == route }
+    var navigationVisible by remember { mutableStateOf(true) }
+    val navigationScrollConnection = remember {
+        object : NestedScrollConnection {
+            override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
+                when {
+                    available.y < -1f -> navigationVisible = false
+                    available.y > 1f -> navigationVisible = true
+                }
+                return Offset.Zero
+            }
+        }
+    }
+    LaunchedEffect(route) { navigationVisible = true }
     val layoutDirection = LocalLayoutDirection.current
     val swipeModifier = if (selectedTopLevel >= 0) Modifier.pointerInput(route, layoutDirection) {
         var dragDistance = 0f
@@ -77,7 +98,7 @@ fun TimaRoot(settings: AppSettings, viewModel: SettingsViewModel) {
         Scaffold(
             containerColor = MaterialTheme.colorScheme.background,
             bottomBar = {
-                AnimatedVisibility(visible = showBar, enter = slideInVertically { it } + fadeIn(), exit = slideOutVertically { it } + fadeOut()) {
+                AnimatedVisibility(visible = showBar && navigationVisible, enter = slideInVertically { it } + fadeIn(), exit = slideOutVertically { it } + fadeOut()) {
                     TimaBottomBar(
                         selectedRoute = route,
                         onSelect = { dest -> navController.navigate(dest.route) {
@@ -87,7 +108,7 @@ fun TimaRoot(settings: AppSettings, viewModel: SettingsViewModel) {
                 }
             },
         ) { inner ->
-            Box(Modifier.padding(inner).fillMaxSize().then(swipeModifier)) {
+            Box(Modifier.padding(inner).fillMaxSize().nestedScroll(navigationScrollConnection).then(swipeModifier)) {
                 TimaNavHost(navController, settings, viewModel, tasksViewModel, plannerViewModel, planLineViewModel, alarmViewModel, productivityViewModel, Modifier.fillMaxSize())
             }
         }
