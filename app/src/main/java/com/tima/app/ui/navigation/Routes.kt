@@ -42,7 +42,6 @@ enum class TopLevel(val route: String, val icon: ImageVector, @StringRes val lab
     Home(Routes.HOME, Icons.Rounded.Home, R.string.nav_home),
     Tasks(Routes.DAILY, Icons.Rounded.TaskAlt, R.string.nav_tasks),
     Calendar(Routes.MONTH, Icons.Rounded.CalendarMonth, R.string.nav_calendar),
-    Alarms(Routes.ALARMS, Icons.Rounded.Alarm, R.string.nav_alarms),
     Stats(Routes.STATS, Icons.Rounded.BarChart, R.string.nav_stats),
     Settings(Routes.SETTINGS, Icons.Rounded.Settings, R.string.nav_settings);
 
