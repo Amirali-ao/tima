@@ -111,7 +111,7 @@ fun TimaSurface(
     content: @Composable () -> Unit,
 ) {
     val base = modifier
-        .shadow(6.dp, shape, ambientColor = TimaBlue.Primary.copy(alpha = 0.5f), spotColor = TimaBlue.Primary.copy(alpha = 0.5f))
+        .shadow(5.dp, shape, ambientColor = Color.Black.copy(alpha = 0.07f), spotColor = Color.Black.copy(alpha = 0.10f))
         .clip(shape)
         .background(color)
         .border(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f), shape)
