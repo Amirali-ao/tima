@@ -16,7 +16,7 @@ object LauncherIconController {
         val packageManager = context.packageManager
         fun component(alias: String) = ComponentName(
             context.packageName,
-            MainActivity::class.java.packageName + alias,
+            context.packageName + alias,
         )
         val selected = when (themeMode) {
             ThemeMode.CHRISTMAS -> CHRISTMAS_ALIAS
