@@ -56,7 +56,7 @@ fun TimaBottomBar(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         TopLevel.entries.forEachIndexed { index, destination ->
-            if (index == 3) {
+            if (index == 2) {
                 Box(Modifier.weight(0.92f), contentAlignment = Alignment.Center) {
                     Box(
                         Modifier

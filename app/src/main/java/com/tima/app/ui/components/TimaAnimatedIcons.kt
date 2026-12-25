@@ -4,11 +4,22 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -235,5 +246,28 @@ fun TimaAnimatedIcon(
                 segment(.2f, .5f, .44f, .75f)
             }
         }
+    }
+}
+
+
+/** Reusable animated back control for every secondary screen. */
+@Composable
+fun TimaBackButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
+    var trigger by remember { mutableIntStateOf(0) }
+    Box(
+        modifier
+            .size(46.dp)
+            .clip(CircleShape)
+            .background(MaterialTheme.colorScheme.surface)
+            .clickable(role = Role.Button) { trigger++; onClick() },
+        contentAlignment = Alignment.Center,
+    ) {
+        TimaAnimatedIcon(
+            kind = TimaIconKind.BACK,
+            selected = false,
+            trigger = trigger,
+            modifier = Modifier.size(23.dp),
+            tint = MaterialTheme.colorScheme.onSurface,
+        )
     }
 }

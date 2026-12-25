@@ -82,21 +82,10 @@ fun ScreenHeader(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (onBack != null) {
-            Box(
-                Modifier
-                    .size(46.dp)
-                    .shadow(3.dp, CircleShape, ambientColor = TimaBlue.Primary, spotColor = TimaBlue.Primary)
-                    .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.surface)
-                    .clickable(role = Role.Button, onClick = onBack),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    Icons.AutoMirrored.Rounded.ArrowBack,
-                    contentDescription = stringResource(R.string.common_back),
-                    tint = MaterialTheme.colorScheme.onSurface,
-                )
-            }
+            TimaBackButton(
+                onClick = onBack,
+                modifier = Modifier.shadow(3.dp, CircleShape, ambientColor = TimaBlue.Primary, spotColor = TimaBlue.Primary),
+            )
             Spacer(Modifier.width(14.dp))
         }
         if (iconKind != null) {

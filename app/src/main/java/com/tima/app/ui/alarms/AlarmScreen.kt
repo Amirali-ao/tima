@@ -57,6 +57,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.tima.app.R
 import com.tima.app.ui.components.TimaAnimatedIcon
 import com.tima.app.ui.components.TimaIconKind
+import com.tima.app.ui.components.TimaBackButton
 import com.tima.app.core.LanguageManager
 import com.tima.app.core.PlannerTime
 import com.tima.app.data.db.AlarmEntity
@@ -102,9 +103,7 @@ fun AlarmScreen(viewModel: AlarmViewModel, modifier: Modifier = Modifier, onBack
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (onBack != null) {
-                IconButton(onClick = onBack) {
-                    Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.common_back))
-                }
+                TimaBackButton(onClick = onBack)
             }
             TimaAnimatedIcon(TimaIconKind.ALARM, selected = true, modifier = Modifier.size(36.dp))
             Spacer(Modifier.size(10.dp))

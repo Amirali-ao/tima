@@ -63,6 +63,7 @@ import androidx.compose.ui.res.stringResource
 import com.tima.app.R
 import com.tima.app.ui.components.TimaAnimatedIcon
 import com.tima.app.ui.components.TimaIconKind
+import com.tima.app.ui.components.TimaBackButton
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.tima.app.data.db.PlanNodeEntity
 import com.tima.app.data.db.PlanWorkspaceEntity
@@ -98,12 +99,7 @@ fun PlanLineScreen(viewModel: PlanLineViewModel, onBack: () -> Unit = {}) {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
-            IconButton(onClick = onBack) {
-                Icon(
-                    Icons.AutoMirrored.Rounded.ArrowBack,
-                    contentDescription = stringResource(R.string.nav_tasks),
-                )
-            }
+            TimaBackButton(onClick = onBack)
             TimaAnimatedIcon(TimaIconKind.PLAN_LINE, selected = true, modifier = Modifier.size(35.dp))
             Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) {
