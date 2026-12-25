@@ -162,9 +162,9 @@ fun HomeScreen(
         remaining = todayTasks.count { !it.task.isCompleted },
     )
 
-    Box(modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFFB01455), Color(0xFF850B3D))))) {
+    Box(modifier.fillMaxSize().background(Brush.verticalGradient(TimaTheme.extras.heroGradient))) {
         LazyColumn(
-            modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 12.dp).clip(RoundedCornerShape(38.dp)).background(Color(0xFFFFFAFC)),
+            modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 12.dp).clip(RoundedCornerShape(38.dp)).background(MaterialTheme.colorScheme.surfaceContainerLow),
             contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 112.dp),
             verticalArrangement = Arrangement.spacedBy(20.dp),
         ) {
@@ -379,10 +379,10 @@ private fun DateLine(text: String, dot: Color, strong: Boolean) {
 @Composable
 private fun ProgressHero(summary: DaySummary, locale: Locale) {
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(30.dp)).background(Color.White).padding(vertical = 18.dp, horizontal = 14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        ProgressRing(progress = summary.progress, trackColor = Color(0xFFE8E3E7), progressColor = Color(0xFFB01455), size = 194.dp, strokeWidth = 15.dp) {
+        ProgressRing(progress = summary.progress, trackColor = MaterialTheme.colorScheme.surfaceVariant, progressColor = MaterialTheme.colorScheme.primary, size = 194.dp, strokeWidth = 15.dp) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(formatNumber(locale, summary.remaining), style = MaterialTheme.typography.displayLarge, color = Color(0xFF292236))
-                Text("${formatNumber(locale, summary.completed)}/${formatNumber(locale, summary.total)} done", style = MaterialTheme.typography.bodyLarge, color = Color(0xFF786674))
+                Text(formatNumber(locale, summary.remaining), style = MaterialTheme.typography.displayLarge, color = MaterialTheme.colorScheme.onSurface)
+                Text("${formatNumber(locale, summary.completed)}/${formatNumber(locale, summary.total)} done", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }
@@ -393,11 +393,11 @@ private fun InfoTile(modifier: Modifier, icon: ImageVector, @StringRes title: In
     TimaSurface(modifier, shape = RoundedCornerShape(26.dp), onClick = onClick) {
         Column(Modifier.fillMaxWidth().padding(vertical = 14.dp, horizontal = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                Icon(icon, contentDescription = null, tint = Color(0xFFB01455), modifier = Modifier.size(20.dp))
+                Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
                 Text(stringResource(title), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
             }
             Spacer(Modifier.height(4.dp))
-            Text(value, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = Color(0xFFB01455))
+            Text(value, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
         }
     }
 }
