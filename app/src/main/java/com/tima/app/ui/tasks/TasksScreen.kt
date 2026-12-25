@@ -54,6 +54,8 @@ import com.tima.app.data.db.TaskWithDetails
 import com.tima.app.domain.model.CalendarType
 import com.tima.app.domain.model.Priority
 import com.tima.app.domain.model.TaskTextLimits
+import com.tima.app.ui.components.TimaAnimatedIcon
+import com.tima.app.ui.components.TimaIconKind
 import java.time.LocalDate
 import java.time.format.TextStyle
 import java.util.Locale
@@ -393,6 +395,7 @@ private fun HourSlot(
 @Composable
 private fun TaskCard(item: TaskWithDetails, toggle: () -> Unit, edit: () -> Unit, dateLabel: String? = null) {
     val task = item.task
+    var toggleTrigger by remember(task.id) { mutableIntStateOf(0) }
     val lightPriorityPalette = MaterialTheme.colorScheme.background.luminance() > 0.5f
     val priorityColor = when (Priority.fromValue(task.priority)) {
         Priority.CRITICAL, Priority.HIGH -> if (lightPriorityPalette) Color(0xFFC62828) else Color(0xFFFF6B6B)
@@ -410,10 +413,12 @@ private fun TaskCard(item: TaskWithDetails, toggle: () -> Unit, edit: () -> Unit
                 Modifier.width(4.dp).heightIn(min = 46.dp).clip(RoundedCornerShape(4.dp)).background(priorityColor),
             )
             Spacer(Modifier.width(6.dp))
-            IconButton(onClick = toggle, modifier = Modifier.size(38.dp)) {
-                Icon(
-                    if (task.isCompleted) Icons.Rounded.CheckCircle else Icons.Rounded.RadioButtonUnchecked,
-                    contentDescription = stringResource(if (task.isCompleted) R.string.planner_task_done else R.string.planner_task_open),
+            IconButton(onClick = { toggleTrigger++; toggle() }, modifier = Modifier.size(38.dp)) {
+                TimaAnimatedIcon(
+                    kind = TimaIconKind.CHECK,
+                    selected = task.isCompleted,
+                    trigger = toggleTrigger,
+                    modifier = Modifier.size(24.dp),
                     tint = if (task.isCompleted) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }

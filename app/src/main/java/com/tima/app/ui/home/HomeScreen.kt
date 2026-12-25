@@ -89,6 +89,8 @@ import com.tima.app.ui.components.Reveal
 import com.tima.app.ui.components.SectionHeader
 import com.tima.app.ui.components.TimaLogo
 import com.tima.app.ui.components.TimaSurface
+import com.tima.app.ui.components.TimaAnimatedIcon
+import com.tima.app.ui.components.TimaIconKind
 import com.tima.app.ui.theme.Radius
 import com.tima.app.ui.theme.TimaTheme
 import com.tima.app.ui.util.currentLocale
@@ -309,12 +311,15 @@ fun HomeScreen(
 
 @Composable
 private fun HomeTaskRow(item: TaskWithDetails, onToggle: () -> Unit, onOpen: () -> Unit) {
+    var toggleTrigger by remember(item.task.id) { mutableIntStateOf(0) }
     TimaSurface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(Radius.Large), onClick = onOpen) {
         Row(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onToggle) {
-                Icon(
-                    if (item.task.isCompleted) Icons.Rounded.CheckCircle else Icons.Rounded.RadioButtonUnchecked,
-                    contentDescription = null,
+            IconButton(onClick = { toggleTrigger++; onToggle() }) {
+                TimaAnimatedIcon(
+                    kind = TimaIconKind.CHECK,
+                    selected = item.task.isCompleted,
+                    trigger = toggleTrigger,
+                    modifier = Modifier.size(24.dp),
                     tint = if (item.task.isCompleted) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }

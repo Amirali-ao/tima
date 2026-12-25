@@ -1,16 +1,23 @@
 package com.tima.app.ui
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -22,6 +29,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -70,6 +80,16 @@ fun TimaRoot(settings: AppSettings, viewModel: SettingsViewModel) {
         }
     }
     LaunchedEffect(route) { navigationVisible = true }
+    var tapFeedbackKey by remember { mutableIntStateOf(0) }
+    var tapFeedbackPoint by remember { mutableStateOf(Offset.Zero) }
+    val tapFeedbackProgress = remember { Animatable(1f) }
+    val tapSlop = with(androidx.compose.ui.platform.LocalDensity.current) { 18.dp.toPx() }
+    LaunchedEffect(tapFeedbackKey) {
+        if (tapFeedbackKey > 0) {
+            tapFeedbackProgress.snapTo(0f)
+            tapFeedbackProgress.animateTo(1f, tween(380))
+        }
+    }
     val layoutDirection = LocalLayoutDirection.current
     val swipeModifier = if (selectedTopLevel >= 0) Modifier.pointerInput(route, layoutDirection) {
         var dragDistance = 0f
@@ -93,7 +113,16 @@ fun TimaRoot(settings: AppSettings, viewModel: SettingsViewModel) {
         )
     } else Modifier
 
-    Box(Modifier.fillMaxSize()) {
+    Box(Modifier.fillMaxSize().pointerInput(tapSlop) {
+        awaitEachGesture {
+            val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+            val up = waitForUpOrCancellation(pass = PointerEventPass.Initial)
+            if (up != null && (up.position - down.position).getDistance() <= tapSlop) {
+                tapFeedbackPoint = up.position
+                tapFeedbackKey++
+            }
+        }
+    }) {
         Scaffold(
             containerColor = MaterialTheme.colorScheme.background,
             bottomBar = {
@@ -110,6 +139,23 @@ fun TimaRoot(settings: AppSettings, viewModel: SettingsViewModel) {
         ) { inner ->
             Box(Modifier.padding(inner).fillMaxSize().nestedScroll(navigationScrollConnection).then(swipeModifier)) {
                 TimaNavHost(navController, settings, viewModel, tasksViewModel, plannerViewModel, planLineViewModel, alarmViewModel, productivityViewModel, Modifier.fillMaxSize())
+            }
+        }
+        Canvas(Modifier.fillMaxSize()) {
+            val progress = tapFeedbackProgress.value
+            if (tapFeedbackKey > 0 && progress < 1f) {
+                val radius = 9.dp.toPx() + 38.dp.toPx() * progress
+                drawCircle(
+                    color = MaterialTheme.colorScheme.primary.copy(alpha = (1f - progress) * 0.22f),
+                    radius = radius,
+                    center = tapFeedbackPoint,
+                    style = Stroke(width = (2.4f - progress * 1.2f).dp.toPx()),
+                )
+                drawCircle(
+                    color = MaterialTheme.colorScheme.primary.copy(alpha = (1f - progress) * 0.12f),
+                    radius = (3.5f - progress * 2f).dp.toPx(),
+                    center = tapFeedbackPoint,
+                )
             }
         }
     }
