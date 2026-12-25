@@ -17,10 +17,12 @@ class LauncherIconInstrumentedTest {
     fun seasonalThemesSwitchAliasesAndRestoreDefault() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val packageManager = context.packageManager
-        val classPackage = MainActivity::class.java.packageName
-        val defaultAlias = ComponentName(context.packageName, "$classPackage.DefaultLauncher")
-        val christmasAlias = ComponentName(context.packageName, "$classPackage.ChristmasLauncher")
-        val sakuraAlias = ComponentName(context.packageName, "$classPackage.SakuraLauncher")
+        // Manifest activity-alias names are resolved against the installed applicationId.
+        // This matters for debug builds, which use the .debug applicationId suffix.
+        val appPackage = context.packageName
+        val defaultAlias = ComponentName(appPackage, "$appPackage.DefaultLauncher")
+        val christmasAlias = ComponentName(appPackage, "$appPackage.ChristmasLauncher")
+        val sakuraAlias = ComponentName(appPackage, "$appPackage.SakuraLauncher")
 
         try {
             LauncherIconController.apply(context, ThemeMode.CHRISTMAS)
