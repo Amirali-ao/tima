@@ -225,6 +225,7 @@
     <string name="update_error_not_newer">نسخهٔ دانلودشده جدیدتر از نسخهٔ نصب‌شده نیست.</string>
     <string name="update_error_install">نصب‌کنندهٔ اندروید باز نشد.</string>
 <string name="nav_tasks">کارها</string>
+    <string name="nav_plan_line">مسیر برنامه</string>
         <string name="tasks_title">کارهای من</string>
     <string name="tasks_subtitle">روز خود را با برنامه‌ریزی هر کار مدیریت کنید</string>
     <string name="tasks_daily_overview">خلاصه روزانه</string>
