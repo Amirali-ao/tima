@@ -194,7 +194,7 @@ fun TasksScreen(
                 modifier = Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 8.dp)
                     .animateContentSize(spring(stiffness = 500f))
                     .clickable(onClick = onOpenPlanLine),
-                shape = RoundedCornerShape(22.dp),
+                shape = RoundedCornerShape(26.dp),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
                 elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
             ) {
@@ -401,7 +401,7 @@ private fun TaskCard(item: TaskWithDetails, toggle: () -> Unit, edit: () -> Unit
     }
     Card(
         Modifier.fillMaxWidth().animateContentSize(spring(stiffness = 520f)).clickable(onClick = edit),
-        shape = RoundedCornerShape(18.dp),
+        shape = RoundedCornerShape(28.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
     ) {
@@ -602,7 +602,7 @@ private fun TaskDialog(
         val duplicate = TaskTextLimits.isDuplicateSubject(normalized, categories.map { it.name })
         AlertDialog(
             onDismissRequest = { showSubjectDialog = false },
-            shape = RoundedCornerShape(24.dp),
+            shape = RoundedCornerShape(28.dp),
             containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
             tonalElevation = 6.dp,
             title = { Text(stringResource(R.string.tasks_add_custom_subject), style = MaterialTheme.typography.titleLarge) },
