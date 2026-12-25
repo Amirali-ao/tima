@@ -84,6 +84,7 @@ fun TimaRoot(settings: AppSettings, viewModel: SettingsViewModel) {
     var tapFeedbackPoint by remember { mutableStateOf(Offset.Zero) }
     val tapFeedbackProgress = remember { Animatable(1f) }
     val tapSlop = with(androidx.compose.ui.platform.LocalDensity.current) { 18.dp.toPx() }
+    val tapFeedbackColor = MaterialTheme.colorScheme.primary
     LaunchedEffect(tapFeedbackKey) {
         if (tapFeedbackKey > 0) {
             tapFeedbackProgress.snapTo(0f)
@@ -146,13 +147,13 @@ fun TimaRoot(settings: AppSettings, viewModel: SettingsViewModel) {
             if (tapFeedbackKey > 0 && progress < 1f) {
                 val radius = 9.dp.toPx() + 38.dp.toPx() * progress
                 drawCircle(
-                    color = MaterialTheme.colorScheme.primary.copy(alpha = (1f - progress) * 0.22f),
+                    color = tapFeedbackColor.copy(alpha = (1f - progress) * 0.22f),
                     radius = radius,
                     center = tapFeedbackPoint,
                     style = Stroke(width = (2.4f - progress * 1.2f).dp.toPx()),
                 )
                 drawCircle(
-                    color = MaterialTheme.colorScheme.primary.copy(alpha = (1f - progress) * 0.12f),
+                    color = tapFeedbackColor.copy(alpha = (1f - progress) * 0.12f),
                     radius = (3.5f - progress * 2f).dp.toPx(),
                     center = tapFeedbackPoint,
                 )
