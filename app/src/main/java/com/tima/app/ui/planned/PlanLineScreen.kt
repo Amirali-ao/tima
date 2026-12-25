@@ -131,7 +131,7 @@ fun PlanLineScreen(viewModel: PlanLineViewModel, onBack: () -> Unit = {}) {
             workspaces.forEach { workspace ->
                 val selected = workspace.id == selectedWorkspaceId
                 Surface(
-                    shape = RoundedCornerShape(24.dp),
+                    shape = RoundedCornerShape(28.dp),
                     color = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant,
                     border = if (selected) BorderStroke(1.dp, MaterialTheme.colorScheme.primary) else null,
                     modifier = Modifier.clickable { selectedWorkspaceId = workspace.id },
@@ -176,7 +176,7 @@ fun PlanLineScreen(viewModel: PlanLineViewModel, onBack: () -> Unit = {}) {
             Card(
                 modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                shape = RoundedCornerShape(18.dp),
+                shape = RoundedCornerShape(28.dp),
             ) {
                 Column(Modifier.padding(14.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
