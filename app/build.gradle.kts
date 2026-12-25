@@ -71,9 +71,8 @@ android {
     }
     kotlinOptions { jvmTarget = "17" }
     buildFeatures { compose = true }
-    // Lint still runs and writes its report (app/build/reports); only fatal errors no longer stop the
-    // APK build. Revisit once the project has compiled cleanly in CI.
-    lint { abortOnError = false }
+    // Keep lint as a required CI gate so Android compatibility and resource issues cannot be hidden.
+    lint { abortOnError = true }
     packaging { resources { excludes += "/META-INF/{AL2.0,LGPL2.1}" } }
 }
 
