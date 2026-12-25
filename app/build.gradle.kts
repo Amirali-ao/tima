@@ -72,7 +72,7 @@ android {
     buildFeatures { compose = true }
     // Lint still runs and writes its report (app/build/reports); only fatal errors no longer stop the
     // APK build. Revisit once the project has compiled cleanly in CI.
-    lint { abortOnError = false }
+    lint { abortOnError = true }
     packaging { resources { excludes += "/META-INF/{AL2.0,LGPL2.1}" } }
 }
 
