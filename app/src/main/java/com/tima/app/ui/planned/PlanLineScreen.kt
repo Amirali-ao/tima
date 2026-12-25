@@ -22,6 +22,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Delete
@@ -63,7 +64,7 @@ import com.tima.app.data.db.PlanNodeEntity
 import com.tima.app.data.db.PlanWorkspaceEntity
 
 @Composable
-fun PlanLineScreen(viewModel: PlanLineViewModel) {
+fun PlanLineScreen(viewModel: PlanLineViewModel, onBack: () -> Unit = {}) {
     val workspaces by viewModel.workspaces.collectAsStateWithLifecycle()
     var selectedWorkspaceId by rememberSaveable { mutableStateOf<Long?>(null) }
     var showWorkspaceDialog by remember { mutableStateOf(false) }
@@ -93,6 +94,9 @@ fun PlanLineScreen(viewModel: PlanLineViewModel) {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
+            IconButton(onClick = onBack) {
+                Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back")
+            }
             Column(Modifier.weight(1f)) {
                 Text("Plan Line", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
                 Text("Turn your goal into connected milestones", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

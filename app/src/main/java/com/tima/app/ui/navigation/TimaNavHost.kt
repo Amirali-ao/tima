@@ -1,6 +1,7 @@
 package com.tima.app.ui.navigation
 
 import androidx.compose.animation.AnimatedContentTransitionScope
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -64,27 +65,35 @@ fun TimaNavHost(
             if (isTop(initialState) && isTop(targetState)) {
                 val from = TopLevel.entries.indexOfFirst { it.route == initialState.destination.route }
                 val to = TopLevel.entries.indexOfFirst { it.route == targetState.destination.route }
-                slideIntoContainer(
-                    if (to >= from) AnimatedContentTransitionScope.SlideDirection.Start else AnimatedContentTransitionScope.SlideDirection.End,
-                    tween(300),
-                ) + fadeIn(tween(180))
-            } else fadeIn(tween(300)) + slideIntoContainer(
-                AnimatedContentTransitionScope.SlideDirection.Start, tween(340), initialOffset = { it / 7 },
+                val direction = if (to > from) AnimatedContentTransitionScope.SlideDirection.Start else AnimatedContentTransitionScope.SlideDirection.End
+                slideIntoContainer(direction, tween(320, easing = FastOutSlowInEasing))
+            } else fadeIn(tween(260)) + slideIntoContainer(
+                AnimatedContentTransitionScope.SlideDirection.Start, tween(320, easing = FastOutSlowInEasing), initialOffset = { it / 7 },
             )
         },
         exitTransition = {
             if (isTop(initialState) && isTop(targetState)) {
                 val from = TopLevel.entries.indexOfFirst { it.route == initialState.destination.route }
                 val to = TopLevel.entries.indexOfFirst { it.route == targetState.destination.route }
-                slideOutOfContainer(
-                    if (to >= from) AnimatedContentTransitionScope.SlideDirection.Start else AnimatedContentTransitionScope.SlideDirection.End,
-                    tween(300),
-                ) + fadeOut(tween(160))
-            } else fadeOut(tween(220))
+                val direction = if (to > from) AnimatedContentTransitionScope.SlideDirection.Start else AnimatedContentTransitionScope.SlideDirection.End
+                slideOutOfContainer(direction, tween(320, easing = FastOutSlowInEasing))
+            } else fadeOut(tween(180))
         },
-        popEnterTransition = { fadeIn(tween(300)) },
+        popEnterTransition = {
+            if (isTop(initialState) && isTop(targetState)) {
+                val from = TopLevel.entries.indexOfFirst { it.route == initialState.destination.route }
+                val to = TopLevel.entries.indexOfFirst { it.route == targetState.destination.route }
+                val direction = if (to > from) AnimatedContentTransitionScope.SlideDirection.Start else AnimatedContentTransitionScope.SlideDirection.End
+                slideIntoContainer(direction, tween(320, easing = FastOutSlowInEasing))
+            } else fadeIn(tween(260))
+        },
         popExitTransition = {
-            fadeOut(tween(220)) + slideOutOfContainer(
+            if (isTop(initialState) && isTop(targetState)) {
+                val from = TopLevel.entries.indexOfFirst { it.route == initialState.destination.route }
+                val to = TopLevel.entries.indexOfFirst { it.route == targetState.destination.route }
+                val direction = if (to > from) AnimatedContentTransitionScope.SlideDirection.Start else AnimatedContentTransitionScope.SlideDirection.End
+                slideOutOfContainer(direction, tween(320, easing = FastOutSlowInEasing))
+            } else fadeOut(tween(180)) + slideOutOfContainer(
                 AnimatedContentTransitionScope.SlideDirection.End, tween(300), targetOffset = { it / 7 },
             )
         },
@@ -135,16 +144,16 @@ fun TimaNavHost(
 
         // Tab screens (no back button)
         composable(Routes.MONTH) { MonthlyPlannerScreen(settings.calendarType, { type -> viewModel.setCalendarType(type) }, settings.calendarViewMode, viewModel::setCalendarViewMode, plannerViewModel) }
-        composable(Routes.PLAN_LINE) { PlanLineScreen(planLineViewModel) }
         composable(Routes.ALARMS) { AlarmScreen(alarmViewModel) }
         composable(Routes.STATS) { ProductivityScreen(productivityViewModel) }
 
         // Routed now, implemented in the stage shown on each screen
-        composable(Routes.DAILY) { TasksScreen(tasksViewModel, settings.calendarType, onBackHome = { navController.navigate(Routes.HOME) { popUpTo(Routes.HOME) { inclusive = false }; launchSingleTop = true } }) }
+        composable(Routes.PLAN_LINE) { PlanLineScreen(planLineViewModel, onBack = back) }
+        composable(Routes.DAILY) { TasksScreen(tasksViewModel, settings.calendarType, onBackHome = { navController.navigate(Routes.HOME) { popUpTo(Routes.HOME) { inclusive = false }; launchSingleTop = true } }, onOpenPlanLine = { open(Routes.PLAN_LINE) }) }
         composable(Routes.WEEK) { PlannedScreen(R.string.screen_week, PlannedGroup.CALENDAR, onBack = back) }
         composable(Routes.YEAR) { PlannedScreen(R.string.screen_year, PlannedGroup.CALENDAR, onBack = back) }
         composable(Routes.HOLIDAYS) { PlannedScreen(R.string.screen_holidays, PlannedGroup.CALENDAR, onBack = back) }
-        composable(Routes.ADD_TASK) { TasksScreen(tasksViewModel, settings.calendarType, onBackHome = back, initiallyOpenEditor = true) }
+        composable(Routes.ADD_TASK) { TasksScreen(tasksViewModel, settings.calendarType, onBackHome = back, onOpenPlanLine = { open(Routes.PLAN_LINE) }, initiallyOpenEditor = true) }
         composable(
             Routes.EDIT_TASK_PATTERN,
             arguments = listOf(navArgument(Routes.TASK_ID_ARG) { type = NavType.LongType }),
