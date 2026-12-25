@@ -5,8 +5,6 @@ package com.tima.app.ui.components
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.scaleIn
@@ -41,8 +39,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -50,7 +46,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
@@ -73,7 +68,6 @@ fun ScreenHeader(
     title: String,
     modifier: Modifier = Modifier,
     onBack: (() -> Unit)? = null,
-    iconKind: TimaIconKind? = null,
 ) {
     Row(
         modifier
@@ -82,20 +76,22 @@ fun ScreenHeader(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (onBack != null) {
-            TimaBackButton(
-                onClick = onBack,
-                modifier = Modifier.shadow(3.dp, CircleShape, ambientColor = TimaBlue.Primary, spotColor = TimaBlue.Primary),
-            )
-            Spacer(Modifier.width(14.dp))
-        }
-        if (iconKind != null) {
             Box(
-                Modifier.size(42.dp).clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.primaryContainer),
+                Modifier
+                    .size(46.dp)
+                    .shadow(3.dp, CircleShape, ambientColor = TimaBlue.Primary, spotColor = TimaBlue.Primary)
+                    .clip(CircleShape)
+                    .background(MaterialTheme.colorScheme.surface)
+                    .clickable(role = Role.Button, onClick = onBack),
                 contentAlignment = Alignment.Center,
             ) {
-                TimaAnimatedIcon(iconKind, selected = true, modifier = Modifier.size(25.dp))
+                Icon(
+                    Icons.AutoMirrored.Rounded.ArrowBack,
+                    contentDescription = stringResource(R.string.common_back),
+                    tint = MaterialTheme.colorScheme.onSurface,
+                )
             }
-            Spacer(Modifier.width(12.dp))
+            Spacer(Modifier.width(14.dp))
         }
         Text(
             title,
@@ -114,22 +110,12 @@ fun TimaSurface(
     onClick: (() -> Unit)? = null,
     content: @Composable () -> Unit,
 ) {
-    val pressScale = remember { Animatable(1f) }
-    var tapToken by remember { mutableIntStateOf(0) }
-    LaunchedEffect(tapToken) {
-        if (tapToken > 0) {
-            pressScale.snapTo(0.985f)
-            pressScale.animateTo(1.025f, spring(dampingRatio = 0.48f, stiffness = 560f))
-            pressScale.animateTo(1f, spring(dampingRatio = 0.62f, stiffness = 420f))
-        }
-    }
     val base = modifier
-        .graphicsLayer { scaleX = pressScale.value; scaleY = pressScale.value }
         .shadow(7.dp, shape, ambientColor = Color.Black.copy(alpha = 0.06f), spotColor = Color.Black.copy(alpha = 0.09f))
         .clip(shape)
         .background(color)
         .border(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f), shape)
-    Box(if (onClick != null) base.clickable { tapToken++; onClick() } else base) { content() }
+    Box(if (onClick != null) base.clickable(onClick = onClick) else base) { content() }
 }
 
 @Composable
@@ -180,43 +166,15 @@ fun SettingsRow(
     subtitle: String? = null,
     onClick: (() -> Unit)? = null,
     trailing: (@Composable () -> Unit)? = null,
-    animatedKind: TimaIconKind? = null,
-    isActive: Boolean = false,
 ) {
-    val iconBounce = remember { Animatable(1f) }
-    var tapToken by remember { mutableIntStateOf(0) }
-    LaunchedEffect(tapToken) {
-        if (tapToken > 0) {
-            iconBounce.snapTo(0.84f)
-            iconBounce.animateTo(1.15f, spring(dampingRatio = 0.42f, stiffness = 520f))
-            iconBounce.animateTo(1f, spring(dampingRatio = 0.58f, stiffness = 390f))
-        }
-    }
     Row(
         modifier
             .fillMaxWidth()
-            .then(if (onClick != null) Modifier.clickable { tapToken++; onClick() } else Modifier)
+            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
             .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (animatedKind != null) {
-            TimaAnimatedIcon(
-                kind = animatedKind,
-                selected = isActive,
-                trigger = tapToken,
-                modifier = Modifier.size(40.dp).graphicsLayer {
-                    scaleX = iconBounce.value
-                    scaleY = iconBounce.value
-                    rotationZ = (1f - iconBounce.value) * 28f
-                },
-            )
-        } else {
-            IconChip(icon, modifier = Modifier.graphicsLayer {
-                scaleX = iconBounce.value
-                scaleY = iconBounce.value
-                rotationZ = (1f - iconBounce.value) * 28f
-            })
-        }
+        IconChip(icon)
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)

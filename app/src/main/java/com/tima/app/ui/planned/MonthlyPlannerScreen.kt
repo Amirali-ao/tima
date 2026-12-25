@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.LazyColumn
@@ -65,8 +64,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.tima.app.R
-import com.tima.app.ui.components.TimaAnimatedIcon
-import com.tima.app.ui.components.TimaIconKind
 import com.tima.app.core.CalendarMath
 import com.tima.app.core.CalendarEvents
 import com.tima.app.core.LanguageManager
@@ -133,8 +130,6 @@ fun MonthlyPlannerScreen(
             Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            TimaAnimatedIcon(TimaIconKind.CALENDAR, selected = true, modifier = Modifier.size(34.dp))
-            Spacer(Modifier.width(10.dp))
             Text(
                 stringResource(R.string.screen_month),
                 style = MaterialTheme.typography.headlineMedium,

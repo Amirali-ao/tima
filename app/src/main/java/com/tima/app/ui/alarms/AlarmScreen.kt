@@ -5,7 +5,6 @@ import android.content.pm.PackageManager
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -55,9 +54,6 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.tima.app.R
-import com.tima.app.ui.components.TimaAnimatedIcon
-import com.tima.app.ui.components.TimaIconKind
-import com.tima.app.ui.components.TimaBackButton
 import com.tima.app.core.LanguageManager
 import com.tima.app.core.PlannerTime
 import com.tima.app.data.db.AlarmEntity
@@ -103,10 +99,10 @@ fun AlarmScreen(viewModel: AlarmViewModel, modifier: Modifier = Modifier, onBack
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (onBack != null) {
-                TimaBackButton(onClick = onBack)
+                IconButton(onClick = onBack) {
+                    Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.common_back))
+                }
             }
-            TimaAnimatedIcon(TimaIconKind.ALARM, selected = true, modifier = Modifier.size(36.dp))
-            Spacer(Modifier.size(10.dp))
             Column(Modifier.weight(1f)) {
                 Text(stringResource(R.string.screen_alarms), style = MaterialTheme.typography.headlineMedium)
                 Text(stringResource(R.string.alarm_screen_subtitle), color = MaterialTheme.colorScheme.onSurfaceVariant)
