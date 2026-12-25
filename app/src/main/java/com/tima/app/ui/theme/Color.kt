@@ -45,6 +45,62 @@ val LightScheme = lightColorScheme(
     surfaceContainerHighest = Color(0xFFE2EBFD),
 )
 
+val SakuraScheme = lightColorScheme(
+    primary = Color(0xFFE7A3BE),
+    onPrimary = Color(0xFF4A1830),
+    primaryContainer = Color(0xFFFFDCE9),
+    onPrimaryContainer = Color(0xFF6B2044),
+    secondary = Color(0xFFB83280),
+    onSecondary = Color.White,
+    secondaryContainer = Color(0xFFF8D5E6),
+    onSecondaryContainer = Color(0xFF6A1745),
+    tertiary = Color(0xFFC94C8B),
+    onTertiary = Color.White,
+    background = Color(0xFFFFF7FA),
+    onBackground = Color(0xFF4A1830),
+    surface = Color(0xFFFFFCFD),
+    onSurface = Color(0xFF4A1830),
+    surfaceVariant = Color(0xFFF8E8EF),
+    onSurfaceVariant = Color(0xFF7D3B5B),
+    outline = Color(0xFFBE8CA3),
+    outlineVariant = Color(0xFFEBD0DC),
+    error = Color(0xFFB4234B),
+    onError = Color.White,
+    surfaceContainerLowest = Color.White,
+    surfaceContainerLow = Color(0xFFFFF8FB),
+    surfaceContainer = Color(0xFFFFEFF5),
+    surfaceContainerHigh = Color(0xFFFBE4ED),
+    surfaceContainerHighest = Color(0xFFF6D9E5),
+)
+
+val ChristmasScheme = lightColorScheme(
+    primary = Color(0xFF176B45),
+    onPrimary = Color.White,
+    primaryContainer = Color(0xFFDDF3E4),
+    onPrimaryContainer = Color(0xFF123C2A),
+    secondary = Color(0xFFB4233D),
+    onSecondary = Color.White,
+    secondaryContainer = Color(0xFFE7F0E6),
+    onSecondaryContainer = Color(0xFF123C2A),
+    tertiary = Color(0xFFC99A2E),
+    onTertiary = Color(0xFF2B210A),
+    background = Color(0xFFF7FAF5),
+    onBackground = Color(0xFF173B2A),
+    surface = Color(0xFFFFFEFC),
+    onSurface = Color(0xFF173B2A),
+    surfaceVariant = Color(0xFFEAF2EB),
+    onSurfaceVariant = Color(0xFF486252),
+    outline = Color(0xFF849889),
+    outlineVariant = Color(0xFFD4E1D6),
+    error = Color(0xFFB42318),
+    onError = Color.White,
+    surfaceContainerLowest = Color.White,
+    surfaceContainerLow = Color(0xFFFBFDF9),
+    surfaceContainer = Color(0xFFF0F6EF),
+    surfaceContainerHigh = Color(0xFFE7F0E6),
+    surfaceContainerHighest = Color(0xFFDDE9DD),
+)
+
 val DarkScheme = darkColorScheme(
     primary = TimaBlue.Accent,
     onPrimary = TimaBlue.Midnight,
@@ -56,7 +112,7 @@ val DarkScheme = darkColorScheme(
     onSecondaryContainer = Color(0xFFDBEAFE),
     tertiary = Color(0xFF93C5FD),
     onTertiary = TimaBlue.Midnight,
-    background = Color(0xFF0B1220),
+    background = TimaBlue.Midnight,
     onBackground = Color(0xFFE6EDFF),
     surface = Color(0xFF111A2E),
     onSurface = Color(0xFFE6EDFF),
@@ -68,7 +124,7 @@ val DarkScheme = darkColorScheme(
     onError = TimaBlue.Midnight,
     surfaceContainerLowest = Color(0xFF0A101D),
     surfaceContainerLow = Color(0xFF0F1829),
-    surfaceContainer = Color(0xFF111A2E),
+    surfaceContainer = Color(0xFF131E34),
     surfaceContainerHigh = Color(0xFF182641),
     surfaceContainerHighest = Color(0xFF1E2E4D),
 )
@@ -97,6 +153,30 @@ val LightExtras = TimaExtras(
     importantEvent = Color(0xFFF59E0B),
     success = Color(0xFF16A34A),
     heroGradient = listOf(Color(0xFF3B82F6), Color(0xFF1D4ED8), Color(0xFF1E3A8A)),
+)
+
+val SakuraExtras = TimaExtras(
+    priorityCritical = Color(0xFFB4234B),
+    priorityHigh = Color(0xFFCE5B77),
+    priorityMedium = Color(0xFFB83280),
+    priorityLow = Color(0xFF8D6680),
+    holiday = Color(0xFFC94C8B),
+    personalEvent = Color(0xFFB83280),
+    importantEvent = Color(0xFFE18A9D),
+    success = Color(0xFF438A68),
+    heroGradient = listOf(Color(0xFFF3B8CE), Color(0xFFD96B9E), Color(0xFF9D3F70)),
+)
+
+val ChristmasExtras = TimaExtras(
+    priorityCritical = Color(0xFFB4233D),
+    priorityHigh = Color(0xFFC46A24),
+    priorityMedium = Color(0xFF176B45),
+    priorityLow = Color(0xFF718477),
+    holiday = Color(0xFFB4233D),
+    personalEvent = Color(0xFF176B45),
+    importantEvent = Color(0xFFC99A2E),
+    success = Color(0xFF2E8B57),
+    heroGradient = listOf(Color(0xFF2E8B57), Color(0xFF176B45), Color(0xFF0F4930)),
 )
 
 val DarkExtras = TimaExtras(
