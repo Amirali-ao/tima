@@ -229,7 +229,7 @@ fun MonthlyPlannerScreen(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp)
                 .animateContentSize(spring(stiffness = 500f)),
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-            shape = RoundedCornerShape(22.dp),
+            shape = RoundedCornerShape(26.dp),
             elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
         ) {
             Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -375,7 +375,7 @@ fun MonthlyPlannerScreen(
 private fun PlannerTaskCard(task: TaskWithDetails, onEdit: () -> Unit, onToggle: () -> Unit) {
     Card(
         Modifier.fillMaxWidth().animateContentSize(spring(stiffness = 500f)).clickable(onClick = onEdit),
-        shape = RoundedCornerShape(18.dp),
+        shape = RoundedCornerShape(28.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
     ) {
@@ -493,7 +493,7 @@ private fun PlannerTaskDialog(
         val normalized = customSubject.trim()
         AlertDialog(
             onDismissRequest = { showSubjectDialog = false },
-            shape = RoundedCornerShape(24.dp),
+            shape = RoundedCornerShape(28.dp),
             containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
             title = { Text(stringResource(R.string.tasks_add_custom_subject)) },
             text = {
@@ -532,7 +532,7 @@ private fun PlannerTaskDialog(
 private fun PlannerEntryCard(entry: EventEntity, onEdit: () -> Unit, onDelete: () -> Unit) {
     Card(
         Modifier.fillMaxWidth().animateContentSize(spring(stiffness = 500f)).clickable(onClick = onEdit),
-        shape = RoundedCornerShape(18.dp),
+        shape = RoundedCornerShape(28.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
     ) {
