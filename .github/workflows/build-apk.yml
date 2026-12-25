@@ -10,7 +10,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [main, feature/planner-alarms-calendar-sakura, feature/calendar-planline-task-redesign-events, feature/planline-dedicated-section-relocation]
+    branches: [main, rebuild/tima-complete-ui-2026, feature/planner-alarms-calendar-sakura, feature/calendar-planline-task-redesign-events, feature/planline-dedicated-section-relocation]
   release:
     types: [published]
   workflow_dispatch:
@@ -75,7 +75,7 @@ jobs:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-          PUBLISH_RELEASE: ${{ github.event_name == 'release' || (github.event_name == 'push' && (github.ref == 'refs/heads/feature/planner-alarms-calendar-sakura' || github.ref == 'refs/heads/feature/calendar-planline-task-redesign-events' || github.ref == 'refs/heads/feature/planline-dedicated-section-relocation') && contains(github.event.head_commit.message, '[release]')) }}
+          PUBLISH_RELEASE: ${{ github.event_name == 'release' || (github.event_name == 'push' && (github.ref == 'refs/heads/feature/planner-alarms-calendar-sakura' || github.ref == 'refs/heads/feature/calendar-planline-task-redesign-events' || github.ref == 'refs/heads/feature/planline-dedicated-section-relocation' || github.ref == 'refs/heads/rebuild/tima-complete-ui-2026') && contains(github.event.head_commit.message, '[release]')) }}
         shell: bash
         run: |
           set -euo pipefail
@@ -249,7 +249,7 @@ jobs:
         env:
           PERMANENT_SIGNING_KEY_VALID: ${{ steps.signing.outputs.permanent_key_valid }}
           PUBLISH_RELEASE: ${{ github.event_name == 'release' || (github.event_name == 'push' && (github.ref == 'refs/heads/feature/planner-alarms-calendar-sakura' || github.ref == 'refs/heads/feature/calendar-planline-task-redesign-events' || github.ref == 'refs/heads/feature/planline-dedicated-section-relocation') && contains(github.event.head_commit.message, '[release]')) }}
-          EXPECTED_SIGNER_SHA256: 3988451808e7e2317cfc3f1c2767de962a491f46cf4743b0e7324cb3b74da5c1
+          EXPECTED_SIGNER_SHA256: 1a58f2bbcfeb0cadd6229935c1e5d21b609d8db22d221b18302547e37918e3de
         run: |
           test -f app/build/outputs/apk/debug/app-debug.apk
           APK=app/build/outputs/apk/release/app-release.apk
