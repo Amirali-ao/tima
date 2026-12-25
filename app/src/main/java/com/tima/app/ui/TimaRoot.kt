@@ -12,6 +12,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -50,19 +52,28 @@ fun TimaRoot(settings: AppSettings, viewModel: SettingsViewModel) {
     val route = entry?.destination?.route
     val showBar = route != null && route in TopLevel.routes && (route != Routes.HOME || settings.hasSeenTutorial)
     val selectedTopLevel = TopLevel.entries.indexOfFirst { it.route == route }
-    val swipeModifier = if (selectedTopLevel >= 0) Modifier.pointerInput(route) {
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    fun openTab(dest: TopLevel) {
+        if (dest == TopLevel.Home) {
+            navController.popBackStack(Routes.HOME, inclusive = false, saveState = true)
+        } else navController.navigate(dest.route) {
+            popUpTo(Routes.HOME) { saveState = true }
+            launchSingleTop = true
+            restoreState = true
+        }
+    }
+    val swipeModifier = if (selectedTopLevel >= 0) Modifier.pointerInput(route, rtl) {
         var dragDistance = 0f
         detectHorizontalDragGestures(
             onHorizontalDrag = { _, amount -> dragDistance += amount },
             onDragEnd = {
+                val forward = if (rtl) -dragDistance else dragDistance
                 val destinationIndex = when {
-                    dragDistance < -90f -> (selectedTopLevel + 1).coerceAtMost(TopLevel.entries.lastIndex)
-                    dragDistance > 90f -> (selectedTopLevel - 1).coerceAtLeast(0)
+                    forward > 90f -> (selectedTopLevel + 1).coerceAtMost(TopLevel.entries.lastIndex)
+                    forward < -90f -> (selectedTopLevel - 1).coerceAtLeast(0)
                     else -> selectedTopLevel
                 }
-                if (destinationIndex != selectedTopLevel) navController.navigate(TopLevel.entries[destinationIndex].route) {
-                    popUpTo(Routes.HOME) { inclusive = false }; launchSingleTop = true
-                }
+                if (destinationIndex != selectedTopLevel) openTab(TopLevel.entries[destinationIndex])
                 dragDistance = 0f
             },
             onDragCancel = { dragDistance = 0f },
@@ -76,9 +87,7 @@ fun TimaRoot(settings: AppSettings, viewModel: SettingsViewModel) {
                 AnimatedVisibility(visible = showBar, enter = slideInVertically { it } + fadeIn(), exit = slideOutVertically { it } + fadeOut()) {
                     TimaBottomBar(
                         selectedRoute = route,
-                        onSelect = { dest -> navController.navigate(dest.route) {
-                            popUpTo(Routes.HOME) { inclusive = false }; launchSingleTop = true
-                        } },
+                        onSelect = ::openTab,
                         themeMode = settings.themeMode,
                     )
                 }
