@@ -100,6 +100,7 @@ fun TimaRoot(settings: AppSettings, viewModel: SettingsViewModel) {
                 AnimatedVisibility(visible = showBar && navigationVisible, enter = slideInVertically { it } + fadeIn(), exit = slideOutVertically { it } + fadeOut()) {
                     TimaBottomBar(
                         selectedRoute = route,
+                        onAdd = { navController.navigate(Routes.ADD_TASK) },
                         onSelect = { dest -> navController.navigate(dest.route) {
                             popUpTo(Routes.HOME) { inclusive = false }; launchSingleTop = true
                         } },
