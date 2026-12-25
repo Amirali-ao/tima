@@ -61,7 +61,7 @@ fun YearlyEventsScreen(calendarType: CalendarType, onBack: () -> Unit = {}) {
     }
     val grouped = datedEvents.groupBy { java.time.YearMonth.from(it.date) }
 
-    Column(Modifier.fillMaxSize()) {
+    Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 18.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.common_back)) }
             Column {
@@ -105,7 +105,7 @@ fun YearlyEventsScreen(calendarType: CalendarType, onBack: () -> Unit = {}) {
                             }
                             Card(
                                 modifier = Modifier.fillMaxWidth(),
-                                shape = RoundedCornerShape(20.dp),
+                                shape = RoundedCornerShape(26.dp),
                                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
                                 elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
                             ) {
