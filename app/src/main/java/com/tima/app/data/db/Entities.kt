@@ -104,7 +104,7 @@ data class EventEntity(
     /** 0 event, 1 note, 2 plan */
     val kind: Int = 0,
     @ColumnInfo(defaultValue = "0") val repeatsMonthly: Boolean = false,
-    val repeatsYearly: Boolean = false,
+    @ColumnInfo(defaultValue = "0") val repeatsYearly: Boolean = false,
     val createdAt: Long,
     val updatedAt: Long,
 )
