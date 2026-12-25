@@ -218,8 +218,6 @@ jobs:
           adb devices
 
       - name: Android API 34 emulator integration tests
-        # Temporarily skipped at the user's request; restore after the runner/API issue is fixed.
-        if: ${{ false }}
         uses: reactivecircus/android-emulator-runner@v2
         env:
           ANDROID_I_WANT_MY_TCG: "yes"
