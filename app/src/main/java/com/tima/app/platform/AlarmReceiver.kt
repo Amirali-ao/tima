@@ -8,6 +8,7 @@ import android.content.Context
 import android.content.Intent
 import android.media.AudioAttributes
 import android.os.Build
+import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import com.tima.app.R
@@ -49,6 +50,8 @@ class AlarmReceiver : BroadcastReceiver() {
                 } else {
                     AlarmScheduler(context).scheduleAfterFiring(alarm)
                 }
+            } catch (error: Exception) {
+                Log.e("TIMA.AlarmReceiver", "Unable to process alarm broadcast", error)
             } finally {
                 database?.close()
                 pending.finish()
