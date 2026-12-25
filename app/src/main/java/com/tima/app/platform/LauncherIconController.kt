@@ -16,7 +16,7 @@ object LauncherIconController {
         val packageManager = context.packageManager
         fun component(alias: String) = ComponentName(
             context.packageName,
-            MainActivity::class.java.packageName + alias,
+            context.packageName + alias,
         )
         // Old aliases remain in the manifest for installed-app compatibility,
         // but new app launches always use the standard TIMA icon.
