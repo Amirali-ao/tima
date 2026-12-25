@@ -36,19 +36,19 @@ import com.tima.app.ui.navigation.TopLevel
 
 @Composable
 fun TimaBottomBar(selectedRoute: String?, onSelect: (TopLevel) -> Unit, onAdd: () -> Unit, modifier: Modifier = Modifier) {
-    Row(modifier.fillMaxWidth().background(Color(0xFF990D49)).navigationBarsPadding().padding(horizontal = 5.dp, vertical = 8.dp),
+    Row(modifier.fillMaxWidth().background(MaterialTheme.colorScheme.primary).navigationBarsPadding().padding(horizontal = 5.dp, vertical = 8.dp),
         horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
         TopLevel.entries.forEachIndexed { index, destination ->
             if (index == 3) Box(Modifier.weight(1.15f), contentAlignment = Alignment.Center) {
-                IconButton(onClick = onAdd, modifier = Modifier.size(66.dp).clip(CircleShape).background(Color.White)) {
-                    Icon(Icons.Rounded.Add, contentDescription = "Add task", tint = Color(0xFFB01455), modifier = Modifier.size(38.dp))
+                IconButton(onClick = onAdd, modifier = Modifier.size(66.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surface)) {
+                    Icon(Icons.Rounded.Add, contentDescription = "Add task", tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(38.dp))
                 }
             }
             val selected = destination.route == selectedRoute
-            val tint by animateColorAsState(if (selected) Color(0xFF990D49) else Color.White, tween(180), label = "tabTint")
+            val tint by animateColorAsState(if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onPrimary, tween(180), label = "tabTint")
             val scale by animateFloatAsState(if (selected) 1.06f else 1f, spring(dampingRatio = 0.62f), label = "tabScale")
             val label = stringResource(destination.label)
-            Column(Modifier.weight(1f).clip(RoundedCornerShape(18.dp)).background(if (selected) Color.White else Color.Transparent)
+            Column(Modifier.weight(1f).clip(RoundedCornerShape(18.dp)).background(if (selected) MaterialTheme.colorScheme.surface else Color.Transparent)
                 .clickable(role = Role.Tab, onClick = { onSelect(destination) }).padding(horizontal = 2.dp, vertical = 7.dp),
                 horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 Icon(destination.icon, contentDescription = label, tint = tint, modifier = Modifier.size(24.dp).graphicsLayer { scaleX=scale; scaleY=scale })
