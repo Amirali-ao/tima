@@ -55,6 +55,8 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.tima.app.R
+import com.tima.app.ui.components.TimaAnimatedIcon
+import com.tima.app.ui.components.TimaIconKind
 import com.tima.app.core.LanguageManager
 import com.tima.app.core.PlannerTime
 import com.tima.app.data.db.AlarmEntity
@@ -104,6 +106,8 @@ fun AlarmScreen(viewModel: AlarmViewModel, modifier: Modifier = Modifier, onBack
                     Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.common_back))
                 }
             }
+            TimaAnimatedIcon(TimaIconKind.ALARM, selected = true, modifier = Modifier.size(36.dp))
+            Spacer(Modifier.size(10.dp))
             Column(Modifier.weight(1f)) {
                 Text(stringResource(R.string.screen_alarms), style = MaterialTheme.typography.headlineMedium)
                 Text(stringResource(R.string.alarm_screen_subtitle), color = MaterialTheme.colorScheme.onSurfaceVariant)

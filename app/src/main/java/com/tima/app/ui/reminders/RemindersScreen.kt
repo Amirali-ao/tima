@@ -39,6 +39,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.tima.app.R
+import com.tima.app.ui.components.TimaAnimatedIcon
+import com.tima.app.ui.components.TimaIconKind
 import com.tima.app.core.CalendarMath
 import com.tima.app.core.LanguageManager
 import com.tima.app.core.TimaDates
@@ -118,6 +120,8 @@ fun RemindersScreen(
     Column(Modifier.fillMaxSize().padding(horizontal = 20.dp)) {
         Row(Modifier.fillMaxWidth().padding(vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onBack) { Icon(Icons.Rounded.ArrowBack, contentDescription = stringResource(R.string.tasks_back)) }
+            TimaAnimatedIcon(TimaIconKind.REMINDER, selected = true, modifier = Modifier.size(35.dp))
+            Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) {
                 Text(stringResource(R.string.reminders_title), style = MaterialTheme.typography.headlineMedium)
                 Text(stringResource(R.string.reminders_subtitle), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

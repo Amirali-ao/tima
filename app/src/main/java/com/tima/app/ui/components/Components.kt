@@ -73,6 +73,7 @@ fun ScreenHeader(
     title: String,
     modifier: Modifier = Modifier,
     onBack: (() -> Unit)? = null,
+    iconKind: TimaIconKind? = null,
 ) {
     Row(
         modifier
@@ -98,6 +99,15 @@ fun ScreenHeader(
             }
             Spacer(Modifier.width(14.dp))
         }
+        if (iconKind != null) {
+            Box(
+                Modifier.size(42.dp).clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.primaryContainer),
+                contentAlignment = Alignment.Center,
+            ) {
+                TimaAnimatedIcon(iconKind, selected = true, modifier = Modifier.size(25.dp))
+            }
+            Spacer(Modifier.width(12.dp))
+        }
         Text(
             title,
             style = MaterialTheme.typography.headlineMedium,
@@ -115,12 +125,22 @@ fun TimaSurface(
     onClick: (() -> Unit)? = null,
     content: @Composable () -> Unit,
 ) {
+    val pressScale = remember { Animatable(1f) }
+    var tapToken by remember { mutableIntStateOf(0) }
+    LaunchedEffect(tapToken) {
+        if (tapToken > 0) {
+            pressScale.snapTo(0.985f)
+            pressScale.animateTo(1.025f, spring(dampingRatio = 0.48f, stiffness = 560f))
+            pressScale.animateTo(1f, spring(dampingRatio = 0.62f, stiffness = 420f))
+        }
+    }
     val base = modifier
+        .graphicsLayer { scaleX = pressScale.value; scaleY = pressScale.value }
         .shadow(7.dp, shape, ambientColor = Color.Black.copy(alpha = 0.06f), spotColor = Color.Black.copy(alpha = 0.09f))
         .clip(shape)
         .background(color)
         .border(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f), shape)
-    Box(if (onClick != null) base.clickable(onClick = onClick) else base) { content() }
+    Box(if (onClick != null) base.clickable { tapToken++; onClick() } else base) { content() }
 }
 
 @Composable
@@ -171,6 +191,8 @@ fun SettingsRow(
     subtitle: String? = null,
     onClick: (() -> Unit)? = null,
     trailing: (@Composable () -> Unit)? = null,
+    animatedKind: TimaIconKind? = null,
+    isActive: Boolean = false,
 ) {
     val iconBounce = remember { Animatable(1f) }
     var tapToken by remember { mutableIntStateOf(0) }
@@ -188,11 +210,24 @@ fun SettingsRow(
             .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        IconChip(icon, modifier = Modifier.graphicsLayer {
-            scaleX = iconBounce.value
-            scaleY = iconBounce.value
-            rotationZ = (1f - iconBounce.value) * 28f
-        })
+        if (animatedKind != null) {
+            TimaAnimatedIcon(
+                kind = animatedKind,
+                selected = isActive,
+                trigger = tapToken,
+                modifier = Modifier.size(40.dp).graphicsLayer {
+                    scaleX = iconBounce.value
+                    scaleY = iconBounce.value
+                    rotationZ = (1f - iconBounce.value) * 28f
+                },
+            )
+        } else {
+            IconChip(icon, modifier = Modifier.graphicsLayer {
+                scaleX = iconBounce.value
+                scaleY = iconBounce.value
+                rotationZ = (1f - iconBounce.value) * 28f
+            })
+        }
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)

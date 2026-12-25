@@ -115,6 +115,8 @@ fun TasksScreen(
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp)) {
         Row(Modifier.fillMaxWidth().padding(vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+            TimaAnimatedIcon(TimaIconKind.TASKS, selected = true, modifier = Modifier.size(36.dp))
+            Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) {
                 Text(stringResource(R.string.tasks_title), style = MaterialTheme.typography.headlineMedium)
                 Text(stringResource(R.string.tasks_subtitle), color = MaterialTheme.colorScheme.onSurfaceVariant)

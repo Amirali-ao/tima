@@ -27,13 +27,14 @@ import com.tima.app.core.LanguageManager
 import com.tima.app.domain.model.AppLanguage
 import com.tima.app.ui.components.ScreenHeader
 import com.tima.app.ui.components.SelectableCard
+import com.tima.app.ui.components.TimaIconKind
 
 @Composable
 fun LanguageScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
     var selected by remember { mutableStateOf(LanguageManager.current()) }
 
     Column(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
-        ScreenHeader(stringResource(R.string.language_title), onBack = onBack)
+        ScreenHeader(stringResource(R.string.language_title), onBack = onBack, iconKind = TimaIconKind.LANGUAGE)
         Column(Modifier.padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Text(
                 stringResource(R.string.language_note),

@@ -23,7 +23,7 @@ import androidx.compose.ui.unit.dp
 
 /** Hand-drawn TIMA glyphs. Every glyph has its own motion rather than using static font icons. */
 enum class TimaIconKind {
-    HOME, TASKS, CALENDAR, STATS, SETTINGS, ADD, PLAN_LINE,
+    HOME, TASKS, CALENDAR, STATS, SETTINGS, ADD, PLAN_LINE, USER,
     ALARM, REMINDER, CATEGORY, LANGUAGE, THEME, HOLIDAY, UPDATE,
     INFO, EDIT, DELETE, CHECK, BACK,
 }
@@ -81,6 +81,10 @@ fun TimaAnimatedIcon(
         val center = p(0.5f, 0.5f)
 
         when (kind) {
+            TimaIconKind.USER -> {
+                drawCircle(ink, unit * .16f, p(.5f, .34f), style = line)
+                drawArc(ink, 205f, 130f, false, p(.2f, .43f), Size(w * .6f, h * .5f), style = line)
+            }
             TimaIconKind.HOME -> {
                 val roof = Path().apply { moveTo(w * .15f, h * .45f); lineTo(w * .5f, h * .16f); lineTo(w * .85f, h * .45f) }
                 drawPath(roof, ink, style = line)

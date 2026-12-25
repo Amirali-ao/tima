@@ -36,6 +36,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.tima.app.R
+import com.tima.app.ui.components.TimaAnimatedIcon
+import com.tima.app.ui.components.TimaIconKind
 import com.tima.app.core.LanguageManager
 import com.tima.app.data.db.DailyTaskStats
 import com.tima.app.domain.model.ProductivityPeriod
@@ -62,9 +64,16 @@ fun ProductivityScreen(viewModel: ProductivityViewModel, modifier: Modifier = Mo
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         item {
-            Column(Modifier.padding(top = 18.dp)) {
-                Text(stringResource(R.string.screen_stats), style = MaterialTheme.typography.headlineMedium)
-                Text(stringResource(R.string.productivity_subtitle), color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Row(
+                Modifier.padding(top = 18.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                TimaAnimatedIcon(TimaIconKind.STATS, selected = true, modifier = Modifier.size(36.dp))
+                Column {
+                    Text(stringResource(R.string.screen_stats), style = MaterialTheme.typography.headlineMedium)
+                    Text(stringResource(R.string.productivity_subtitle), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
             }
         }
         item {

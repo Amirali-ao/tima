@@ -51,6 +51,7 @@ import com.tima.app.ui.components.ScreenHeader
 import com.tima.app.ui.components.SettingsGroup
 import com.tima.app.ui.components.SettingsRow
 import com.tima.app.ui.components.TimaSegmented
+import com.tima.app.ui.components.TimaIconKind
 
 fun ThemeMode.labelRes(): Int = when (this) {
     ThemeMode.SYSTEM -> R.string.theme_system
@@ -89,7 +90,7 @@ fun SettingsScreen(
     }
 
     Column(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
-        ScreenHeader(stringResource(R.string.settings_title))
+        ScreenHeader(stringResource(R.string.settings_title), iconKind = TimaIconKind.SETTINGS)
         Column(
             Modifier
                 .weight(1f)
@@ -103,6 +104,7 @@ fun SettingsScreen(
                     title = stringResource(R.string.settings_name),
                     subtitle = settings.userName.ifBlank { stringResource(R.string.settings_name_not_set) },
                     onClick = { showNameDialog = true },
+                    animatedKind = TimaIconKind.USER,
                 )
             }
 
@@ -112,6 +114,7 @@ fun SettingsScreen(
                     title = stringResource(R.string.settings_language),
                     subtitle = stringResource(LanguageManager.current().nativeNameRes()),
                     onClick = onOpenLanguage,
+                    animatedKind = TimaIconKind.LANGUAGE,
                 )
                 GroupDivider()
                 SettingsRow(
@@ -119,9 +122,10 @@ fun SettingsScreen(
                     title = stringResource(R.string.settings_theme),
                     subtitle = stringResource(settings.themeMode.labelRes()),
                     onClick = onOpenTheme,
+                    animatedKind = TimaIconKind.THEME,
                 )
                 GroupDivider()
-                SettingsRow(icon = Icons.Rounded.CalendarMonth, title = stringResource(R.string.settings_calendar_type))
+                SettingsRow(icon = Icons.Rounded.CalendarMonth, title = stringResource(R.string.settings_calendar_type), animatedKind = TimaIconKind.CALENDAR, isActive = settings.calendarType == CalendarType.PERSIAN)
                 TimaSegmented(
                     options = listOf(stringResource(R.string.calendar_gregorian), stringResource(R.string.calendar_persian)),
                     selectedIndex = settings.calendarType.ordinal,
@@ -129,7 +133,7 @@ fun SettingsScreen(
                     modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
                 )
                 GroupDivider()
-                SettingsRow(icon = Icons.Rounded.CalendarMonth, title = stringResource(R.string.settings_calendar_view))
+                SettingsRow(icon = Icons.Rounded.CalendarMonth, title = stringResource(R.string.settings_calendar_view), animatedKind = TimaIconKind.CALENDAR, isActive = settings.calendarViewMode == CalendarViewMode.MONTH)
                 TimaSegmented(
                     options = listOf(stringResource(R.string.calendar_view_month), stringResource(R.string.calendar_view_week)),
                     selectedIndex = if (settings.calendarViewMode == CalendarViewMode.MONTH) 0 else 1,
@@ -142,11 +146,13 @@ fun SettingsScreen(
                     title = stringResource(R.string.settings_time_format),
                     subtitle = stringResource(R.string.settings_time_format_desc),
                     trailing = { Switch(checked = settings.use24Hour, onCheckedChange = onUse24HourChange) },
+                    animatedKind = TimaIconKind.ALARM,
+                    isActive = settings.use24Hour,
                 )
             }
 
             SettingsGroup(title = stringResource(R.string.settings_section_other_calendars)) {
-                SettingsRow(icon = Icons.Rounded.CalendarMonth, title = stringResource(R.string.settings_tasks_calendar))
+                SettingsRow(icon = Icons.Rounded.CalendarMonth, title = stringResource(R.string.settings_tasks_calendar), animatedKind = TimaIconKind.CALENDAR, isActive = settings.tasksCalendarType == CalendarType.PERSIAN)
                 TimaSegmented(
                     options = listOf(stringResource(R.string.calendar_gregorian), stringResource(R.string.calendar_persian)),
                     selectedIndex = settings.tasksCalendarType.ordinal,
@@ -154,7 +160,7 @@ fun SettingsScreen(
                     modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
                 )
                 GroupDivider()
-                SettingsRow(icon = Icons.Rounded.CalendarMonth, title = stringResource(R.string.settings_reminders_calendar))
+                SettingsRow(icon = Icons.Rounded.CalendarMonth, title = stringResource(R.string.settings_reminders_calendar), animatedKind = TimaIconKind.CALENDAR, isActive = settings.remindersCalendarType == CalendarType.PERSIAN)
                 TimaSegmented(
                     options = listOf(stringResource(R.string.calendar_gregorian), stringResource(R.string.calendar_persian)),
                     selectedIndex = settings.remindersCalendarType.ordinal,
@@ -164,19 +170,19 @@ fun SettingsScreen(
             }
 
             SettingsGroup(title = stringResource(R.string.settings_section_planning)) {
-                SettingsRow(Icons.Rounded.Alarm, stringResource(R.string.settings_alarm_sounds), onClick = onOpenAlarmSounds)
+                SettingsRow(Icons.Rounded.Alarm, stringResource(R.string.settings_alarm_sounds), onClick = onOpenAlarmSounds, animatedKind = TimaIconKind.ALARM)
                 GroupDivider()
-                SettingsRow(Icons.Rounded.NotificationsActive, stringResource(R.string.settings_reminders), onClick = onOpenReminders)
+                SettingsRow(Icons.Rounded.NotificationsActive, stringResource(R.string.settings_reminders), onClick = onOpenReminders, animatedKind = TimaIconKind.REMINDER)
                 GroupDivider()
-                SettingsRow(Icons.Rounded.Category, stringResource(R.string.settings_categories), onClick = onOpenCategories)
+                SettingsRow(Icons.Rounded.Category, stringResource(R.string.settings_categories), onClick = onOpenCategories, animatedKind = TimaIconKind.CATEGORY)
                 GroupDivider()
-                SettingsRow(Icons.Rounded.Event, stringResource(R.string.settings_holidays), onClick = onOpenHolidays)
+                SettingsRow(Icons.Rounded.Event, stringResource(R.string.settings_holidays), onClick = onOpenHolidays, animatedKind = TimaIconKind.HOLIDAY)
             }
 
             UpdateSection()
 
             SettingsGroup(title = stringResource(R.string.settings_section_help)) {
-                SettingsRow(Icons.Rounded.Info, stringResource(R.string.settings_tutorial), onClick = onOpenTutorial)
+                SettingsRow(Icons.Rounded.Info, stringResource(R.string.settings_tutorial), onClick = onOpenTutorial, animatedKind = TimaIconKind.INFO)
             }
 
             SettingsGroup(title = stringResource(R.string.settings_section_about)) {
@@ -184,6 +190,7 @@ fun SettingsScreen(
                     icon = Icons.Rounded.Info,
                     title = stringResource(R.string.settings_about_tima),
                     subtitle = stringResource(R.string.settings_version, versionName) + "\n" + stringResource(R.string.settings_about_desc),
+                    animatedKind = TimaIconKind.INFO,
                 )
             }
             Spacer(Modifier.height(8.dp))

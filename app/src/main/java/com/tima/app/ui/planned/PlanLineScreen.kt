@@ -61,6 +61,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.res.stringResource
 import com.tima.app.R
+import com.tima.app.ui.components.TimaAnimatedIcon
+import com.tima.app.ui.components.TimaIconKind
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.tima.app.data.db.PlanNodeEntity
 import com.tima.app.data.db.PlanWorkspaceEntity
@@ -102,6 +104,8 @@ fun PlanLineScreen(viewModel: PlanLineViewModel, onBack: () -> Unit = {}) {
                     contentDescription = stringResource(R.string.nav_tasks),
                 )
             }
+            TimaAnimatedIcon(TimaIconKind.PLAN_LINE, selected = true, modifier = Modifier.size(35.dp))
+            Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) {
                 Text(stringResource(R.string.plan_line_title), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
                 Text(stringResource(R.string.plan_line_subtitle), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
