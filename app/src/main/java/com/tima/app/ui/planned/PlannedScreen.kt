@@ -62,7 +62,7 @@ fun PlannedScreen(
         animationSpec = infiniteRepeatable(tween(1600), RepeatMode.Reverse),
         label = "pulseScale",
     )
-    Column(modifier.fillMaxSize()) {
+    Column(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         ScreenHeader(stringResource(title), onBack = onBack)
         Column(
             Modifier.weight(1f).padding(horizontal = 36.dp),
