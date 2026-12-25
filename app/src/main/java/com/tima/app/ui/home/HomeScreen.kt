@@ -162,10 +162,10 @@ fun HomeScreen(
         remaining = todayTasks.count { !it.task.isCompleted },
     )
 
-    Box(modifier.fillMaxSize()) {
+    Box(modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFFB01455), Color(0xFF850B3D))))) {
         LazyColumn(
-            modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 112.dp),
+            modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 12.dp).clip(RoundedCornerShape(38.dp)).background(Color(0xFFFFFAFC)),
+            contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 112.dp),
             verticalArrangement = Arrangement.spacedBy(20.dp),
         ) {
             item(key = "header") { Reveal(0) { HomeHeader(now, settings, locale) } }
@@ -354,39 +354,12 @@ private fun reminderAtMillis(epochDay: Long, startMinute: Int, leadMinutes: Int)
 
 @Composable
 private fun HomeHeader(now: Long, settings: AppSettings, locale: Locale) {
-    val lang = locale.language
-    val hour = remember(now) { Calendar.getInstance().apply { timeInMillis = now }.get(Calendar.HOUR_OF_DAY) }
-    val greetingRes = when (DayPeriod.forHour(hour)) {
-        DayPeriod.MORNING -> R.string.greeting_morning
-        DayPeriod.AFTERNOON -> R.string.greeting_afternoon
-        DayPeriod.EVENING -> R.string.greeting_evening
-        DayPeriod.NIGHT -> R.string.greeting_night
-    }
-    val greeting = stringResource(greetingRes)
-    val greetingLine = if (settings.userName.isBlank()) greeting
-    else stringResource(R.string.greeting_with_name, greeting, settings.userName)
-
-    val time = remember(now, lang, settings.use24Hour) { TimaDates.time(now, lang, settings.use24Hour) }
-    val persian = remember(now, lang) { TimaDates.persian(now, lang) }
-    val gregorian = remember(now, lang) { TimaDates.gregorian(now, lang) }
-    val persianFirst = settings.calendarType == CalendarType.PERSIAN
-
-    Column {
-        val logoPlate = Brush.linearGradient(
-            listOf(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.secondary),
-        )
-        val logoMark = MaterialTheme.colorScheme.onPrimary
-        val logoAccent = MaterialTheme.colorScheme.primaryContainer
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            TimaLogo(size = 36.dp, elevated = false, plate = logoPlate, markTint = logoMark, accent = logoAccent)
-            Spacer(Modifier.width(12.dp))
-            Text(greetingLine, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-        Spacer(Modifier.height(12.dp))
-        Text(time, style = MaterialTheme.typography.displayMedium, color = MaterialTheme.colorScheme.onBackground)
+    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+        Text("T I M A", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+        Spacer(Modifier.height(26.dp))
+        Text("To do today", style = MaterialTheme.typography.headlineLarge, color = MaterialTheme.colorScheme.onSurface)
         Spacer(Modifier.height(4.dp))
-        DateLine(if (persianFirst) persian else gregorian, MaterialTheme.colorScheme.primary, strong = true)
-        DateLine(if (persianFirst) gregorian else persian, MaterialTheme.colorScheme.tertiary, strong = false)
+        Text("Task manager", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
@@ -405,78 +378,26 @@ private fun DateLine(text: String, dot: Color, strong: Boolean) {
 
 @Composable
 private fun ProgressHero(summary: DaySummary, locale: Locale) {
-    val shape = RoundedCornerShape(Radius.XLarge)
-    val gradient = TimaTheme.extras.heroGradient
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .shadow(14.dp, shape, ambientColor = MaterialTheme.colorScheme.primary, spotColor = MaterialTheme.colorScheme.primary)
-            .clip(shape)
-            .background(Brush.linearGradient(gradient))
-            .drawBehind {
-                drawCircle(Color.White.copy(alpha = 0.08f), size.minDimension * 0.62f, Offset(size.width * 0.96f, size.height * 0.02f))
-                drawCircle(Color.White.copy(alpha = 0.06f), size.minDimension * 0.4f, Offset(size.width * 0.35f, size.height * 1.08f))
-            }
-            .padding(22.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        ProgressRing(
-            progress = summary.progress,
-            trackColor = Color.White.copy(alpha = 0.22f),
-            progressColor = Color.White,
-            size = 116.dp,
-            strokeWidth = 11.dp,
-        ) {
-            Text(
-                if (summary.total == 0) "—" else formatPercent(locale, summary.progress),
-                style = MaterialTheme.typography.titleLarge,
-                color = Color.White,
-            )
-        }
-        Spacer(Modifier.width(20.dp))
-        Column(Modifier.weight(1f)) {
-            Text(
-                stringResource(R.string.home_today_progress),
-                style = MaterialTheme.typography.titleMedium,
-                color = Color.White.copy(alpha = 0.88f),
-            )
-            Spacer(Modifier.height(12.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                HeroStat(Modifier.weight(1f), formatNumber(locale, summary.completed), R.string.home_completed)
-                HeroStat(Modifier.weight(1f), formatNumber(locale, summary.remaining), R.string.home_remaining)
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(30.dp)).background(Color.White).padding(vertical = 18.dp, horizontal = 14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        ProgressRing(progress = summary.progress, trackColor = Color(0xFFE8E3E7), progressColor = Color(0xFFB01455), size = 194.dp, strokeWidth = 15.dp) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(formatNumber(locale, summary.remaining), style = MaterialTheme.typography.displayLarge, color = Color(0xFF292236))
+                Text("${formatNumber(locale, summary.completed)}/${formatNumber(locale, summary.total)} done", style = MaterialTheme.typography.bodyLarge, color = Color(0xFF786674))
             }
         }
     }
 }
 
 @Composable
-private fun HeroStat(modifier: Modifier, value: String, @StringRes label: Int) {
-    Column(
-        modifier
-            .clip(RoundedCornerShape(Radius.Medium))
-            .background(Color.White.copy(alpha = 0.14f))
-            .padding(horizontal = 12.dp, vertical = 10.dp),
-    ) {
-        Text(value, style = MaterialTheme.typography.headlineSmall, color = Color.White)
-        Text(stringResource(label), style = MaterialTheme.typography.labelMedium, color = Color.White.copy(alpha = 0.8f), maxLines = 1)
-    }
-}
-
-@Composable
-private fun InfoTile(
-    modifier: Modifier,
-    icon: ImageVector,
-    @StringRes title: Int,
-    value: String,
-    onClick: () -> Unit,
-) {
-    TimaSurface(modifier, shape = RoundedCornerShape(Radius.Large), onClick = onClick) {
-        Column(Modifier.fillMaxWidth().padding(16.dp)) {
-            IconChip(icon, size = 38.dp)
-            Spacer(Modifier.height(14.dp))
-            Text(stringResource(title), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Spacer(Modifier.height(2.dp))
-            Text(value, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
+private fun InfoTile(modifier: Modifier, icon: ImageVector, @StringRes title: Int, value: String, onClick: () -> Unit) {
+    TimaSurface(modifier, shape = RoundedCornerShape(26.dp), onClick = onClick) {
+        Column(Modifier.fillMaxWidth().padding(vertical = 14.dp, horizontal = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Icon(icon, contentDescription = null, tint = Color(0xFFB01455), modifier = Modifier.size(20.dp))
+                Text(stringResource(title), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
+            }
+            Spacer(Modifier.height(4.dp))
+            Text(value, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = Color(0xFFB01455))
         }
     }
 }
