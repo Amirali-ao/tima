@@ -117,6 +117,8 @@ fun TimaNavHost(
                 onNameChange = { viewModel.setUserName(it) },
                 onCalendarTypeChange = { viewModel.setCalendarType(it) },
                 onCalendarViewModeChange = { viewModel.setCalendarViewMode(it) },
+                onTasksCalendarTypeChange = { viewModel.setTasksCalendarType(it) },
+                onRemindersCalendarTypeChange = { viewModel.setRemindersCalendarType(it) },
                 onUse24HourChange = { viewModel.setUse24Hour(it) },
                 onOpenLanguage = { open(Routes.LANGUAGE) },
                 onOpenTheme = { open(Routes.THEME) },
@@ -134,17 +136,17 @@ fun TimaNavHost(
         }
 
         // Tab screens (no back button)
-        composable(Routes.MONTH) { MonthlyPlannerScreen(settings.calendarType, { type -> viewModel.setCalendarType(type) }, settings.calendarViewMode, viewModel::setCalendarViewMode, plannerViewModel) }
-        composable(Routes.PLAN_LINE) { PlanLineScreen(planLineViewModel) }
+        composable(Routes.MONTH) { MonthlyPlannerScreen(settings.monthlyCalendarType, viewModel::setMonthlyCalendarType, settings.monthlyCalendarViewMode, viewModel::setMonthlyCalendarViewMode, plannerViewModel) }
+        composable(Routes.PLAN_LINE) { PlanLineScreen(planLineViewModel, onBack = back) }
         composable(Routes.ALARMS) { AlarmScreen(alarmViewModel) }
         composable(Routes.STATS) { ProductivityScreen(productivityViewModel) }
 
         // Routed now, implemented in the stage shown on each screen
-        composable(Routes.DAILY) { TasksScreen(tasksViewModel, settings.calendarType, onBackHome = { navController.navigate(Routes.HOME) { popUpTo(Routes.HOME) { inclusive = false }; launchSingleTop = true } }) }
+        composable(Routes.DAILY) { TasksScreen(tasksViewModel, settings.tasksCalendarType, onBackHome = { navController.navigate(Routes.HOME) { popUpTo(Routes.HOME) { inclusive = false }; launchSingleTop = true } }, onOpenPlanLine = { open(Routes.PLAN_LINE) }) }
         composable(Routes.WEEK) { PlannedScreen(R.string.screen_week, PlannedGroup.CALENDAR, onBack = back) }
         composable(Routes.YEAR) { PlannedScreen(R.string.screen_year, PlannedGroup.CALENDAR, onBack = back) }
         composable(Routes.HOLIDAYS) { PlannedScreen(R.string.screen_holidays, PlannedGroup.CALENDAR, onBack = back) }
-        composable(Routes.ADD_TASK) { TasksScreen(tasksViewModel, settings.calendarType, onBackHome = back, initiallyOpenEditor = true) }
+        composable(Routes.ADD_TASK) { TasksScreen(tasksViewModel, settings.tasksCalendarType, onBackHome = back, initiallyOpenEditor = true) }
         composable(
             Routes.EDIT_TASK_PATTERN,
             arguments = listOf(navArgument(Routes.TASK_ID_ARG) { type = NavType.LongType }),
@@ -155,6 +157,6 @@ fun TimaNavHost(
         ) { PlannedScreen(R.string.screen_task_details, PlannedGroup.TASKS, onBack = back) }
         composable(Routes.CATEGORIES) { PlannedScreen(R.string.screen_categories, PlannedGroup.TASKS, onBack = back) }
         composable(Routes.ALARM_SOUNDS) { AlarmScreen(alarmViewModel) }
-        composable(Routes.REMINDERS) { RemindersScreen(tasksViewModel, plannerViewModel, settings.calendarType, settings.use24Hour, settings, viewModel::setDailyReminderLeadMinutes, viewModel::setMonthlyReminderLeadMinutes, viewModel::setYearlyReminderLeadMinutes, onBack = back, onOpenTasks = { open(Routes.DAILY) }) }
+        composable(Routes.REMINDERS) { RemindersScreen(tasksViewModel, plannerViewModel, settings.remindersCalendarType, settings.use24Hour, settings, viewModel::setDailyReminderLeadMinutes, viewModel::setMonthlyReminderLeadMinutes, viewModel::setYearlyReminderLeadMinutes, onBack = back, onOpenTasks = { open(Routes.DAILY) }) }
     }
 }

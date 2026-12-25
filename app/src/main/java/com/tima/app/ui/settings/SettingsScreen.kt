@@ -70,6 +70,8 @@ fun SettingsScreen(
     onNameChange: (String) -> Unit,
     onCalendarTypeChange: (CalendarType) -> Unit,
     onCalendarViewModeChange: (CalendarViewMode) -> Unit,
+    onTasksCalendarTypeChange: (CalendarType) -> Unit,
+    onRemindersCalendarTypeChange: (CalendarType) -> Unit,
     onUse24HourChange: (Boolean) -> Unit,
     onOpenLanguage: () -> Unit,
     onOpenTheme: () -> Unit,
@@ -140,6 +142,24 @@ fun SettingsScreen(
                     title = stringResource(R.string.settings_time_format),
                     subtitle = stringResource(R.string.settings_time_format_desc),
                     trailing = { Switch(checked = settings.use24Hour, onCheckedChange = onUse24HourChange) },
+                )
+            }
+
+            SettingsGroup(title = stringResource(R.string.settings_section_other_calendars)) {
+                SettingsRow(icon = Icons.Rounded.CalendarMonth, title = stringResource(R.string.settings_tasks_calendar))
+                TimaSegmented(
+                    options = listOf(stringResource(R.string.calendar_gregorian), stringResource(R.string.calendar_persian)),
+                    selectedIndex = settings.tasksCalendarType.ordinal,
+                    onSelect = { onTasksCalendarTypeChange(CalendarType.entries[it]) },
+                    modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
+                )
+                GroupDivider()
+                SettingsRow(icon = Icons.Rounded.CalendarMonth, title = stringResource(R.string.settings_reminders_calendar))
+                TimaSegmented(
+                    options = listOf(stringResource(R.string.calendar_gregorian), stringResource(R.string.calendar_persian)),
+                    selectedIndex = settings.remindersCalendarType.ordinal,
+                    onSelect = { onRemindersCalendarTypeChange(CalendarType.entries[it]) },
+                    modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
                 )
             }
 

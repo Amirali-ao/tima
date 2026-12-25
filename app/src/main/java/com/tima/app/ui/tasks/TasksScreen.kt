@@ -19,6 +19,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.AccountTree
 import androidx.compose.material.icons.rounded.Alarm
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.CheckCircle
@@ -31,6 +32,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -49,6 +51,7 @@ import com.tima.app.data.db.CategoryEntity
 import com.tima.app.data.db.TaskWithDetails
 import com.tima.app.domain.model.CalendarType
 import com.tima.app.domain.model.Priority
+import com.tima.app.domain.model.TaskTextLimits
 import java.time.LocalDate
 import java.time.format.TextStyle
 import java.util.Locale
@@ -59,6 +62,7 @@ fun TasksScreen(
     calendarType: CalendarType,
     onBackHome: () -> Unit = {},
     initiallyOpenEditor: Boolean = false,
+    onOpenPlanLine: (() -> Unit)? = null,
 ) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -173,6 +177,13 @@ fun TasksScreen(
                 }
             }
         }
+        if (onOpenPlanLine != null) {
+            OutlinedButton(onClick = onOpenPlanLine, modifier = Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 8.dp)) {
+                Icon(Icons.Rounded.AccountTree, contentDescription = null)
+                Spacer(Modifier.width(8.dp))
+                Text(stringResource(R.string.nav_plan_line))
+            }
+        }
         Row(Modifier.fillMaxWidth().padding(top = 6.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(R.string.tasks_timeline), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
             TextButton(onClick = { showDone = !showDone }) {
@@ -256,6 +267,7 @@ fun TasksScreen(
                 editing = null
                 presetStartMinute = null
             },
+            onCreateCategory = { name -> viewModel.addCategory(name, 0xFF2563EB.toInt()) },
             onDelete = {
                 editing?.let { viewModel.delete(it.task.id) }
                 editor = false
@@ -374,11 +386,24 @@ private fun TaskDialog(
     language: String,
     onDismiss: () -> Unit,
     onSave: (String, String, LocalDate, Int?, Int?, Priority, Long?, Boolean, Boolean, Int?, String) -> Unit,
+    onCreateCategory: (String) -> Unit,
     onDelete: () -> Unit,
 ) {
     var title by remember(initial) { mutableStateOf(initial?.task?.title.orEmpty()) }
     var description by remember(initial) { mutableStateOf(initial?.task?.description.orEmpty()) }
     var category by remember(initial) { mutableStateOf(initial?.task?.categoryId) }
+    var showSubjectDialog by remember { mutableStateOf(false) }
+    var customSubject by remember { mutableStateOf("") }
+    var pendingSubject by remember { mutableStateOf<String?>(null) }
+    var subjectError by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(categories, pendingSubject) {
+        pendingSubject?.let { name ->
+            categories.firstOrNull { it.name.equals(name, ignoreCase = true) && it.defaultKey == null }?.let { created ->
+                category = created.id
+                pendingSubject = null
+            }
+        }
+    }
     var priority by remember(initial) { mutableStateOf(Priority.fromValue(initial?.task?.priority ?: Priority.MEDIUM.value)) }
     var selectedDate by remember(initial, initialDate) {
         mutableStateOf(initial?.task?.dateEpochDay?.let(LocalDate::ofEpochDay) ?: initialDate)
@@ -403,21 +428,28 @@ private fun TaskDialog(
     val alarm = PlannerTime.parseClock(alarmTime)
     val timeValid = (startText.isBlank() || start != null) && (endText.isBlank() || end != null) &&
         PlannerTime.isValidRange(start, end) && (!alarmEnabled || alarm != null)
+    val subjectEmptyMessage = stringResource(R.string.tasks_subject_empty)
+    val subjectDuplicateMessage = stringResource(R.string.tasks_subject_duplicate)
     val titleValid = title.isNotBlank()
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(if (initial == null) R.string.tasks_new else R.string.tasks_edit)) },
+        shape = RoundedCornerShape(26.dp),
+        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+        tonalElevation = 6.dp,
+        title = { Text(stringResource(if (initial == null) R.string.tasks_new else R.string.tasks_edit), style = MaterialTheme.typography.titleLarge) },
         text = {
             Column(Modifier.heightIn(max = 560.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 OutlinedTextField(
-                    value = title, onValueChange = { title = it.take(80) },
+                    value = title, onValueChange = { title = TaskTextLimits.taskName(it) },
                     label = { Text(stringResource(R.string.tasks_name)) }, singleLine = true,
                     isError = !titleValid && title.isNotEmpty(), modifier = Modifier.fillMaxWidth(),
+                    supportingText = { Text("${title.length}/1200", modifier = Modifier.fillMaxWidth(), textAlign = androidx.compose.ui.text.style.TextAlign.End) },
                 )
                 OutlinedTextField(
-                    value = description, onValueChange = { description = it.take(500) },
-                    label = { Text(stringResource(R.string.tasks_description)) }, minLines = 2, modifier = Modifier.fillMaxWidth(),
+                    value = description, onValueChange = { description = TaskTextLimits.description(it) },
+                    label = { Text(stringResource(R.string.tasks_description)) }, minLines = 3, modifier = Modifier.fillMaxWidth(),
+                    supportingText = { Text("${description.length}/20000", modifier = Modifier.fillMaxWidth(), textAlign = androidx.compose.ui.text.style.TextAlign.End) },
                 )
                 OutlinedButton(onClick = { showCalendar = true }, modifier = Modifier.fillMaxWidth()) {
                     Icon(Icons.Rounded.CalendarMonth, contentDescription = null)
@@ -429,16 +461,33 @@ private fun TaskDialog(
                     OutlinedTextField(endText, { endText = it.take(5) }, label = { Text(stringResource(R.string.tasks_end_time)) }, placeholder = { Text("10:00") }, singleLine = true, modifier = Modifier.weight(1f))
                 }
                 if (!timeValid) Text(stringResource(R.string.tasks_invalid_time), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
-                Text(stringResource(R.string.planner_category), style = MaterialTheme.typography.labelMedium)
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(R.string.planner_category), style = MaterialTheme.typography.labelMedium, modifier = Modifier.weight(1f))
+                    FilledTonalIconButton(onClick = { customSubject = ""; subjectError = null; showSubjectDialog = true }) {
+                        Icon(Icons.Rounded.Add, contentDescription = stringResource(R.string.tasks_add_custom_subject))
+                    }
+                }
                 Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    categories.forEach { item ->
+                    categories.filterNot { it.defaultKey == "other" }.forEach { item ->
                         FilterChip(selected = category == item.id, onClick = { category = item.id }, label = { Text(item.name) })
                     }
                 }
                 Text(stringResource(R.string.planner_priority), style = MaterialTheme.typography.labelMedium)
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     listOf(Priority.HIGH, Priority.MEDIUM, Priority.LOW).forEach { value ->
+                        val lightPriorityPalette = MaterialTheme.colorScheme.background.luminance() > 0.5f
+                        val priorityColor = when (value) {
+                            Priority.HIGH -> if (lightPriorityPalette) Color(0xFFC62828) else Color(0xFFFF6B6B)
+                            Priority.MEDIUM -> if (lightPriorityPalette) Color(0xFF7A5A00) else Color(0xFFFFD54F)
+                            Priority.LOW -> if (lightPriorityPalette) Color(0xFF2E7D32) else Color(0xFF66BB6A)
+                            else -> MaterialTheme.colorScheme.primary
+                        }
                         FilterChip(selected = priority == value, onClick = { priority = value },
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = priorityColor.copy(alpha = 0.18f),
+                                selectedLabelColor = priorityColor,
+                            ),
+                            leadingIcon = { Box(Modifier.size(8.dp).clip(CircleShape).background(priorityColor)) },
                             label = { Text(stringResource(when (value) {
                                 Priority.HIGH -> R.string.priority_high
                                 Priority.MEDIUM -> R.string.priority_medium
@@ -483,6 +532,46 @@ private fun TaskDialog(
             selectedDate = it
             showCalendar = false
         })
+    }
+    if (showSubjectDialog) {
+        val normalized = customSubject.trim()
+        val duplicate = TaskTextLimits.isDuplicateSubject(normalized, categories.map { it.name })
+        AlertDialog(
+            onDismissRequest = { showSubjectDialog = false },
+            shape = RoundedCornerShape(24.dp),
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+            tonalElevation = 6.dp,
+            title = { Text(stringResource(R.string.tasks_add_custom_subject), style = MaterialTheme.typography.titleLarge) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    OutlinedTextField(
+                        value = customSubject,
+                        onValueChange = { customSubject = TaskTextLimits.customSubject(it); subjectError = null },
+                        label = { Text(stringResource(R.string.tasks_custom_subject_name)) },
+                        singleLine = true,
+                        isError = subjectError != null,
+                        supportingText = { Text("${customSubject.length}/1200", modifier = Modifier.fillMaxWidth(), textAlign = androidx.compose.ui.text.style.TextAlign.End) },
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    if (subjectError != null) Text(subjectError.orEmpty(), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                    else if (duplicate) Text(stringResource(R.string.tasks_subject_duplicate), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    when {
+                        normalized.isEmpty() -> subjectError = subjectEmptyMessage
+                        duplicate -> subjectError = subjectDuplicateMessage
+                        else -> {
+                            pendingSubject = normalized
+                            onCreateCategory(normalized)
+                            showSubjectDialog = false
+                        }
+                    }
+                }) { Text(stringResource(R.string.tasks_save)) }
+            },
+            dismissButton = { TextButton(onClick = { showSubjectDialog = false }) { Text(stringResource(R.string.tasks_cancel)) } },
+        )
     }
 }
 
