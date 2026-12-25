@@ -40,25 +40,13 @@ import com.tima.app.ui.util.findActivity
 import kotlinx.coroutines.delay
 
 @Composable
-fun SplashScreen(themeMode: ThemeMode, onFinished: () -> Unit) {
+fun SplashScreen(@Suppress("UNUSED_PARAMETER") themeMode: ThemeMode, onFinished: () -> Unit) {
     val draw = remember { Animatable(0f) }
     val scale = remember { Animatable(0.82f) }
     val text = remember { Animatable(0f) }
-    val splashColors = when (themeMode) {
-        ThemeMode.SAKURA -> listOf(Color(0xFF55203F), Color(0xFF9D3F70), Color(0xFFD96B9E))
-        ThemeMode.CHRISTMAS -> listOf(Color(0xFF0D3324), Color(0xFF176B45), Color(0xFF7C1D31))
-        else -> listOf(TimaBlue.Secondary, TimaBlue.Primary, TimaBlue.Deep)
-    }
-    val logoPlate = when (themeMode) {
-        ThemeMode.SAKURA -> Brush.linearGradient(listOf(Color(0xFFF3B8CE), Color(0xFFB83280)))
-        ThemeMode.CHRISTMAS -> Brush.linearGradient(listOf(Color(0xFF2E8B57), Color(0xFF0F4930)))
-        else -> GlassPlate
-    }
-    val logoAccent = when (themeMode) {
-        ThemeMode.SAKURA -> Color(0xFFFFDCE9)
-        ThemeMode.CHRISTMAS -> Color(0xFFFFD166)
-        else -> Color(0xFF93C5FD)
-    }
+    val splashColors = listOf(TimaBlue.Secondary, TimaBlue.Primary, TimaBlue.Deep)
+    val logoPlate = GlassPlate
+    val logoAccent = TimaBlue.Accent
 
     // The splash is always blue, so the status bar icons must be light while it is visible.
     val view = LocalView.current

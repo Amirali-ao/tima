@@ -72,13 +72,13 @@ fun ScreenHeader(
     Row(
         modifier
             .fillMaxWidth()
-            .padding(horizontal = 20.dp, vertical = 14.dp),
+            .padding(horizontal = 20.dp, vertical = 18.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (onBack != null) {
             Box(
                 Modifier
-                    .size(42.dp)
+                    .size(46.dp)
                     .shadow(3.dp, CircleShape, ambientColor = TimaBlue.Primary, spotColor = TimaBlue.Primary)
                     .clip(CircleShape)
                     .background(MaterialTheme.colorScheme.surface)
@@ -111,7 +111,7 @@ fun TimaSurface(
     content: @Composable () -> Unit,
 ) {
     val base = modifier
-        .shadow(6.dp, shape, ambientColor = TimaBlue.Primary.copy(alpha = 0.5f), spotColor = TimaBlue.Primary.copy(alpha = 0.5f))
+        .shadow(7.dp, shape, ambientColor = Color.Black.copy(alpha = 0.06f), spotColor = Color.Black.copy(alpha = 0.09f))
         .clip(shape)
         .background(color)
         .border(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f), shape)

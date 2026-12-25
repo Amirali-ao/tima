@@ -22,6 +22,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Delete
@@ -58,12 +59,14 @@ import kotlinx.coroutines.flow.flowOf
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
+import com.tima.app.R
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.tima.app.data.db.PlanNodeEntity
 import com.tima.app.data.db.PlanWorkspaceEntity
 
 @Composable
-fun PlanLineScreen(viewModel: PlanLineViewModel) {
+fun PlanLineScreen(viewModel: PlanLineViewModel, onBack: () -> Unit = {}) {
     val workspaces by viewModel.workspaces.collectAsStateWithLifecycle()
     var selectedWorkspaceId by rememberSaveable { mutableStateOf<Long?>(null) }
     var showWorkspaceDialog by remember { mutableStateOf(false) }
@@ -93,22 +96,28 @@ fun PlanLineScreen(viewModel: PlanLineViewModel) {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
+            IconButton(onClick = onBack) {
+                Icon(
+                    Icons.AutoMirrored.Rounded.ArrowBack,
+                    contentDescription = stringResource(R.string.nav_tasks),
+                )
+            }
             Column(Modifier.weight(1f)) {
-                Text("Plan Line", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-                Text("Turn your goal into connected milestones", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringResource(R.string.plan_line_title), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.plan_line_subtitle), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Box {
                 IconButton(onClick = { showWorkspaceMenu = true }, enabled = selectedWorkspace != null) {
-                    Icon(Icons.Rounded.MoreVert, contentDescription = "Workspace options")
+                    Icon(Icons.Rounded.MoreVert, contentDescription = stringResource(R.string.plan_line_workspace_options))
                 }
                 DropdownMenu(expanded = showWorkspaceMenu, onDismissRequest = { showWorkspaceMenu = false }) {
-                    DropdownMenuItem(text = { Text("Rename workspace") }, leadingIcon = { Icon(Icons.Rounded.Edit, null) }, onClick = {
+                    DropdownMenuItem(text = { Text(stringResource(R.string.plan_line_rename_workspace)) }, leadingIcon = { Icon(Icons.Rounded.Edit, null) }, onClick = {
                         showWorkspaceMenu = false
                         editingWorkspace = selectedWorkspace
                         workspaceDialogTitle = selectedWorkspace?.title.orEmpty()
                         showWorkspaceDialog = true
                     })
-                    DropdownMenuItem(text = { Text("Delete workspace") }, leadingIcon = { Icon(Icons.Rounded.Delete, null) }, onClick = {
+                    DropdownMenuItem(text = { Text(stringResource(R.string.plan_line_delete_workspace)) }, leadingIcon = { Icon(Icons.Rounded.Delete, null) }, onClick = {
                         showWorkspaceMenu = false; showDeleteWorkspace = true
                     })
                 }
@@ -122,7 +131,7 @@ fun PlanLineScreen(viewModel: PlanLineViewModel) {
             workspaces.forEach { workspace ->
                 val selected = workspace.id == selectedWorkspaceId
                 Surface(
-                    shape = RoundedCornerShape(24.dp),
+                    shape = RoundedCornerShape(28.dp),
                     color = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant,
                     border = if (selected) BorderStroke(1.dp, MaterialTheme.colorScheme.primary) else null,
                     modifier = Modifier.clickable { selectedWorkspaceId = workspace.id },
@@ -145,7 +154,7 @@ fun PlanLineScreen(viewModel: PlanLineViewModel) {
                     showWorkspaceDialog = true
                 },
             ) {
-                Box(contentAlignment = Alignment.Center) { Icon(Icons.Rounded.Add, contentDescription = "Create workspace", tint = MaterialTheme.colorScheme.primary) }
+                Box(contentAlignment = Alignment.Center) { Icon(Icons.Rounded.Add, contentDescription = stringResource(R.string.plan_line_create_workspace), tint = MaterialTheme.colorScheme.primary) }
             }
         }
 
@@ -155,9 +164,9 @@ fun PlanLineScreen(viewModel: PlanLineViewModel) {
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center,
             ) {
-                Text("No plan workspaces yet", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                Text("Create a main goal to begin your roadmap.", Modifier.padding(top = 6.dp, bottom = 12.dp), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
-                TextButton(onClick = { editingWorkspace = null; workspaceDialogTitle = ""; showWorkspaceDialog = true }) { Text("Create your first plan") }
+                Text(stringResource(R.string.plan_line_empty_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                Text(stringResource(R.string.plan_line_empty_body), Modifier.padding(top = 6.dp, bottom = 12.dp), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                TextButton(onClick = { editingWorkspace = null; workspaceDialogTitle = ""; showWorkspaceDialog = true }) { Text(stringResource(R.string.plan_line_create_first)) }
             }
         }
 
@@ -167,13 +176,13 @@ fun PlanLineScreen(viewModel: PlanLineViewModel) {
             Card(
                 modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                shape = RoundedCornerShape(18.dp),
+                shape = RoundedCornerShape(28.dp),
             ) {
                 Column(Modifier.padding(14.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("Progress", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                        Text(stringResource(R.string.plan_line_progress), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                         Spacer(Modifier.weight(1f))
-                        Text("$completedCount / ${nodes.size} completed", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelMedium)
+                        Text(stringResource(R.string.plan_line_progress_count, completedCount, nodes.size), color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelMedium)
                     }
                     val progress by animateFloatAsState(if (nodes.isEmpty()) 0f else completedCount.toFloat() / nodes.size, label = "planProgress")
                     Box(Modifier.fillMaxWidth().padding(top = 9.dp).height(6.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceVariant)) {
@@ -183,7 +192,7 @@ fun PlanLineScreen(viewModel: PlanLineViewModel) {
             }
             if (nodes.isEmpty()) {
                 Spacer(Modifier.weight(1f))
-                Text("Create a main goal to start your roadmap.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringResource(R.string.plan_line_empty_roadmap), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Spacer(Modifier.weight(1f))
             } else {
                 LazyColumn(
@@ -220,9 +229,9 @@ fun PlanLineScreen(viewModel: PlanLineViewModel) {
                                 addParentId = nodes.firstOrNull { it.isRoot }?.id
                                 showNodeDialog = true
                             }, contentAlignment = Alignment.Center) {
-                                Icon(Icons.Rounded.Add, contentDescription = "Add milestone", tint = MaterialTheme.colorScheme.primary)
+                                Icon(Icons.Rounded.Add, contentDescription = stringResource(R.string.plan_line_add_milestone), tint = MaterialTheme.colorScheme.primary)
                             }
-                            Text("Add milestone", Modifier.padding(start = 12.dp), color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge)
+                            Text(stringResource(R.string.plan_line_add_milestone), Modifier.padding(start = 12.dp), color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge)
                         }
                     }
                 }
@@ -233,8 +242,8 @@ fun PlanLineScreen(viewModel: PlanLineViewModel) {
     if (showWorkspaceDialog) {
         AlertDialog(
             onDismissRequest = { showWorkspaceDialog = false },
-            title = { Text(if (editingWorkspace == null) "New workspace" else "Rename workspace") },
-            text = { OutlinedTextField(value = workspaceDialogTitle, onValueChange = { workspaceDialogTitle = it }, label = { Text("Main goal") }, singleLine = true) },
+            title = { Text(stringResource(if (editingWorkspace == null) R.string.plan_line_new_workspace else R.string.plan_line_rename_workspace)) },
+            text = { OutlinedTextField(value = workspaceDialogTitle, onValueChange = { workspaceDialogTitle = it }, label = { Text(stringResource(R.string.plan_line_main_goal)) }, singleLine = true) },
             confirmButton = {
                 TextButton(onClick = {
                     val title = workspaceDialogTitle.trim()
@@ -244,20 +253,21 @@ fun PlanLineScreen(viewModel: PlanLineViewModel) {
                         else viewModel.renameWorkspace(editing.id, title)
                         showWorkspaceDialog = false
                     }
-                }) { Text("Save") }
+                }) { Text(stringResource(R.string.tasks_save)) }
             },
-            dismissButton = { TextButton(onClick = { showWorkspaceDialog = false }) { Text("Cancel") } },
+            dismissButton = { TextButton(onClick = { showWorkspaceDialog = false }) { Text(stringResource(R.string.tasks_cancel)) } },
         )
     }
 
-    if (showNodeDialog && selectedWorkspaceId != null) {
+    val nodeEditorWorkspaceId = selectedWorkspaceId
+    if (showNodeDialog && nodeEditorWorkspaceId != null) {
         NodeEditorDialog(
             node = editingNode,
             nodes = nodes,
             initialParentId = addParentId,
             onDismiss = { showNodeDialog = false },
             onSave = { title, parent ->
-                viewModel.saveNode(editingNode?.id, selectedWorkspaceId!!, parent, title)
+                viewModel.saveNode(editingNode?.id, nodeEditorWorkspaceId, parent, title)
                 showNodeDialog = false
             },
         )
@@ -265,27 +275,27 @@ fun PlanLineScreen(viewModel: PlanLineViewModel) {
     if (showDeleteWorkspace && selectedWorkspace != null) {
         AlertDialog(
             onDismissRequest = { showDeleteWorkspace = false },
-            title = { Text("Delete workspace?") },
-            text = { Text("“${selectedWorkspace.title}” and all its milestones will be permanently deleted.") },
+            title = { Text(stringResource(R.string.plan_line_delete_workspace_question)) },
+            text = { Text(stringResource(R.string.plan_line_delete_workspace_confirmation, selectedWorkspace.title)) },
             confirmButton = {
                 TextButton(onClick = {
                     viewModel.deleteWorkspace(selectedWorkspace.id)
                     selectedWorkspaceId = null
                     showDeleteWorkspace = false
-                }) { Text("Delete", color = MaterialTheme.colorScheme.error) }
+                }) { Text(stringResource(R.string.tasks_delete), color = MaterialTheme.colorScheme.error) }
             },
-            dismissButton = { TextButton(onClick = { showDeleteWorkspace = false }) { Text("Cancel") } },
+            dismissButton = { TextButton(onClick = { showDeleteWorkspace = false }) { Text(stringResource(R.string.tasks_cancel)) } },
         )
     }
     showDeleteNode?.let { node ->
         AlertDialog(
             onDismissRequest = { showDeleteNode = null },
-            title = { Text("Delete milestone?") },
-            text = { Text("This also deletes all milestones connected below “${node.title}”.") },
+            title = { Text(stringResource(R.string.plan_line_delete_milestone_question)) },
+            text = { Text(stringResource(R.string.plan_line_delete_milestone_confirmation, node.title)) },
             confirmButton = {
-                TextButton(onClick = { viewModel.deleteNode(node.id); showDeleteNode = null }) { Text("Delete", color = MaterialTheme.colorScheme.error) }
+                TextButton(onClick = { viewModel.deleteNode(node.id); showDeleteNode = null }) { Text(stringResource(R.string.tasks_delete), color = MaterialTheme.colorScheme.error) }
             },
-            dismissButton = { TextButton(onClick = { showDeleteNode = null }) { Text("Cancel") } },
+            dismissButton = { TextButton(onClick = { showDeleteNode = null }) { Text(stringResource(R.string.tasks_cancel)) } },
         )
     }
 }
@@ -315,17 +325,17 @@ private fun RoadmapNode(
                 .clickable(onClick = onEdit),
             contentAlignment = Alignment.Center,
         ) {
-            if (item.node.isCompleted) Icon(Icons.Rounded.Check, contentDescription = "Completed", tint = MaterialTheme.colorScheme.onPrimary)
+            if (item.node.isCompleted) Icon(Icons.Rounded.Check, contentDescription = stringResource(R.string.planner_task_done), tint = MaterialTheme.colorScheme.onPrimary)
             else Icon(Icons.Rounded.RadioButtonUnchecked, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(if (root) 30.dp else 23.dp))
         }
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f).clickable(onClick = onEdit)) {
             Text(item.node.title, style = if (root) MaterialTheme.typography.titleMedium else MaterialTheme.typography.bodyLarge, fontWeight = if (root) FontWeight.Bold else FontWeight.Medium, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            Text(if (item.node.isCompleted) "Completed" else if (root) "Main goal" else "Milestone · Level ${item.depth}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(if (item.node.isCompleted) stringResource(R.string.plan_line_completed) else if (root) stringResource(R.string.plan_line_main_goal) else stringResource(R.string.plan_line_level, item.depth), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Checkbox(checked = item.node.isCompleted, onCheckedChange = onToggle)
-        IconButton(onClick = onAddChild) { Icon(Icons.Rounded.Add, contentDescription = "Add child milestone", tint = MaterialTheme.colorScheme.primary) }
-        if (!root) IconButton(onClick = onDelete) { Icon(Icons.Rounded.Delete, contentDescription = "Delete milestone", tint = MaterialTheme.colorScheme.error) }
+        IconButton(onClick = onAddChild) { Icon(Icons.Rounded.Add, contentDescription = stringResource(R.string.plan_line_add_child), tint = MaterialTheme.colorScheme.primary) }
+        if (!root) IconButton(onClick = onDelete) { Icon(Icons.Rounded.Delete, contentDescription = stringResource(R.string.plan_line_delete_milestone), tint = MaterialTheme.colorScheme.error) }
     }
 }
 
@@ -346,13 +356,13 @@ private fun NodeEditorDialog(
     val options = nodes.filter { it.id != node?.id && it.id !in descendants }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(if (node == null) "Add milestone" else "Edit milestone") },
+        title = { Text(stringResource(if (node == null) R.string.plan_line_add_milestone else R.string.plan_line_edit_milestone)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                OutlinedTextField(value = title, onValueChange = { title = it }, label = { Text("Milestone name") }, singleLine = true)
+                OutlinedTextField(value = title, onValueChange = { title = it }, label = { Text(stringResource(R.string.plan_line_milestone_name)) }, singleLine = true)
                 Box {
                     OutlinedButton(onClick = { expanded = true }, modifier = Modifier.fillMaxWidth()) {
-                        Text("Parent: ${options.firstOrNull { it.id == parentId }?.title ?: "Choose parent"}")
+                        Text(stringResource(R.string.plan_line_parent, options.firstOrNull { it.id == parentId }?.title ?: stringResource(R.string.plan_line_choose_parent)))
                     }
                     DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
                         options.forEach { option ->
@@ -362,7 +372,7 @@ private fun NodeEditorDialog(
                 }
             }
         },
-        confirmButton = { TextButton(onClick = { if (title.isNotBlank() && parentId != null) onSave(title, parentId) }) { Text("Save") } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        confirmButton = { TextButton(onClick = { if (title.isNotBlank() && parentId != null) onSave(title, parentId) }) { Text(stringResource(R.string.tasks_save)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.tasks_cancel)) } },
     )
 }

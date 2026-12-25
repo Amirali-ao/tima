@@ -10,13 +10,22 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.geometry.Offset
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -32,14 +41,12 @@ import com.tima.app.ui.navigation.TimaNavHost
 import com.tima.app.ui.navigation.TopLevel
 import com.tima.app.ui.settings.SettingsViewModel
 import com.tima.app.domain.model.ThemeMode
-import com.tima.app.ui.theme.SakuraPetalOverlay
-import com.tima.app.ui.theme.ChristmasAtmosphereOverlay
 import com.tima.app.platform.LauncherIconController
 
 @Composable
 fun TimaRoot(settings: AppSettings, viewModel: SettingsViewModel) {
     val context = LocalContext.current
-    LaunchedEffect(settings.themeMode) { LauncherIconController.apply(context, settings.themeMode) }
+    LaunchedEffect(Unit) { LauncherIconController.apply(context, ThemeMode.SYSTEM) }
     val navController = rememberNavController()
     val tasksViewModel: TasksViewModel = viewModel(factory = TasksViewModel.Factory)
     val plannerViewModel: PlannerViewModel = viewModel(factory = PlannerViewModel.Factory)
@@ -50,14 +57,31 @@ fun TimaRoot(settings: AppSettings, viewModel: SettingsViewModel) {
     val route = entry?.destination?.route
     val showBar = route != null && route in TopLevel.routes && (route != Routes.HOME || settings.hasSeenTutorial)
     val selectedTopLevel = TopLevel.entries.indexOfFirst { it.route == route }
-    val swipeModifier = if (selectedTopLevel >= 0) Modifier.pointerInput(route) {
+    var navigationVisible by remember { mutableStateOf(true) }
+    val navigationScrollConnection = remember {
+        object : NestedScrollConnection {
+            override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
+                when {
+                    available.y < -1f -> navigationVisible = false
+                    available.y > 1f -> navigationVisible = true
+                }
+                return Offset.Zero
+            }
+        }
+    }
+    LaunchedEffect(route) { navigationVisible = true }
+    val layoutDirection = LocalLayoutDirection.current
+    val swipeModifier = if (selectedTopLevel >= 0) Modifier.pointerInput(route, layoutDirection) {
         var dragDistance = 0f
         detectHorizontalDragGestures(
             onHorizontalDrag = { _, amount -> dragDistance += amount },
             onDragEnd = {
+                // Interpret the physical gesture in the current reading direction.
+                // This keeps the tab order and page motion consistent in Persian RTL and English LTR.
+                val logicalDrag = dragDistance * if (layoutDirection == LayoutDirection.Ltr) 1f else -1f
                 val destinationIndex = when {
-                    dragDistance < -90f -> (selectedTopLevel + 1).coerceAtMost(TopLevel.entries.lastIndex)
-                    dragDistance > 90f -> (selectedTopLevel - 1).coerceAtLeast(0)
+                    logicalDrag < -90f -> (selectedTopLevel + 1).coerceAtMost(TopLevel.entries.lastIndex)
+                    logicalDrag > 90f -> (selectedTopLevel - 1).coerceAtLeast(0)
                     else -> selectedTopLevel
                 }
                 if (destinationIndex != selectedTopLevel) navController.navigate(TopLevel.entries[destinationIndex].route) {
@@ -73,22 +97,20 @@ fun TimaRoot(settings: AppSettings, viewModel: SettingsViewModel) {
         Scaffold(
             containerColor = MaterialTheme.colorScheme.background,
             bottomBar = {
-                AnimatedVisibility(visible = showBar, enter = slideInVertically { it } + fadeIn(), exit = slideOutVertically { it } + fadeOut()) {
+                AnimatedVisibility(visible = showBar && navigationVisible, enter = slideInVertically { it } + fadeIn(), exit = slideOutVertically { it } + fadeOut()) {
                     TimaBottomBar(
                         selectedRoute = route,
+                        onAdd = { navController.navigate(Routes.ADD_TASK) },
                         onSelect = { dest -> navController.navigate(dest.route) {
                             popUpTo(Routes.HOME) { inclusive = false }; launchSingleTop = true
                         } },
-                        themeMode = settings.themeMode,
                     )
                 }
             },
         ) { inner ->
-            Box(Modifier.padding(inner).fillMaxSize().then(swipeModifier)) {
+            Box(Modifier.padding(inner).fillMaxSize().nestedScroll(navigationScrollConnection).then(swipeModifier)) {
                 TimaNavHost(navController, settings, viewModel, tasksViewModel, plannerViewModel, planLineViewModel, alarmViewModel, productivityViewModel, Modifier.fillMaxSize())
             }
         }
-        if (settings.themeMode == ThemeMode.SAKURA) SakuraPetalOverlay(Modifier.fillMaxSize())
-        if (settings.themeMode == ThemeMode.CHRISTMAS) ChristmasAtmosphereOverlay(Modifier.fillMaxSize())
     }
 }

@@ -1,6 +1,8 @@
 package com.tima.app.ui.tasks
 
 import android.Manifest
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.spring
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
@@ -19,6 +21,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.AccountTree
 import androidx.compose.material.icons.rounded.Alarm
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.CheckCircle
@@ -31,6 +34,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -49,6 +53,7 @@ import com.tima.app.data.db.CategoryEntity
 import com.tima.app.data.db.TaskWithDetails
 import com.tima.app.domain.model.CalendarType
 import com.tima.app.domain.model.Priority
+import com.tima.app.domain.model.TaskTextLimits
 import java.time.LocalDate
 import java.time.format.TextStyle
 import java.util.Locale
@@ -59,6 +64,7 @@ fun TasksScreen(
     calendarType: CalendarType,
     onBackHome: () -> Unit = {},
     initiallyOpenEditor: Boolean = false,
+    onOpenPlanLine: (() -> Unit)? = null,
 ) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -82,6 +88,8 @@ fun TasksScreen(
     val visible = day.filter { (categoryId == null || it.task.categoryId == categoryId) && (showDone || !it.task.isCompleted) }
     val completed = day.count { it.task.isCompleted }
     val progress = if (day.isEmpty()) 0f else completed.toFloat() / day.size
+    val activeTasks = all.filter { showDone || !it.task.isCompleted }
+        .sortedWith(compareBy<TaskWithDetails> { it.task.dateEpochDay }.thenBy { it.task.startMinute ?: Int.MAX_VALUE })
 
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
@@ -111,7 +119,12 @@ fun TasksScreen(
             }
             TextButton(onClick = onBackHome) { Text(stringResource(R.string.nav_home)) }
         }
-        Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer), shape = RoundedCornerShape(22.dp)) {
+        Card(
+            modifier = Modifier.fillMaxWidth().animateContentSize(spring(stiffness = 420f)),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
+            shape = RoundedCornerShape(26.dp),
+            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+        ) {
             Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(stringResource(R.string.tasks_daily_overview), style = MaterialTheme.typography.labelMedium)
                 Row(verticalAlignment = Alignment.Bottom) {
@@ -150,7 +163,10 @@ fun TasksScreen(
                 }
             }
         }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(
+            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
             FilterChip(selected = categoryId == null, onClick = { categoryId = null }, label = { Text(stringResource(R.string.tasks_all_categories)) })
             categories.forEach { category ->
                 FilterChip(
@@ -170,6 +186,47 @@ fun TasksScreen(
                     if (!notificationsAllowed && Build.VERSION.SDK_INT >= 33) TextButton(onClick = {
                         notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
                     }) { Text(stringResource(R.string.alarm_allow_notifications)) }
+                }
+            }
+        }
+        if (onOpenPlanLine != null) {
+            Card(
+                modifier = Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 8.dp)
+                    .animateContentSize(spring(stiffness = 500f))
+                    .clickable(onClick = onOpenPlanLine),
+                shape = RoundedCornerShape(26.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
+                elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+            ) {
+                Row(
+                    Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 15.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Surface(
+                        shape = RoundedCornerShape(14.dp),
+                        color = MaterialTheme.colorScheme.secondary.copy(alpha = 0.14f),
+                    ) {
+                        Icon(
+                            Icons.Rounded.AccountTree,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.secondary,
+                            modifier = Modifier.padding(10.dp).size(23.dp),
+                        )
+                    }
+                    Column(Modifier.weight(1f)) {
+                        Text(stringResource(R.string.nav_plan_line), style = MaterialTheme.typography.titleMedium)
+                        Text(
+                            if (language.startsWith("fa")) "هدف‌ها، نقطه‌عطف‌ها و برنامه‌های تو" else "Goals, milestones and nested plans",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.78f),
+                        )
+                    }
+                    Icon(
+                        Icons.Rounded.ChevronRight,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                    )
                 }
             }
         }
@@ -195,15 +252,22 @@ fun TasksScreen(
             )
         }
         Column(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp)) {
-            val anytime = visible.filter { it.task.startMinute == null }
-            if (anytime.isNotEmpty()) {
-                Text(stringResource(R.string.tasks_any_time), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 12.dp))
-                anytime.forEach { item ->
-                    TaskCard(item, { viewModel.complete(item.task.id, !item.task.isCompleted) }, { editing = item; presetStartMinute = null; editor = true })
-                }
+            Row(
+                Modifier.fillMaxWidth().padding(top = 14.dp, bottom = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    stringResource(R.string.tasks_active_tasks),
+                    style = MaterialTheme.typography.titleLarge,
+                    modifier = Modifier.weight(1f),
+                )
+                Text(
+                    activeTasks.size.toString(),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                )
             }
-            Text(stringResource(R.string.tasks_active_tasks), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(top = 14.dp))
-            all.filter { showDone || !it.task.isCompleted }.forEach { item ->
+            activeTasks.forEach { item ->
                 TaskCard(
                     item,
                     { viewModel.complete(item.task.id, !item.task.isCompleted) },
@@ -256,6 +320,7 @@ fun TasksScreen(
                 editing = null
                 presetStartMinute = null
             },
+            onCreateCategory = { name -> viewModel.addCategory(name, 0xFF2563EB.toInt()) },
             onDelete = {
                 editing?.let { viewModel.delete(it.task.id) }
                 editor = false
@@ -328,12 +393,23 @@ private fun HourSlot(
 @Composable
 private fun TaskCard(item: TaskWithDetails, toggle: () -> Unit, edit: () -> Unit, dateLabel: String? = null) {
     val task = item.task
+    val lightPriorityPalette = MaterialTheme.colorScheme.background.luminance() > 0.5f
+    val priorityColor = when (Priority.fromValue(task.priority)) {
+        Priority.CRITICAL, Priority.HIGH -> if (lightPriorityPalette) Color(0xFFC62828) else Color(0xFFFF6B6B)
+        Priority.MEDIUM -> if (lightPriorityPalette) Color(0xFF9A7200) else Color(0xFFFFD54F)
+        Priority.LOW -> if (lightPriorityPalette) Color(0xFF2E7D32) else Color(0xFF66BB6A)
+    }
     Card(
-        Modifier.fillMaxWidth().clickable(onClick = edit),
-        shape = RoundedCornerShape(14.dp),
+        Modifier.fillMaxWidth().animateContentSize(spring(stiffness = 520f)).clickable(onClick = edit),
+        shape = RoundedCornerShape(28.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
     ) {
-        Row(Modifier.padding(horizontal = 9.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.padding(horizontal = 9.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(
+                Modifier.width(4.dp).heightIn(min = 46.dp).clip(RoundedCornerShape(4.dp)).background(priorityColor),
+            )
+            Spacer(Modifier.width(6.dp))
             IconButton(onClick = toggle, modifier = Modifier.size(38.dp)) {
                 Icon(
                     if (task.isCompleted) Icons.Rounded.CheckCircle else Icons.Rounded.RadioButtonUnchecked,
@@ -374,11 +450,24 @@ private fun TaskDialog(
     language: String,
     onDismiss: () -> Unit,
     onSave: (String, String, LocalDate, Int?, Int?, Priority, Long?, Boolean, Boolean, Int?, String) -> Unit,
+    onCreateCategory: (String) -> Unit,
     onDelete: () -> Unit,
 ) {
     var title by remember(initial) { mutableStateOf(initial?.task?.title.orEmpty()) }
     var description by remember(initial) { mutableStateOf(initial?.task?.description.orEmpty()) }
     var category by remember(initial) { mutableStateOf(initial?.task?.categoryId) }
+    var showSubjectDialog by remember { mutableStateOf(false) }
+    var customSubject by remember { mutableStateOf("") }
+    var pendingSubject by remember { mutableStateOf<String?>(null) }
+    var subjectError by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(categories, pendingSubject) {
+        pendingSubject?.let { name ->
+            categories.firstOrNull { it.name.equals(name, ignoreCase = true) && it.defaultKey == null }?.let { created ->
+                category = created.id
+                pendingSubject = null
+            }
+        }
+    }
     var priority by remember(initial) { mutableStateOf(Priority.fromValue(initial?.task?.priority ?: Priority.MEDIUM.value)) }
     var selectedDate by remember(initial, initialDate) {
         mutableStateOf(initial?.task?.dateEpochDay?.let(LocalDate::ofEpochDay) ?: initialDate)
@@ -403,21 +492,28 @@ private fun TaskDialog(
     val alarm = PlannerTime.parseClock(alarmTime)
     val timeValid = (startText.isBlank() || start != null) && (endText.isBlank() || end != null) &&
         PlannerTime.isValidRange(start, end) && (!alarmEnabled || alarm != null)
+    val subjectEmptyMessage = stringResource(R.string.tasks_subject_empty)
+    val subjectDuplicateMessage = stringResource(R.string.tasks_subject_duplicate)
     val titleValid = title.isNotBlank()
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(if (initial == null) R.string.tasks_new else R.string.tasks_edit)) },
+        shape = RoundedCornerShape(26.dp),
+        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+        tonalElevation = 6.dp,
+        title = { Text(stringResource(if (initial == null) R.string.tasks_new else R.string.tasks_edit), style = MaterialTheme.typography.titleLarge) },
         text = {
             Column(Modifier.heightIn(max = 560.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 OutlinedTextField(
-                    value = title, onValueChange = { title = it.take(80) },
+                    value = title, onValueChange = { title = TaskTextLimits.taskName(it) },
                     label = { Text(stringResource(R.string.tasks_name)) }, singleLine = true,
                     isError = !titleValid && title.isNotEmpty(), modifier = Modifier.fillMaxWidth(),
+                    supportingText = { Text("${title.length}/1200", modifier = Modifier.fillMaxWidth(), textAlign = androidx.compose.ui.text.style.TextAlign.End) },
                 )
                 OutlinedTextField(
-                    value = description, onValueChange = { description = it.take(500) },
-                    label = { Text(stringResource(R.string.tasks_description)) }, minLines = 2, modifier = Modifier.fillMaxWidth(),
+                    value = description, onValueChange = { description = TaskTextLimits.description(it) },
+                    label = { Text(stringResource(R.string.tasks_description)) }, minLines = 3, modifier = Modifier.fillMaxWidth(),
+                    supportingText = { Text("${description.length}/20000", modifier = Modifier.fillMaxWidth(), textAlign = androidx.compose.ui.text.style.TextAlign.End) },
                 )
                 OutlinedButton(onClick = { showCalendar = true }, modifier = Modifier.fillMaxWidth()) {
                     Icon(Icons.Rounded.CalendarMonth, contentDescription = null)
@@ -429,16 +525,33 @@ private fun TaskDialog(
                     OutlinedTextField(endText, { endText = it.take(5) }, label = { Text(stringResource(R.string.tasks_end_time)) }, placeholder = { Text("10:00") }, singleLine = true, modifier = Modifier.weight(1f))
                 }
                 if (!timeValid) Text(stringResource(R.string.tasks_invalid_time), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
-                Text(stringResource(R.string.planner_category), style = MaterialTheme.typography.labelMedium)
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(R.string.planner_category), style = MaterialTheme.typography.labelMedium, modifier = Modifier.weight(1f))
+                    FilledTonalIconButton(onClick = { customSubject = ""; subjectError = null; showSubjectDialog = true }) {
+                        Icon(Icons.Rounded.Add, contentDescription = stringResource(R.string.tasks_add_custom_subject))
+                    }
+                }
                 Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    categories.forEach { item ->
+                    categories.filterNot { it.defaultKey == "other" }.forEach { item ->
                         FilterChip(selected = category == item.id, onClick = { category = item.id }, label = { Text(item.name) })
                     }
                 }
                 Text(stringResource(R.string.planner_priority), style = MaterialTheme.typography.labelMedium)
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     listOf(Priority.HIGH, Priority.MEDIUM, Priority.LOW).forEach { value ->
+                        val lightPriorityPalette = MaterialTheme.colorScheme.background.luminance() > 0.5f
+                        val priorityColor = when (value) {
+                            Priority.HIGH -> if (lightPriorityPalette) Color(0xFFC62828) else Color(0xFFFF6B6B)
+                            Priority.MEDIUM -> if (lightPriorityPalette) Color(0xFF7A5A00) else Color(0xFFFFD54F)
+                            Priority.LOW -> if (lightPriorityPalette) Color(0xFF2E7D32) else Color(0xFF66BB6A)
+                            else -> MaterialTheme.colorScheme.primary
+                        }
                         FilterChip(selected = priority == value, onClick = { priority = value },
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = priorityColor.copy(alpha = 0.18f),
+                                selectedLabelColor = priorityColor,
+                            ),
+                            leadingIcon = { Box(Modifier.size(8.dp).clip(CircleShape).background(priorityColor)) },
                             label = { Text(stringResource(when (value) {
                                 Priority.HIGH -> R.string.priority_high
                                 Priority.MEDIUM -> R.string.priority_medium
@@ -483,6 +596,46 @@ private fun TaskDialog(
             selectedDate = it
             showCalendar = false
         })
+    }
+    if (showSubjectDialog) {
+        val normalized = customSubject.trim()
+        val duplicate = TaskTextLimits.isDuplicateSubject(normalized, categories.map { it.name })
+        AlertDialog(
+            onDismissRequest = { showSubjectDialog = false },
+            shape = RoundedCornerShape(28.dp),
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+            tonalElevation = 6.dp,
+            title = { Text(stringResource(R.string.tasks_add_custom_subject), style = MaterialTheme.typography.titleLarge) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    OutlinedTextField(
+                        value = customSubject,
+                        onValueChange = { customSubject = TaskTextLimits.customSubject(it); subjectError = null },
+                        label = { Text(stringResource(R.string.tasks_custom_subject_name)) },
+                        singleLine = true,
+                        isError = subjectError != null,
+                        supportingText = { Text("${customSubject.length}/1200", modifier = Modifier.fillMaxWidth(), textAlign = androidx.compose.ui.text.style.TextAlign.End) },
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    if (subjectError != null) Text(subjectError.orEmpty(), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                    else if (duplicate) Text(stringResource(R.string.tasks_subject_duplicate), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    when {
+                        normalized.isEmpty() -> subjectError = subjectEmptyMessage
+                        duplicate -> subjectError = subjectDuplicateMessage
+                        else -> {
+                            pendingSubject = normalized
+                            onCreateCategory(normalized)
+                            showSubjectDialog = false
+                        }
+                    }
+                }) { Text(stringResource(R.string.tasks_save)) }
+            },
+            dismissButton = { TextButton(onClick = { showSubjectDialog = false }) { Text(stringResource(R.string.tasks_cancel)) } },
+        )
     }
 }
 

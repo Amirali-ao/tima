@@ -71,9 +71,8 @@ android {
     }
     kotlinOptions { jvmTarget = "17" }
     buildFeatures { compose = true }
-    // Lint still runs and writes its report (app/build/reports); only fatal errors no longer stop the
-    // APK build. Revisit once the project has compiled cleanly in CI.
-    lint { abortOnError = false }
+    // Keep lint as a required CI gate so Android compatibility and resource issues cannot be hidden.
+    lint { abortOnError = true }
     packaging { resources { excludes += "/META-INF/{AL2.0,LGPL2.1}" } }
 }
 
@@ -105,4 +104,7 @@ dependencies {
     androidTestImplementation("androidx.test:runner:1.6.2")
     androidTestImplementation("androidx.test.ext:junit:1.2.1")
     androidTestImplementation("androidx.test:core:1.6.1")
+    androidTestImplementation(platform("androidx.compose:compose-bom:2024.09.03"))
+    androidTestImplementation("androidx.compose.ui:ui-test-junit4")
+    debugImplementation("androidx.compose.ui:ui-test-manifest")
 }

@@ -5,6 +5,7 @@ import android.content.pm.PackageManager
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -19,6 +20,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Alarm
 import androidx.compose.material.icons.rounded.Delete
@@ -61,7 +63,7 @@ import java.time.format.TextStyle
 import java.util.Locale
 
 @Composable
-fun AlarmScreen(viewModel: AlarmViewModel, modifier: Modifier = Modifier) {
+fun AlarmScreen(viewModel: AlarmViewModel, modifier: Modifier = Modifier, onBack: (() -> Unit)? = null) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     val alarms by viewModel.alarms.collectAsStateWithLifecycle()
@@ -92,11 +94,16 @@ fun AlarmScreen(viewModel: AlarmViewModel, modifier: Modifier = Modifier) {
     val notificationPermissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
         notificationsAllowed = it
     }
-    Column(modifier.fillMaxSize()) {
+    Column(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         Row(
             Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            if (onBack != null) {
+                IconButton(onClick = onBack) {
+                    Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.common_back))
+                }
+            }
             Column(Modifier.weight(1f)) {
                 Text(stringResource(R.string.screen_alarms), style = MaterialTheme.typography.headlineMedium)
                 Text(stringResource(R.string.alarm_screen_subtitle), color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -184,7 +191,7 @@ private fun AlarmCard(
         .joinToString(" · ") { it.getDisplayName(TextStyle.SHORT, locale) }
     Card(
         Modifier.fillMaxWidth().clickable(onClick = onEdit),
-        shape = RoundedCornerShape(18.dp),
+        shape = RoundedCornerShape(28.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
     ) {
         Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically) {

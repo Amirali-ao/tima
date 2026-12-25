@@ -30,7 +30,7 @@ import com.tima.app.ui.theme.TimaBlue
 
 @Composable
 fun ThemeScreen(current: ThemeMode, onSelect: (ThemeMode) -> Unit, onBack: () -> Unit, modifier: Modifier = Modifier) {
-    Column(modifier.fillMaxSize()) {
+    Column(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         ScreenHeader(stringResource(R.string.theme_title), onBack = onBack)
         Column(Modifier.padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Text(
@@ -38,7 +38,7 @@ fun ThemeScreen(current: ThemeMode, onSelect: (ThemeMode) -> Unit, onBack: () ->
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            ThemeMode.entries.forEach { mode ->
+            listOf(ThemeMode.SYSTEM, ThemeMode.LIGHT, ThemeMode.DARK).forEach { mode ->
                 SelectableCard(selected = current == mode, onClick = { onSelect(mode) }) {
                     ThemePreview(mode)
                     Spacer(Modifier.width(16.dp))
@@ -60,19 +60,12 @@ private fun ThemeMode.descRes(): Int = when (this) {
     ThemeMode.SYSTEM -> R.string.theme_system_desc
     ThemeMode.LIGHT -> R.string.theme_light_desc
     ThemeMode.DARK -> R.string.theme_dark_desc
-    ThemeMode.SAKURA -> R.string.theme_sakura_desc
-    ThemeMode.CHRISTMAS -> R.string.theme_christmas_desc
+    ThemeMode.SAKURA, ThemeMode.CHRISTMAS -> R.string.theme_system_desc
 }
 
 private val LightBg = TimaBlue.Ice
 private val DarkBg = TimaBlue.Midnight
 private val DarkCard = Color(0xFF1A2742)
-private val SakuraBg = Color(0xFFFFF7FA)
-private val SakuraCard = Color(0xFFFFEAF2)
-private val SakuraAccent = Color(0xFFB83280)
-private val ChristmasBg = Color(0xFFF7FAF5)
-private val ChristmasCard = Color(0xFFDDF3E4)
-private val ChristmasAccent = Color(0xFF176B45)
 
 @Composable
 private fun ThemePreview(mode: ThemeMode) {
@@ -86,8 +79,7 @@ private fun ThemePreview(mode: ThemeMode) {
         when (mode) {
             ThemeMode.LIGHT -> MiniScreen(LightBg, Color.White)
             ThemeMode.DARK -> MiniScreen(DarkBg, DarkCard)
-            ThemeMode.SAKURA -> MiniScreen(SakuraBg, SakuraCard, SakuraAccent)
-            ThemeMode.CHRISTMAS -> MiniScreen(ChristmasBg, ChristmasCard, ChristmasAccent)
+            ThemeMode.SAKURA, ThemeMode.CHRISTMAS -> MiniScreen(LightBg, Color.White)
             ThemeMode.SYSTEM -> Row(Modifier.fillMaxSize()) {
                 Box(Modifier.weight(1f).fillMaxSize()) { MiniScreen(LightBg, Color.White) }
                 Box(Modifier.weight(1f).fillMaxSize()) { MiniScreen(DarkBg, DarkCard) }
