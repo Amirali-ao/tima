@@ -8,23 +8,23 @@ import androidx.compose.ui.graphics.Color
 
 /** TIMA brand blues. */
 object TimaBlue {
-    val Primary = Color(0xFF2563EB)
-    val Secondary = Color(0xFF3B82F6)
-    val Accent = Color(0xFF60A5FA)
-    val Deep = Color(0xFF1D4ED8)
-    val Navy = Color(0xFF172554)
-    val Ice = Color(0xFFF5F8FF)
+    val Primary = Color(0xFFB01455)
+    val Secondary = Color(0xFFD52D70)
+    val Accent = Color(0xFFE77AA5)
+    val Deep = Color(0xFF850B3D)
+    val Navy = Color(0xFF292236)
+    val Ice = Color(0xFFFFF5F9)
     val Midnight = Color(0xFF0B1220)
 }
 
 val LightScheme = lightColorScheme(
     primary = TimaBlue.Primary,
     onPrimary = Color.White,
-    primaryContainer = Color(0xFFDCE8FF),
+    primaryContainer = Color(0xFFF8DCE8),
     onPrimaryContainer = TimaBlue.Navy,
     secondary = TimaBlue.Secondary,
     onSecondary = Color.White,
-    secondaryContainer = Color(0xFFE6EFFF),
+    secondaryContainer = Color(0xFFFCE7EF),
     onSecondaryContainer = TimaBlue.Navy,
     tertiary = TimaBlue.Accent,
     onTertiary = TimaBlue.Navy,
@@ -32,45 +32,45 @@ val LightScheme = lightColorScheme(
     onBackground = TimaBlue.Navy,
     surface = Color.White,
     onSurface = TimaBlue.Navy,
-    surfaceVariant = Color(0xFFE9F0FE),
-    onSurfaceVariant = Color(0xFF4A5C8A),
-    outline = Color(0xFF8D9BBF),
-    outlineVariant = Color(0xFFD6E0F5),
+    surfaceVariant = Color(0xFFF8E7EE),
+    onSurfaceVariant = Color(0xFF786674),
+    outline = Color(0xFFBDAAB4),
+    outlineVariant = Color(0xFFF0DCE5),
     error = Color(0xFFDC2626),
     onError = Color.White,
     surfaceContainerLowest = Color.White,
-    surfaceContainerLow = Color(0xFFF8FAFF),
-    surfaceContainer = Color(0xFFF1F5FF),
-    surfaceContainerHigh = Color(0xFFE9F0FE),
-    surfaceContainerHighest = Color(0xFFE2EBFD),
+    surfaceContainerLow = Color(0xFFFFFAFC),
+    surfaceContainer = Color(0xFFFFF2F7),
+    surfaceContainerHigh = Color(0xFFF8E7EE),
+    surfaceContainerHighest = Color(0xFFF6E0E9),
 )
 
 val DarkScheme = darkColorScheme(
     primary = TimaBlue.Accent,
     onPrimary = TimaBlue.Midnight,
-    primaryContainer = Color(0xFF1E3A8A),
+    primaryContainer = Color(0xFF641638),
     onPrimaryContainer = Color(0xFFDBEAFE),
-    secondary = Color(0xFF7DB3FB),
+    secondary = Color(0xFFF08AB4),
     onSecondary = TimaBlue.Midnight,
-    secondaryContainer = Color(0xFF1B2D52),
+    secondaryContainer = Color(0xFF482033),
     onSecondaryContainer = Color(0xFFDBEAFE),
-    tertiary = Color(0xFF93C5FD),
+    tertiary = Color(0xFFFFB5D0),
     onTertiary = TimaBlue.Midnight,
-    background = TimaBlue.Midnight,
+    background = Color(0xFF1D1019),
     onBackground = Color(0xFFE6EDFF),
-    surface = Color(0xFF111A2E),
+    surface = Color(0xFF2A1823),
     onSurface = Color(0xFFE6EDFF),
     surfaceVariant = Color(0xFF1A2742),
-    onSurfaceVariant = Color(0xFF9FB0D6),
-    outline = Color(0xFF5F7099),
-    outlineVariant = Color(0xFF25324F),
+    onSurfaceVariant = Color(0xFFD7B9C7),
+    outline = Color(0xFF866477),
+    outlineVariant = Color(0xFF49313E),
     error = Color(0xFFF87171),
     onError = TimaBlue.Midnight,
-    surfaceContainerLowest = Color(0xFF0A101D),
-    surfaceContainerLow = Color(0xFF0F1829),
-    surfaceContainer = Color(0xFF131E34),
-    surfaceContainerHigh = Color(0xFF182641),
-    surfaceContainerHighest = Color(0xFF1E2E4D),
+    surfaceContainerLowest = Color(0xFF160D13),
+    surfaceContainerLow = Color(0xFF21131B),
+    surfaceContainer = Color(0xFF2A1823),
+    surfaceContainerHigh = Color(0xFF35202D),
+    surfaceContainerHighest = Color(0xFF402735),
 )
 
 /** Semantic colours that Material 3 has no slot for. Used by tasks, calendar and statistics later. */
@@ -90,25 +90,25 @@ data class TimaExtras(
 val LightExtras = TimaExtras(
     priorityCritical = Color(0xFFDC2626),
     priorityHigh = Color(0xFFEA580C),
-    priorityMedium = Color(0xFF2563EB),
+    priorityMedium = Color(0xFFB01455),
     priorityLow = Color(0xFF64748B),
     holiday = Color(0xFFE11D48),
-    personalEvent = Color(0xFF3B82F6),
+    personalEvent = Color(0xFFD52D70),
     importantEvent = Color(0xFFF59E0B),
     success = Color(0xFF16A34A),
-    heroGradient = listOf(Color(0xFF3B82F6), Color(0xFF1D4ED8), Color(0xFF1E3A8A)),
+    heroGradient = listOf(Color(0xFFD52D70), Color(0xFF850B3D), Color(0xFF641638)),
 )
 
 val DarkExtras = TimaExtras(
     priorityCritical = Color(0xFFF87171),
     priorityHigh = Color(0xFFFB923C),
-    priorityMedium = Color(0xFF60A5FA),
+    priorityMedium = Color(0xFFE77AA5),
     priorityLow = Color(0xFF94A3B8),
     holiday = Color(0xFFFB7185),
-    personalEvent = Color(0xFF60A5FA),
+    personalEvent = Color(0xFFE77AA5),
     importantEvent = Color(0xFFFBBF24),
     success = Color(0xFF4ADE80),
-    heroGradient = listOf(Color(0xFF2F6FE0), Color(0xFF1D4ED8), Color(0xFF172554)),
+    heroGradient = listOf(Color(0xFF9F2858), Color(0xFF850B3D), Color(0xFF292236)),
 )
 
 val LocalTimaExtras = staticCompositionLocalOf { LightExtras }
