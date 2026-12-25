@@ -3,6 +3,7 @@ package com.tima.app.platform
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.util.Log
 import com.tima.app.data.db.TimaDatabase
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -23,6 +24,8 @@ class AlarmBootReceiver : BroadcastReceiver() {
                 }
                 // Reminders have an inexact fallback and must be restored even without exact-alarm access.
                 ReminderScheduler(context).rescheduleAll(database)
+            } catch (error: Exception) {
+                Log.e("TIMA.AlarmBootReceiver", "Unable to restore scheduled alarms", error)
             } finally {
                 database?.close()
                 pending.finish()
