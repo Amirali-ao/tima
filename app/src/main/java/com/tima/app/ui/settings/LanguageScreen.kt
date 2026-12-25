@@ -32,7 +32,7 @@ import com.tima.app.ui.components.SelectableCard
 fun LanguageScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
     var selected by remember { mutableStateOf(LanguageManager.current()) }
 
-    Column(modifier.fillMaxSize()) {
+    Column(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         ScreenHeader(stringResource(R.string.language_title), onBack = onBack)
         Column(Modifier.padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Text(
