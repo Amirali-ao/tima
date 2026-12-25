@@ -93,7 +93,7 @@ fun AlarmScreen(viewModel: AlarmViewModel, modifier: Modifier = Modifier, onBack
     val notificationPermissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
         notificationsAllowed = it
     }
-    Column(modifier.fillMaxSize()) {
+    Column(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         Row(
             Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -190,7 +190,7 @@ private fun AlarmCard(
         .joinToString(" · ") { it.getDisplayName(TextStyle.SHORT, locale) }
     Card(
         Modifier.fillMaxWidth().clickable(onClick = onEdit),
-        shape = RoundedCornerShape(18.dp),
+        shape = RoundedCornerShape(28.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
     ) {
         Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
