@@ -1,6 +1,7 @@
 package com.tima.app
 
 import android.os.Bundle
+import android.util.Log
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
@@ -11,14 +12,13 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.lifecycleScope
 import com.tima.app.domain.model.ThemeMode
 import com.tima.app.ui.TimaRoot
 import com.tima.app.ui.settings.SettingsViewModel
 import com.tima.app.ui.theme.TimaBlue
 import com.tima.app.ui.theme.TimaTheme
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 
 /** AppCompatActivity is required for per-app language switching on all supported Android versions. */
@@ -29,11 +29,15 @@ class MainActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         val app = application as TimaApp
-        CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
-            if (app.alarmScheduler.canScheduleExactAlarms()) {
-                app.database.alarmDao().getEnabled().forEach(app.alarmScheduler::schedule)
+        lifecycleScope.launch(Dispatchers.IO) {
+            try {
+                if (app.alarmScheduler.canScheduleExactAlarms()) {
+                    app.database.alarmDao().getEnabled().forEach(app.alarmScheduler::schedule)
+                }
+                app.reminderScheduler.rescheduleAll(app.database)
+            } catch (error: Exception) {
+                Log.e("TIMA.MainActivity", "Unable to reconcile alarm and reminder schedules", error)
             }
-            app.reminderScheduler.rescheduleAll(app.database)
         }
     }
 

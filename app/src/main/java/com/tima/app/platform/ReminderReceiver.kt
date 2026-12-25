@@ -7,6 +7,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.os.Build
+import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import com.tima.app.MainActivity
@@ -85,6 +86,8 @@ class ReminderReceiver : BroadcastReceiver() {
                 if (notificationDelivered) {
                     recurringEvent?.let { ReminderScheduler(context).scheduleEvent(it, expectedActivityAt) }
                 }
+            } catch (error: Exception) {
+                Log.e("TIMA.ReminderReceiver", "Unable to process reminder broadcast", error)
             } finally {
                 database?.close()
                 pending.finish()
