@@ -46,7 +46,7 @@ import com.tima.app.platform.LauncherIconController
 @Composable
 fun TimaRoot(settings: AppSettings, viewModel: SettingsViewModel) {
     val context = LocalContext.current
-    LaunchedEffect(Unit) { LauncherIconController.apply(context, settings.themeMode) }
+    LaunchedEffect(settings.themeMode) { LauncherIconController.apply(context, settings.themeMode) }
     val navController = rememberNavController()
     val tasksViewModel: TasksViewModel = viewModel(factory = TasksViewModel.Factory)
     val plannerViewModel: PlannerViewModel = viewModel(factory = PlannerViewModel.Factory)
