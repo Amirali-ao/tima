@@ -57,6 +57,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.tima.app.R
 import com.tima.app.core.CalendarMath
+import com.tima.app.core.AnnualCalendarEvents
 import com.tima.app.core.LanguageManager
 import com.tima.app.core.PlannerTime
 import com.tima.app.data.db.CategoryEntity
@@ -110,6 +111,7 @@ fun MonthlyPlannerScreen(
             else -> filtered.sortedWith(compareBy<TaskWithDetails> { it.task.startMinute ?: Int.MAX_VALUE }.thenBy { it.task.title.lowercase() })
         }
     }
+    val annualEvents = remember(selectedDate, settingsCalendar, language) { AnnualCalendarEvents.forDate(selectedDate, settingsCalendar, language) }
     val dayEntries = entries.filter { selectedDate.toEpochDay() in it.dateEpochDay..(it.endDateEpochDay ?: it.dateEpochDay) }
         .sortedWith(compareBy<EventEntity> { it.startMinute ?: -1 }.thenBy { it.title.lowercase() })
 
@@ -232,6 +234,20 @@ Row(
                 Button(onClick = { editing = null; showEditor = true }) {
                     Icon(Icons.Rounded.Add, contentDescription = null)
                     Text(stringResource(R.string.planner_add_entry))
+                }
+            }
+        }
+        if (annualEvents.isNotEmpty()) {
+            Card(
+                Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+                shape = RoundedCornerShape(18.dp),
+            ) {
+                Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(if (language == "fa") "مناسبت‌های این روز" else "Events on this date", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                    annualEvents.forEach { event ->
+                        Text("• $event", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
                 }
             }
         }
