@@ -110,7 +110,7 @@ fun TasksScreen(
                 Text(stringResource(R.string.tasks_title), style = MaterialTheme.typography.headlineMedium)
                 Text(stringResource(R.string.tasks_subtitle), color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            TextButton(onClick = onOpenPlanLine) { Text("Plan Line") }
+            if (!initiallyOpenEditor) TextButton(onClick = onOpenPlanLine) { Text("Plan Line") }
             TextButton(onClick = onBackHome) { Text(stringResource(R.string.nav_home)) }
         }
         Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer), shape = RoundedCornerShape(22.dp)) {
