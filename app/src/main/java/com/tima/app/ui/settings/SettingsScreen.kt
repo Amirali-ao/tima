@@ -117,14 +117,6 @@ fun SettingsScreen(
                     onClick = onOpenTheme,
                 )
                 GroupDivider()
-                SettingsRow(icon = Icons.Rounded.CalendarMonth, title = stringResource(R.string.settings_calendar_type))
-                TimaSegmented(
-                    options = listOf(stringResource(R.string.calendar_gregorian), stringResource(R.string.calendar_persian)),
-                    selectedIndex = settings.calendarType.ordinal,
-                    onSelect = { onCalendarTypeChange(CalendarType.entries[it]) },
-                    modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
-                )
-                GroupDivider()
                 SettingsRow(
                     icon = Icons.Rounded.AccessTime,
                     title = stringResource(R.string.settings_time_format),
