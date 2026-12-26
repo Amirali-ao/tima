@@ -90,9 +90,7 @@ fun MonthlyPlannerScreen(
     val month = remember(monthAnchor, settingsCalendar, language) {
         CalendarMath.month(monthAnchor, settingsCalendar, language)
     }
-    val calendarModel = remember(selectedDate, month, calendarViewMode, settingsCalendar, language) {
-        if (calendarViewMode == CalendarViewMode.WEEK) CalendarMath.week(selectedDate, settingsCalendar, language) else month
-    }
+    val calendarModel = month
     val calendarDays = calendarModel.days
     var taskStatusFilter by rememberSaveable { mutableStateOf(0) } // 0 all, 1 open, 2 completed
     var taskSortMode by rememberSaveable { mutableStateOf(0) } // 0 time, 1 priority, 2 title
@@ -129,20 +127,14 @@ fun MonthlyPlannerScreen(
                 label = { Text(stringResource(R.string.calendar_persian)) },
             )
         }
-        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilterChip(selected = calendarViewMode == CalendarViewMode.MONTH, onClick = { monthAnchor = CalendarMath.month(selectedDate, settingsCalendar, language).days.firstOrNull { it != null }?.date ?: selectedDate; onCalendarViewModeChange(CalendarViewMode.MONTH) }, label = { Text(stringResource(R.string.calendar_view_month)) })
-            FilterChip(selected = calendarViewMode == CalendarViewMode.WEEK, onClick = { onCalendarViewModeChange(CalendarViewMode.WEEK) }, label = { Text(stringResource(R.string.calendar_view_week)) })
-        }
-        Row(
+Row(
             Modifier.fillMaxWidth().padding(horizontal = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             IconButton(onClick = {
-                if (calendarViewMode == CalendarViewMode.WEEK) selectedDate = selectedDate.minusWeeks(1) else {
-                    monthAnchor = CalendarMath.shiftMonth(monthAnchor, -1, settingsCalendar, language)
-                    selectedDate = monthAnchor
-                }
+                monthAnchor = CalendarMath.shiftMonth(monthAnchor, -1, settingsCalendar, language)
+                selectedDate = monthAnchor
             }) { Icon(Icons.Rounded.ChevronLeft, contentDescription = stringResource(R.string.calendar_previous_month)) }
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(calendarModel.title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
@@ -151,10 +143,8 @@ fun MonthlyPlannerScreen(
                 }
             }
             IconButton(onClick = {
-                if (calendarViewMode == CalendarViewMode.WEEK) selectedDate = selectedDate.plusWeeks(1) else {
-                    monthAnchor = CalendarMath.shiftMonth(monthAnchor, 1, settingsCalendar, language)
-                    selectedDate = monthAnchor
-                }
+                monthAnchor = CalendarMath.shiftMonth(monthAnchor, 1, settingsCalendar, language)
+                selectedDate = monthAnchor
             }) { Icon(Icons.Rounded.ChevronRight, contentDescription = stringResource(R.string.calendar_next_month)) }
         }
         Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp)) {
