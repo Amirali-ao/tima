@@ -20,7 +20,7 @@ data class AppSettings(
     val dailyReminderLeadMinutes: Int = 10,
     val monthlyReminderLeadMinutes: Int = 10,
     val yearlyReminderLeadMinutes: Int = 10,
-    val calendarViewMode: CalendarViewMode = CalendarViewMode.WEEK,
+    val calendarViewMode: CalendarViewMode = CalendarViewMode.MONTH,
     val hasSeenTutorial: Boolean = false,
 )
 
