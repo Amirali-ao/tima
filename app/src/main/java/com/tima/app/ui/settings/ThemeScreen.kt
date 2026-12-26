@@ -60,6 +60,7 @@ private fun ThemeMode.descRes(): Int = when (this) {
     ThemeMode.SYSTEM -> R.string.theme_system_desc
     ThemeMode.LIGHT -> R.string.theme_light_desc
     ThemeMode.DARK -> R.string.theme_dark_desc
+    else -> R.string.theme_system_desc
 }
 
 private val LightBg = TimaBlue.Ice
@@ -82,6 +83,7 @@ private fun ThemePreview(mode: ThemeMode) {
                 Box(Modifier.weight(1f).fillMaxSize()) { MiniScreen(LightBg, Color.White) }
                 Box(Modifier.weight(1f).fillMaxSize()) { MiniScreen(DarkBg, DarkCard) }
             }
+            else -> MiniScreen(LightBg, Color.White)
         }
     }
 }
