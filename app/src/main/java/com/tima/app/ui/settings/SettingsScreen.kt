@@ -55,8 +55,6 @@ fun ThemeMode.labelRes(): Int = when (this) {
     ThemeMode.SYSTEM -> R.string.theme_system
     ThemeMode.LIGHT -> R.string.theme_light
     ThemeMode.DARK -> R.string.theme_dark
-    ThemeMode.SAKURA -> R.string.theme_sakura
-    ThemeMode.CHRISTMAS -> R.string.theme_christmas
 }
 
 fun AppLanguage.nativeNameRes(): Int = when (this) {
