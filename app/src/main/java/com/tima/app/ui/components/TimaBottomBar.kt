@@ -33,9 +33,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.tima.app.ui.navigation.TopLevel
-import com.tima.app.domain.model.ThemeMode
 
 /** Floating pill navigation bar; the selected tab expands to reveal its label. */
 @Composable
@@ -43,7 +41,6 @@ fun TimaBottomBar(
     selectedRoute: String?,
     onSelect: (TopLevel) -> Unit,
     modifier: Modifier = Modifier,
-    themeMode: ThemeMode = ThemeMode.SYSTEM,
 ) {
     val shape = RoundedCornerShape(30.dp)
     Box(
@@ -64,14 +61,14 @@ fun TimaBottomBar(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             TopLevel.entries.forEach { dest ->
-                BarItem(dest, selected = dest.route == selectedRoute, showSnowflake = themeMode == ThemeMode.CHRISTMAS, onClick = { onSelect(dest) })
+                BarItem(dest, selected = dest.route == selectedRoute, onClick = { onSelect(dest) })
             }
         }
     }
 }
 
 @Composable
-private fun BarItem(dest: TopLevel, selected: Boolean, showSnowflake: Boolean, onClick: () -> Unit) {
+private fun BarItem(dest: TopLevel, selected: Boolean, onClick: () -> Unit) {
     val bg by animateColorAsState(
         if (selected) MaterialTheme.colorScheme.primary else Color.Transparent,
         tween(260), label = "barBg",
@@ -91,9 +88,6 @@ private fun BarItem(dest: TopLevel, selected: Boolean, showSnowflake: Boolean, o
     ) {
         Box(Modifier.size(22.dp)) {
             Icon(dest.icon, contentDescription = label, tint = fg, modifier = Modifier.size(22.dp))
-            if (showSnowflake) {
-                Text("❄", modifier = Modifier.align(Alignment.TopEnd).offset(x = 4.dp, y = (-5).dp), fontSize = 9.sp, color = MaterialTheme.colorScheme.tertiary)
-            }
         }
         AnimatedVisibility(
             visible = selected,
