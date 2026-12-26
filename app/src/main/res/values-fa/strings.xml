@@ -170,10 +170,6 @@
     <string name="theme_light">روشن</string>
     <string name="theme_light_desc">روشن و دلباز</string>
     <string name="theme_dark">تیره</string>
-    <string name="theme_sakura">ساکورا</string>
-    <string name="theme_christmas">کریسمس</string>
-    <string name="theme_christmas_desc">رنگ‌های سبز و قرمز همراه با بارش آرام برف.</string>
-    <string name="theme_sakura_desc">صورتی ملایم شکوفهٔ گیلاس با جزئیات سرخابی</string>
     <string name="theme_dark_desc">مناسب شب‌ها و چشم‌های خسته</string>
 
     <string name="screen_daily">خط زمانی روزانه</string>
