@@ -373,17 +373,9 @@ private fun HomeHeader(now: Long, settings: AppSettings, locale: Locale) {
     val persianFirst = settings.calendarType == CalendarType.PERSIAN
 
     Column {
-        val logoPlate = when (settings.themeMode) {
-            ThemeMode.SAKURA -> Brush.linearGradient(listOf(Color(0xFFF3B8CE), Color(0xFFB83280)))
-            ThemeMode.CHRISTMAS -> Brush.linearGradient(listOf(Color(0xFF2E8B57), Color(0xFF0F4930)))
-            else -> Brush.linearGradient(listOf(Color(0xFF3B82F6), Color(0xFF1D4ED8)))
-        }
-        val logoMark = if (settings.themeMode == ThemeMode.SAKURA) Color(0xFF6B2044) else Color.White
-        val logoAccent = when (settings.themeMode) {
-            ThemeMode.SAKURA -> Color(0xFFFFDCE9)
-            ThemeMode.CHRISTMAS -> Color(0xFFFFD166)
-            else -> Color(0xFF93C5FD)
-        }
+        val logoPlate = Brush.linearGradient(listOf(Color(0xFF3B82F6), Color(0xFF1D4ED8)))
+        val logoMark = Color.White
+        val logoAccent = Color(0xFF93C5FD)
         Row(verticalAlignment = Alignment.CenterVertically) {
             TimaLogo(size = 36.dp, elevated = false, plate = logoPlate, markTint = logoMark, accent = logoAccent)
             Spacer(Modifier.width(12.dp))
