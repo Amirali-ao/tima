@@ -16,7 +16,7 @@ class LauncherIconInstrumentedTest {
     fun standardLauncherAliasRemainsEnabled() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val packageManager = context.packageManager
-        val defaultAlias = ComponentName(context.packageName, "${MainActivity::class.java.packageName}.DefaultLauncher")
+        val defaultAlias = ComponentName(context.packageName, "com.tima.app.DefaultLauncher")
 
         LauncherIconController.apply(context)
 
