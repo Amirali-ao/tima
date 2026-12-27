@@ -162,19 +162,6 @@ fun TasksScreen(
                 )
             }
         }
-        if (!exactAllowed || !notificationsAllowed) {
-            Card(Modifier.fillMaxWidth().padding(vertical = 6.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.tertiaryContainer)) {
-                Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(stringResource(R.string.tasks_alarm_permissions), style = MaterialTheme.typography.titleSmall)
-                    if (!exactAllowed) TextButton(onClick = { exactPermissionLauncher.launch(viewModel.exactAlarmSettingsIntent()) }) {
-                        Text(stringResource(R.string.alarm_allow_exact))
-                    }
-                    if (!notificationsAllowed && Build.VERSION.SDK_INT >= 33) TextButton(onClick = {
-                        notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-                    }) { Text(stringResource(R.string.alarm_allow_notifications)) }
-                }
-            }
-        }
         Row(Modifier.fillMaxWidth().padding(top = 6.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(R.string.tasks_timeline), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
             TextButton(onClick = { showDone = !showDone }) {
@@ -195,6 +182,19 @@ fun TasksScreen(
                 tasks = visible,
                 onAdd = { hour -> presetStartMinute = hour * 60; editing = null; editor = true },
             )
+        }
+        if (!exactAllowed || !notificationsAllowed) {
+            Card(Modifier.fillMaxWidth().padding(vertical = 6.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.tertiaryContainer)) {
+                Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(stringResource(R.string.tasks_alarm_permissions), style = MaterialTheme.typography.titleSmall)
+                    if (!exactAllowed) TextButton(onClick = { exactPermissionLauncher.launch(viewModel.exactAlarmSettingsIntent()) }) {
+                        Text(stringResource(R.string.alarm_allow_exact))
+                    }
+                    if (!notificationsAllowed && Build.VERSION.SDK_INT >= 33) TextButton(onClick = {
+                        notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                    }) { Text(stringResource(R.string.alarm_allow_notifications)) }
+                }
+            }
         }
         Column(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp)) {
             Text(stringResource(R.string.tasks_active_tasks), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(top = 14.dp))
