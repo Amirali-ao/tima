@@ -157,6 +157,7 @@ jobs:
               fi
             fi
           fi
+          fi
 
           if [ "$RELEASE_KEY_VALID" = "true" ]; then
             escape_property() {
