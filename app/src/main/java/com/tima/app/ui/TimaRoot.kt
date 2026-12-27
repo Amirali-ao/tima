@@ -31,15 +31,12 @@ import com.tima.app.ui.navigation.Routes
 import com.tima.app.ui.navigation.TimaNavHost
 import com.tima.app.ui.navigation.TopLevel
 import com.tima.app.ui.settings.SettingsViewModel
-import com.tima.app.domain.model.ThemeMode
-import com.tima.app.ui.theme.SakuraPetalOverlay
-import com.tima.app.ui.theme.ChristmasAtmosphereOverlay
 import com.tima.app.platform.LauncherIconController
 
 @Composable
 fun TimaRoot(settings: AppSettings, viewModel: SettingsViewModel) {
     val context = LocalContext.current
-    LaunchedEffect(settings.themeMode) { LauncherIconController.apply(context, settings.themeMode) }
+    LaunchedEffect(Unit) { LauncherIconController.apply(context) }
     val navController = rememberNavController()
     val tasksViewModel: TasksViewModel = viewModel(factory = TasksViewModel.Factory)
     val plannerViewModel: PlannerViewModel = viewModel(factory = PlannerViewModel.Factory)
@@ -79,7 +76,6 @@ fun TimaRoot(settings: AppSettings, viewModel: SettingsViewModel) {
                         onSelect = { dest -> navController.navigate(dest.route) {
                             popUpTo(Routes.HOME) { inclusive = false }; launchSingleTop = true
                         } },
-                        themeMode = settings.themeMode,
                     )
                 }
             },
@@ -88,7 +84,5 @@ fun TimaRoot(settings: AppSettings, viewModel: SettingsViewModel) {
                 TimaNavHost(navController, settings, viewModel, tasksViewModel, plannerViewModel, planLineViewModel, alarmViewModel, productivityViewModel, Modifier.fillMaxSize())
             }
         }
-        if (settings.themeMode == ThemeMode.SAKURA) SakuraPetalOverlay(Modifier.fillMaxSize())
-        if (settings.themeMode == ThemeMode.CHRISTMAS) ChristmasAtmosphereOverlay(Modifier.fillMaxSize())
     }
 }

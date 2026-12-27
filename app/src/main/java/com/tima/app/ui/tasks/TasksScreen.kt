@@ -58,6 +58,7 @@ fun TasksScreen(
     viewModel: TasksViewModel,
     calendarType: CalendarType,
     onBackHome: () -> Unit = {},
+    onOpenPlanLine: () -> Unit = {},
     initiallyOpenEditor: Boolean = false,
 ) {
     val context = LocalContext.current
@@ -109,6 +110,7 @@ fun TasksScreen(
                 Text(stringResource(R.string.tasks_title), style = MaterialTheme.typography.headlineMedium)
                 Text(stringResource(R.string.tasks_subtitle), color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
+            if (!initiallyOpenEditor) TextButton(onClick = onOpenPlanLine) { Text("Plan Line") }
             TextButton(onClick = onBackHome) { Text(stringResource(R.string.nav_home)) }
         }
         Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer), shape = RoundedCornerShape(22.dp)) {
@@ -141,12 +143,12 @@ fun TasksScreen(
                     ?: dayDate.dayOfMonth.toString()
                 Column(
                     Modifier.width(46.dp).clip(RoundedCornerShape(13.dp))
-                        .background(if (dayDate == date) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainer)
+                        .background(if (dayDate == date) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainer)
                         .clickable { date = dayDate }.padding(vertical = 8.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     Text(label, style = MaterialTheme.typography.labelSmall)
-                    Text(dayNum, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                    Text(dayNum, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = if (dayDate == date) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface)
                 }
             }
         }
@@ -158,19 +160,6 @@ fun TasksScreen(
                     onClick = { categoryId = if (categoryId == category.id) null else category.id },
                     label = { Text(category.name) },
                 )
-            }
-        }
-        if (!exactAllowed || !notificationsAllowed) {
-            Card(Modifier.fillMaxWidth().padding(vertical = 6.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.tertiaryContainer)) {
-                Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(stringResource(R.string.tasks_alarm_permissions), style = MaterialTheme.typography.titleSmall)
-                    if (!exactAllowed) TextButton(onClick = { exactPermissionLauncher.launch(viewModel.exactAlarmSettingsIntent()) }) {
-                        Text(stringResource(R.string.alarm_allow_exact))
-                    }
-                    if (!notificationsAllowed && Build.VERSION.SDK_INT >= 33) TextButton(onClick = {
-                        notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-                    }) { Text(stringResource(R.string.alarm_allow_notifications)) }
-                }
             }
         }
         Row(Modifier.fillMaxWidth().padding(top = 6.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -194,14 +183,20 @@ fun TasksScreen(
                 onAdd = { hour -> presetStartMinute = hour * 60; editing = null; editor = true },
             )
         }
-        Column(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp)) {
-            val anytime = visible.filter { it.task.startMinute == null }
-            if (anytime.isNotEmpty()) {
-                Text(stringResource(R.string.tasks_any_time), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 12.dp))
-                anytime.forEach { item ->
-                    TaskCard(item, { viewModel.complete(item.task.id, !item.task.isCompleted) }, { editing = item; presetStartMinute = null; editor = true })
+        if (!exactAllowed || !notificationsAllowed) {
+            Card(Modifier.fillMaxWidth().padding(vertical = 6.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.tertiaryContainer)) {
+                Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(stringResource(R.string.tasks_alarm_permissions), style = MaterialTheme.typography.titleSmall)
+                    if (!exactAllowed) TextButton(onClick = { exactPermissionLauncher.launch(viewModel.exactAlarmSettingsIntent()) }) {
+                        Text(stringResource(R.string.alarm_allow_exact))
+                    }
+                    if (!notificationsAllowed && Build.VERSION.SDK_INT >= 33) TextButton(onClick = {
+                        notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                    }) { Text(stringResource(R.string.alarm_allow_notifications)) }
                 }
             }
+        }
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp)) {
             Text(stringResource(R.string.tasks_active_tasks), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(top = 14.dp))
             all.filter { showDone || !it.task.isCompleted }.forEach { item ->
                 TaskCard(
@@ -524,11 +519,11 @@ private fun TaskDateCalendarDialog(
                                 Box(
                                     Modifier.weight(1f).aspectRatio(1f).padding(2.dp)
                                         .clip(CircleShape)
-                                        .background(if (chosen) MaterialTheme.colorScheme.primaryContainer else Color.Transparent)
+                                        .background(if (chosen) MaterialTheme.colorScheme.primary else Color.Transparent)
                                         .clickable { onSelect(day.date) },
                                     contentAlignment = Alignment.Center,
                                 ) {
-                                    Text(day.dayNumber, color = if (chosen) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface)
+                                    Text(day.dayNumber, color = if (chosen) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface)
                                 }
                             }
                         }

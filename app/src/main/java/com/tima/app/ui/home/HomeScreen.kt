@@ -213,13 +213,13 @@ fun HomeScreen(
                                 items(calendarModel.days.filterNotNull(), key = { it.date.toEpochDay() }) { day ->
                                     Column(
                                         Modifier.width(48.dp).clip(RoundedCornerShape(15.dp))
-                                            .background(if (day.date == selectedDate) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainer)
+                                            .background(if (day.date == selectedDate) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainer)
                                             .clickable { selectedDate = day.date }.padding(vertical = 10.dp),
                                         horizontalAlignment = Alignment.CenterHorizontally,
                                     ) {
                                         Text(day.date.dayOfWeek.getDisplayName(TextStyle.SHORT, locale), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                         Text(day.dayNumber, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold,
-                                            color = if (day.date == selectedDate) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface)
+                                            color = if (day.date == selectedDate) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface)
                                         Row(horizontalArrangement = Arrangement.spacedBy(3.dp), modifier = Modifier.height(6.dp)) {
                                             if (allTasks.any { it.task.dateEpochDay == day.date.toEpochDay() }) {
                                                 Box(Modifier.size(4.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary))
@@ -249,7 +249,7 @@ fun HomeScreen(
                                                 Column(
                                                     Modifier.weight(1f).aspectRatio(1.05f).padding(2.dp)
                                                         .clip(RoundedCornerShape(9.dp))
-                                                        .background(if (day.date == selectedDate) MaterialTheme.colorScheme.primaryContainer else Color.Transparent)
+                                                        .background(if (day.date == selectedDate) MaterialTheme.colorScheme.primary else Color.Transparent)
                                                         .clickable { selectedDate = day.date }
                                                         .padding(vertical = 3.dp),
                                                     horizontalAlignment = Alignment.CenterHorizontally,
@@ -373,17 +373,9 @@ private fun HomeHeader(now: Long, settings: AppSettings, locale: Locale) {
     val persianFirst = settings.calendarType == CalendarType.PERSIAN
 
     Column {
-        val logoPlate = when (settings.themeMode) {
-            ThemeMode.SAKURA -> Brush.linearGradient(listOf(Color(0xFFF3B8CE), Color(0xFFB83280)))
-            ThemeMode.CHRISTMAS -> Brush.linearGradient(listOf(Color(0xFF2E8B57), Color(0xFF0F4930)))
-            else -> Brush.linearGradient(listOf(Color(0xFF3B82F6), Color(0xFF1D4ED8)))
-        }
-        val logoMark = if (settings.themeMode == ThemeMode.SAKURA) Color(0xFF6B2044) else Color.White
-        val logoAccent = when (settings.themeMode) {
-            ThemeMode.SAKURA -> Color(0xFFFFDCE9)
-            ThemeMode.CHRISTMAS -> Color(0xFFFFD166)
-            else -> Color(0xFF93C5FD)
-        }
+        val logoPlate = Brush.linearGradient(listOf(Color(0xFF3B82F6), Color(0xFF1D4ED8)))
+        val logoMark = Color.White
+        val logoAccent = Color(0xFF93C5FD)
         Row(verticalAlignment = Alignment.CenterVertically) {
             TimaLogo(size = 36.dp, elevated = false, plate = logoPlate, markTint = logoMark, accent = logoAccent)
             Spacer(Modifier.width(12.dp))

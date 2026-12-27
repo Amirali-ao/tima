@@ -57,6 +57,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.tima.app.R
 import com.tima.app.core.CalendarMath
+import com.tima.app.core.AnnualCalendarEvents
 import com.tima.app.core.LanguageManager
 import com.tima.app.core.PlannerTime
 import com.tima.app.data.db.CategoryEntity
@@ -90,9 +91,7 @@ fun MonthlyPlannerScreen(
     val month = remember(monthAnchor, settingsCalendar, language) {
         CalendarMath.month(monthAnchor, settingsCalendar, language)
     }
-    val calendarModel = remember(selectedDate, month, calendarViewMode, settingsCalendar, language) {
-        if (calendarViewMode == CalendarViewMode.WEEK) CalendarMath.week(selectedDate, settingsCalendar, language) else month
-    }
+    val calendarModel = month
     val calendarDays = calendarModel.days
     var taskStatusFilter by rememberSaveable { mutableStateOf(0) } // 0 all, 1 open, 2 completed
     var taskSortMode by rememberSaveable { mutableStateOf(0) } // 0 time, 1 priority, 2 title
@@ -112,6 +111,7 @@ fun MonthlyPlannerScreen(
             else -> filtered.sortedWith(compareBy<TaskWithDetails> { it.task.startMinute ?: Int.MAX_VALUE }.thenBy { it.task.title.lowercase() })
         }
     }
+    val annualEvents = remember(selectedDate, settingsCalendar, language) { AnnualCalendarEvents.forDate(selectedDate, settingsCalendar, language) }
     val dayEntries = entries.filter { selectedDate.toEpochDay() in it.dateEpochDay..(it.endDateEpochDay ?: it.dateEpochDay) }
         .sortedWith(compareBy<EventEntity> { it.startMinute ?: -1 }.thenBy { it.title.lowercase() })
 
@@ -129,20 +129,14 @@ fun MonthlyPlannerScreen(
                 label = { Text(stringResource(R.string.calendar_persian)) },
             )
         }
-        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilterChip(selected = calendarViewMode == CalendarViewMode.MONTH, onClick = { monthAnchor = CalendarMath.month(selectedDate, settingsCalendar, language).days.firstOrNull { it != null }?.date ?: selectedDate; onCalendarViewModeChange(CalendarViewMode.MONTH) }, label = { Text(stringResource(R.string.calendar_view_month)) })
-            FilterChip(selected = calendarViewMode == CalendarViewMode.WEEK, onClick = { onCalendarViewModeChange(CalendarViewMode.WEEK) }, label = { Text(stringResource(R.string.calendar_view_week)) })
-        }
-        Row(
+Row(
             Modifier.fillMaxWidth().padding(horizontal = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             IconButton(onClick = {
-                if (calendarViewMode == CalendarViewMode.WEEK) selectedDate = selectedDate.minusWeeks(1) else {
-                    monthAnchor = CalendarMath.shiftMonth(monthAnchor, -1, settingsCalendar, language)
-                    selectedDate = monthAnchor
-                }
+                monthAnchor = CalendarMath.shiftMonth(monthAnchor, -1, settingsCalendar, language)
+                selectedDate = monthAnchor
             }) { Icon(Icons.Rounded.ChevronLeft, contentDescription = stringResource(R.string.calendar_previous_month)) }
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(calendarModel.title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
@@ -151,10 +145,8 @@ fun MonthlyPlannerScreen(
                 }
             }
             IconButton(onClick = {
-                if (calendarViewMode == CalendarViewMode.WEEK) selectedDate = selectedDate.plusWeeks(1) else {
-                    monthAnchor = CalendarMath.shiftMonth(monthAnchor, 1, settingsCalendar, language)
-                    selectedDate = monthAnchor
-                }
+                monthAnchor = CalendarMath.shiftMonth(monthAnchor, 1, settingsCalendar, language)
+                selectedDate = monthAnchor
             }) { Icon(Icons.Rounded.ChevronRight, contentDescription = stringResource(R.string.calendar_next_month)) }
         }
         Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp)) {
@@ -178,14 +170,14 @@ fun MonthlyPlannerScreen(
                     val selected = selectedDate == day.date
                     Column(
                         Modifier.padding(2.dp).fillMaxWidth().height(48.dp).clip(RoundedCornerShape(12.dp))
-                            .background(if (selected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent)
+                            .background(if (selected) MaterialTheme.colorScheme.primary else Color.Transparent)
                             .clickable {
                                 selectedDate = day.date
                             },
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.Center,
                     ) {
-                        Text(day.dayNumber, style = MaterialTheme.typography.bodyMedium, fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal)
+                        Text(day.dayNumber, style = MaterialTheme.typography.bodyMedium, fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal, color = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface)
                         Row(horizontalArrangement = Arrangement.spacedBy(3.dp), modifier = Modifier.height(6.dp)) {
                             if (hasTasks) Box(Modifier.size(4.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary))
                             if (hasEntries) Box(Modifier.size(4.dp).clip(CircleShape).background(MaterialTheme.colorScheme.tertiary))
@@ -242,6 +234,20 @@ fun MonthlyPlannerScreen(
                 Button(onClick = { editing = null; showEditor = true }) {
                     Icon(Icons.Rounded.Add, contentDescription = null)
                     Text(stringResource(R.string.planner_add_entry))
+                }
+            }
+        }
+        Card(
+            Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+            shape = RoundedCornerShape(18.dp),
+        ) {
+            Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(if (language == "fa") "مناسبت‌های این روز" else "Events on this date", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                if (annualEvents.isEmpty()) {
+                    Text(if (language == "fa") "مناسبتی برای این روز ثبت نشده است." else "No listed observances or holidays for this date.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                } else annualEvents.forEach { event ->
+                    Text("• $event", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         }

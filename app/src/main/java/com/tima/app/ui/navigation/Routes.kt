@@ -2,13 +2,12 @@ package com.tima.app.ui.navigation
 
 import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Alarm
-import androidx.compose.material.icons.rounded.AccountTree
-import androidx.compose.material.icons.rounded.BarChart
-import androidx.compose.material.icons.rounded.CalendarMonth
-import androidx.compose.material.icons.rounded.Home
-import androidx.compose.material.icons.rounded.Settings
-import androidx.compose.material.icons.rounded.TaskAlt
+import androidx.compose.material.icons.outlined.Alarm
+import androidx.compose.material.icons.outlined.BarChart
+import androidx.compose.material.icons.outlined.CalendarMonth
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.outlined.TaskAlt
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.tima.app.R
 
@@ -40,13 +39,12 @@ object Routes {
 }
 
 enum class TopLevel(val route: String, val icon: ImageVector, @StringRes val label: Int) {
-    Home(Routes.HOME, Icons.Rounded.Home, R.string.nav_home),
-    Tasks(Routes.DAILY, Icons.Rounded.TaskAlt, R.string.nav_tasks),
-    Calendar(Routes.MONTH, Icons.Rounded.CalendarMonth, R.string.nav_calendar),
-    PlanLine(Routes.PLAN_LINE, Icons.Rounded.AccountTree, R.string.nav_plan_line),
-    Alarms(Routes.ALARMS, Icons.Rounded.Alarm, R.string.nav_alarms),
-    Stats(Routes.STATS, Icons.Rounded.BarChart, R.string.nav_stats),
-    Settings(Routes.SETTINGS, Icons.Rounded.Settings, R.string.nav_settings);
+    Home(Routes.HOME, Icons.Outlined.Home, R.string.nav_home),
+    Tasks(Routes.DAILY, Icons.Outlined.TaskAlt, R.string.nav_tasks),
+    Calendar(Routes.MONTH, Icons.Outlined.CalendarMonth, R.string.nav_calendar),
+    Alarms(Routes.ALARMS, Icons.Outlined.Alarm, R.string.nav_alarms),
+    Stats(Routes.STATS, Icons.Outlined.BarChart, R.string.nav_stats),
+    Settings(Routes.SETTINGS, Icons.Outlined.Settings, R.string.nav_settings);
 
     companion object {
         val routes: Set<String> = entries.map { it.route }.toSet()

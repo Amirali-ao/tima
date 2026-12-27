@@ -32,7 +32,7 @@
             android:theme="@style/Theme.TIMA"
             android:windowSoftInputMode="adjustResize" />
 
-        <!-- Launcher aliases allow the Christmas theme to switch the icon without changing the app entry activity. -->
+        <!-- One stable launcher entry; seasonal icon aliases have been removed. -->
         <activity-alias
             android:name=".DefaultLauncher"
             android:targetActivity=".MainActivity"
@@ -46,31 +46,6 @@
             </intent-filter>
         </activity-alias>
 
-        <activity-alias
-            android:name=".ChristmasLauncher"
-            android:targetActivity=".MainActivity"
-            android:enabled="false"
-            android:exported="true"
-            android:icon="@mipmap/ic_launcher_christmas"
-            android:label="@string/app_name">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity-alias>
-
-        <activity-alias
-            android:name=".SakuraLauncher"
-            android:targetActivity=".MainActivity"
-            android:enabled="false"
-            android:exported="true"
-            android:icon="@mipmap/ic_launcher_sakura"
-            android:label="@string/app_name">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity-alias>
 
         <!-- Hands the downloaded update APK to the Android package installer -->
         <provider

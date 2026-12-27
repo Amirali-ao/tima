@@ -55,8 +55,6 @@ fun ThemeMode.labelRes(): Int = when (this) {
     ThemeMode.SYSTEM -> R.string.theme_system
     ThemeMode.LIGHT -> R.string.theme_light
     ThemeMode.DARK -> R.string.theme_dark
-    ThemeMode.SAKURA -> R.string.theme_sakura
-    ThemeMode.CHRISTMAS -> R.string.theme_christmas
 }
 
 fun AppLanguage.nativeNameRes(): Int = when (this) {
@@ -117,22 +115,6 @@ fun SettingsScreen(
                     title = stringResource(R.string.settings_theme),
                     subtitle = stringResource(settings.themeMode.labelRes()),
                     onClick = onOpenTheme,
-                )
-                GroupDivider()
-                SettingsRow(icon = Icons.Rounded.CalendarMonth, title = stringResource(R.string.settings_calendar_type))
-                TimaSegmented(
-                    options = listOf(stringResource(R.string.calendar_gregorian), stringResource(R.string.calendar_persian)),
-                    selectedIndex = settings.calendarType.ordinal,
-                    onSelect = { onCalendarTypeChange(CalendarType.entries[it]) },
-                    modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
-                )
-                GroupDivider()
-                SettingsRow(icon = Icons.Rounded.CalendarMonth, title = stringResource(R.string.settings_calendar_view))
-                TimaSegmented(
-                    options = listOf(stringResource(R.string.calendar_view_month), stringResource(R.string.calendar_view_week)),
-                    selectedIndex = if (settings.calendarViewMode == CalendarViewMode.MONTH) 0 else 1,
-                    onSelect = { onCalendarViewModeChange(if (it == 0) CalendarViewMode.MONTH else CalendarViewMode.WEEK) },
-                    modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
                 )
                 GroupDivider()
                 SettingsRow(
