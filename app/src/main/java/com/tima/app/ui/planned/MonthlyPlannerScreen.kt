@@ -237,19 +237,17 @@ Row(
                 }
             }
         }
-        {
-            Card(
-                Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
-                shape = RoundedCornerShape(18.dp),
-            ) {
-                Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(if (language == "fa") "مناسبت‌های این روز" else "Events on this date", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-                    if (annualEvents.isEmpty()) {
-                        Text(if (language == "fa") "مناسبتی برای این روز ثبت نشده است." else "No listed observances or holidays for this date.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    } else annualEvents.forEach { event ->
-                        Text("• $event", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
+        Card(
+            Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+            shape = RoundedCornerShape(18.dp),
+        ) {
+            Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(if (language == "fa") "مناسبت‌های این روز" else "Events on this date", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                if (annualEvents.isEmpty()) {
+                    Text(if (language == "fa") "مناسبتی برای این روز ثبت نشده است." else "No listed observances or holidays for this date.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                } else annualEvents.forEach { event ->
+                    Text("• $event", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         }
