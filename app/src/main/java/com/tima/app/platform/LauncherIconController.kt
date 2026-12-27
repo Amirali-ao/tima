@@ -6,10 +6,10 @@ import android.content.pm.PackageManager
 
 /** Keeps one stable TIMA launcher entry and icon. */
 object LauncherIconController {
-    private const val DEFAULT_ALIAS = ".DefaultLauncher"
+    private const val DEFAULT_ALIAS_CLASS = "com.tima.app.DefaultLauncher"
 
     fun apply(context: Context) {
-        val component = ComponentName(context.packageName, context.packageName + DEFAULT_ALIAS)
+        val component = ComponentName(context.packageName, DEFAULT_ALIAS_CLASS)
         context.packageManager.setComponentEnabledSetting(
             component,
             PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
