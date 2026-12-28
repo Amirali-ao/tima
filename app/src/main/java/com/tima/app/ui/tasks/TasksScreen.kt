@@ -6,6 +6,13 @@ import android.content.pm.PackageManager
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -19,6 +26,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.AccountTree
 import androidx.compose.material.icons.rounded.Alarm
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.CheckCircle
@@ -110,8 +118,14 @@ fun TasksScreen(
                 Text(stringResource(R.string.tasks_title), style = MaterialTheme.typography.headlineMedium)
                 Text(stringResource(R.string.tasks_subtitle), color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            if (!initiallyOpenEditor) TextButton(onClick = onOpenPlanLine) { Text("Plan Line") }
-            TextButton(onClick = onBackHome) { Text(stringResource(R.string.nav_home)) }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (!initiallyOpenEditor) TextButton(onClick = onOpenPlanLine) {
+                    Icon(Icons.Rounded.AccountTree, contentDescription = null)
+                    Spacer(Modifier.width(4.dp))
+                    Text(stringResource(R.string.nav_plan_line))
+                }
+                TextButton(onClick = onBackHome) { Text(stringResource(R.string.nav_home)) }
+            }
         }
         Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer), shape = RoundedCornerShape(22.dp)) {
             Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -143,12 +157,12 @@ fun TasksScreen(
                     ?: dayDate.dayOfMonth.toString()
                 Column(
                     Modifier.width(46.dp).clip(RoundedCornerShape(13.dp))
-                        .background(if (dayDate == date) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainer)
+                        .background(if (dayDate == date) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainer)
                         .clickable { date = dayDate }.padding(vertical = 8.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     Text(label, style = MaterialTheme.typography.labelSmall)
-                    Text(dayNum, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = if (dayDate == date) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface)
+                    Text(dayNum, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                 }
             }
         }
@@ -162,6 +176,53 @@ fun TasksScreen(
                 )
             }
         }
+        if (!exactAllowed || !notificationsAllowed) {
+            Card(Modifier.fillMaxWidth().padding(vertical = 6.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.tertiaryContainer)) {
+                Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(stringResource(R.string.tasks_alarm_permissions), style = MaterialTheme.typography.titleSmall)
+                    if (!exactAllowed) TextButton(onClick = { exactPermissionLauncher.launch(viewModel.exactAlarmSettingsIntent()) }) {
+                        Text(stringResource(R.string.alarm_allow_exact))
+                    }
+                    if (!notificationsAllowed && Build.VERSION.SDK_INT >= 33) TextButton(onClick = {
+                        notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                    }) { Text(stringResource(R.string.alarm_allow_notifications)) }
+                }
+            }
+        }
+
+        // Keep the task list directly under the category filters; don't leave a blank
+        // timeline-sized gap before the user's active work.
+        Column(
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+            modifier = Modifier.fillMaxWidth().padding(top = 2.dp, bottom = 10.dp),
+        ) {
+            Text(stringResource(R.string.tasks_active_tasks), style = MaterialTheme.typography.titleLarge)
+            val activeTasks = all.filter { showDone || !it.task.isCompleted }
+            activeTasks.forEach { item ->
+                key(item.task.id) {
+                    AnimatedVisibility(
+                        visible = true,
+                        enter = fadeIn(tween(220)) + slideInVertically(tween(260)) { it / 3 },
+                    ) {
+                        TaskCard(
+                            item,
+                            { viewModel.complete(item.task.id, !item.task.isCompleted) },
+                            { editing = item; date = LocalDate.ofEpochDay(item.task.dateEpochDay); presetStartMinute = null; editor = true },
+                            dateLabel = CalendarMath.displayDate(LocalDate.ofEpochDay(item.task.dateEpochDay), calendarType, language),
+                        )
+                    }
+                }
+            }
+            if (activeTasks.isEmpty()) {
+                Text(
+                    stringResource(R.string.tasks_empty_day),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.padding(vertical = 8.dp),
+                )
+            }
+        }
+
         Row(Modifier.fillMaxWidth().padding(top = 6.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(R.string.tasks_timeline), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
             TextButton(onClick = { showDone = !showDone }) {
@@ -183,35 +244,14 @@ fun TasksScreen(
                 onAdd = { hour -> presetStartMinute = hour * 60; editing = null; editor = true },
             )
         }
-        if (!exactAllowed || !notificationsAllowed) {
-            Card(Modifier.fillMaxWidth().padding(vertical = 6.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.tertiaryContainer)) {
-                Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(stringResource(R.string.tasks_alarm_permissions), style = MaterialTheme.typography.titleSmall)
-                    if (!exactAllowed) TextButton(onClick = { exactPermissionLauncher.launch(viewModel.exactAlarmSettingsIntent()) }) {
-                        Text(stringResource(R.string.alarm_allow_exact))
-                    }
-                    if (!notificationsAllowed && Build.VERSION.SDK_INT >= 33) TextButton(onClick = {
-                        notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-                    }) { Text(stringResource(R.string.alarm_allow_notifications)) }
-                }
-            }
-        }
-        Column(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp)) {
-            Text(stringResource(R.string.tasks_active_tasks), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(top = 14.dp))
-            all.filter { showDone || !it.task.isCompleted }.forEach { item ->
-                TaskCard(
-                    item,
-                    { viewModel.complete(item.task.id, !item.task.isCompleted) },
-                    { editing = item; date = LocalDate.ofEpochDay(item.task.dateEpochDay); presetStartMinute = null; editor = true },
-                    dateLabel = CalendarMath.displayDate(LocalDate.ofEpochDay(item.task.dateEpochDay), calendarType, language),
-                )
-            }
-            if (visible.isEmpty()) {
-                Card(Modifier.fillMaxWidth().padding(top = 8.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
-                    Column(Modifier.fillMaxWidth().padding(22.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(stringResource(R.string.tasks_empty_day), style = MaterialTheme.typography.titleMedium)
-                        Text(stringResource(R.string.tasks_empty_day_hint), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
+        if (visible.isEmpty()) {
+            Card(
+                Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 8.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+            ) {
+                Column(Modifier.fillMaxWidth().padding(22.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(stringResource(R.string.tasks_empty_day), style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.tasks_empty_day_hint), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         }
@@ -232,7 +272,11 @@ fun TasksScreen(
         )
     }
 
-    if (editor) {
+    AnimatedVisibility(
+        visible = editor,
+        enter = fadeIn(tween(180)) + slideInVertically(tween(260)) { it / 5 },
+        exit = fadeOut(tween(120)) + slideOutVertically(tween(180)) { it / 6 },
+    ) {
         TaskDialog(
             initial = editing,
             initialDate = date,
@@ -324,7 +368,7 @@ private fun HourSlot(
 private fun TaskCard(item: TaskWithDetails, toggle: () -> Unit, edit: () -> Unit, dateLabel: String? = null) {
     val task = item.task
     Card(
-        Modifier.fillMaxWidth().clickable(onClick = edit),
+        Modifier.fillMaxWidth().animateContentSize(tween(220)).clickable(onClick = edit),
         shape = RoundedCornerShape(14.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
     ) {
@@ -519,11 +563,11 @@ private fun TaskDateCalendarDialog(
                                 Box(
                                     Modifier.weight(1f).aspectRatio(1f).padding(2.dp)
                                         .clip(CircleShape)
-                                        .background(if (chosen) MaterialTheme.colorScheme.primary else Color.Transparent)
+                                        .background(if (chosen) MaterialTheme.colorScheme.primaryContainer else Color.Transparent)
                                         .clickable { onSelect(day.date) },
                                     contentAlignment = Alignment.Center,
                                 ) {
-                                    Text(day.dayNumber, color = if (chosen) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface)
+                                    Text(day.dayNumber, color = if (chosen) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface)
                                 }
                             }
                         }
