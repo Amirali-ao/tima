@@ -7,6 +7,7 @@ on:
     branches: [main]
 
 permissions:
+  actions: read
   contents: write
 
 jobs:
@@ -14,7 +15,18 @@ jobs:
     if: ${{ github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-latest
     steps:
-      - name: Publish version tag for the release build
+      - name: Download signed and verified release APK
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+        run: |
+          set -euo pipefail
+          mkdir -p release-assets
+          gh run download "$RUN_ID" --repo "$GITHUB_REPOSITORY" --name tima-apk --dir release-assets
+          test -n "$(find release-assets -maxdepth 1 -type f -name '*.apk' -print -quit)"
+          test -n "$(find release-assets -maxdepth 1 -type f -name '*.apk.sha256' -print -quit)"
+
+      - name: Publish TIMA 0.2.1 with its matching APK
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SOURCE_SHA: ${{ github.event.workflow_run.head_sha }}
@@ -22,11 +34,11 @@ jobs:
           set -euo pipefail
           TAG="v0.2.1"
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            echo "Release $TAG already exists; leaving its assets intact."
+            gh release upload "$TAG" release-assets/* --repo "$GITHUB_REPOSITORY" --clobber
           else
-            gh release create "$TAG" \
+            gh release create "$TAG" release-assets/* \
               --repo "$GITHUB_REPOSITORY" \
               --target "$SOURCE_SHA" \
               --title "TIMA 0.2.1" \
-              --notes "TIMA UI redesign release for in-app update testing. The release APK and SHA-256 checksum will be attached by the tag-triggered Android build after all tests and signing checks pass."
+              --notes "TIMA UI redesign release for in-app update testing. This APK was built with versionName 0.2.1, verified by unit/lint and Android API 34 emulator tests, and signed with the persistent TIMA release key. SHA-256 checksum included."
           fi

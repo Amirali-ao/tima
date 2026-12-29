@@ -63,6 +63,9 @@ jobs:
           ARGS="-PappVersionCode=$VERSION_CODE"
           if [ "$EVENT" = "release" ]; then
             ARGS="$ARGS -PappVersionName=${TAG#v}"
+          elif [ "$EVENT" = "push" ]; then
+            # Keep the main-branch production APK aligned with the upcoming published release.
+            ARGS="$ARGS -PappVersionName=0.2.1"
           fi
           echo "GRADLE_VERSION_ARGS=$ARGS" >> "$GITHUB_ENV"
           echo "Version arguments: $ARGS"
