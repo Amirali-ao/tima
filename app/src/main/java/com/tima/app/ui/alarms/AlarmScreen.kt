@@ -1,5 +1,8 @@
 package com.tima.app.ui.alarms
 
+import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+
 import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
@@ -92,11 +95,15 @@ fun AlarmScreen(viewModel: AlarmViewModel, modifier: Modifier = Modifier) {
     val notificationPermissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
         notificationsAllowed = it
     }
+    val backDispatcher = LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
     Column(modifier.fillMaxSize()) {
         Row(
             Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            IconButton(onClick = { backDispatcher?.onBackPressed() }) {
+                Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.common_back))
+            }
             Column(Modifier.weight(1f)) {
                 Text(stringResource(R.string.screen_alarms), style = MaterialTheme.typography.headlineMedium)
                 Text(stringResource(R.string.alarm_screen_subtitle), color = MaterialTheme.colorScheme.onSurfaceVariant)
