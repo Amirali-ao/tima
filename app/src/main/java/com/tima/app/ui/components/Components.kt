@@ -79,7 +79,7 @@ fun ScreenHeader(
             Box(
                 Modifier
                     .size(42.dp)
-                    .shadow(3.dp, CircleShape, ambientColor = TimaBlue.Primary, spotColor = TimaBlue.Primary)
+                    .shadow(10.dp, CircleShape, ambientColor = TimaBlue.Primary.copy(alpha = 0.08f), spotColor = TimaBlue.Primary.copy(alpha = 0.08f))
                     .clip(CircleShape)
                     .background(MaterialTheme.colorScheme.surface)
                     .clickable(role = Role.Button, onClick = onBack),
@@ -111,7 +111,7 @@ fun TimaSurface(
     content: @Composable () -> Unit,
 ) {
     val base = modifier
-        .shadow(6.dp, shape, ambientColor = TimaBlue.Primary.copy(alpha = 0.5f), spotColor = TimaBlue.Primary.copy(alpha = 0.5f))
+        .shadow(12.dp, shape, ambientColor = TimaBlue.Primary.copy(alpha = 0.08f), spotColor = TimaBlue.Primary.copy(alpha = 0.08f))
         .clip(shape)
         .background(color)
         .border(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f), shape)
@@ -338,6 +338,6 @@ fun Reveal(index: Int, content: @Composable () -> Unit) {
     }
     AnimatedVisibility(
         visible = visible,
-        enter = fadeIn(tween(420)) + slideInVertically(tween(420)) { it / 6 },
+        enter = fadeIn(tween(380)) + slideInVertically(tween(380)) { it / 8 },
     ) { content() }
 }

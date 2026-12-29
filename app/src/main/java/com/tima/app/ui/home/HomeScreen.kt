@@ -278,7 +278,7 @@ fun HomeScreen(
                                                     verticalArrangement = Arrangement.Center,
                                                 ) {
                                                     Text(day.dayNumber, style = MaterialTheme.typography.labelMedium,
-                                                        color = if (day.date == selectedDate) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface)
+                                                        color = if (day.date == selectedDate) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface)
                                                     Row(horizontalArrangement = Arrangement.spacedBy(2.dp), modifier = Modifier.height(4.dp)) {
                                                         if (allTasks.any { it.task.dateEpochDay == day.date.toEpochDay() }) {
                                                             Box(Modifier.size(3.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary))
@@ -393,37 +393,70 @@ private fun HomeHeader(now: Long, settings: AppSettings, locale: Locale) {
     val greeting = stringResource(greetingRes)
     val greetingLine = if (settings.userName.isBlank()) greeting
     else stringResource(R.string.greeting_with_name, greeting, settings.userName)
-
     val time = remember(now, lang, settings.use24Hour) { TimaDates.time(now, lang, settings.use24Hour) }
     val persian = remember(now, lang) { TimaDates.persian(now, lang) }
     val gregorian = remember(now, lang) { TimaDates.gregorian(now, lang) }
     val persianFirst = settings.calendarType == CalendarType.PERSIAN
 
-    Column {
-        val logoPlate = Brush.linearGradient(listOf(Color(0xFF3B82F6), Color(0xFF1D4ED8)))
-        val logoMark = Color.White
-        val logoAccent = Color(0xFF93C5FD)
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            TimaLogo(size = 36.dp, elevated = false, plate = logoPlate, markTint = logoMark, accent = logoAccent)
-            Spacer(Modifier.width(12.dp))
-            Text(greetingLine, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(30.dp))
+            .background(Brush.linearGradient(listOf(Color(0xFF3B82F6), Color(0xFF2563EB), Color(0xFF173B91))))
+            .drawBehind {
+                drawCircle(
+                    color = Color.White.copy(alpha = 0.07f),
+                    radius = size.minDimension * 0.72f,
+                    center = Offset(size.width * 0.98f, size.height * 0.10f),
+                )
+                drawCircle(
+                    color = Color.White.copy(alpha = 0.045f),
+                    radius = size.minDimension * 0.48f,
+                    center = Offset(size.width * 0.80f, size.height * 0.86f),
+                )
+            }
+            .padding(horizontal = 20.dp, vertical = 18.dp),
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                TimaLogo(
+                    size = 38.dp,
+                    elevated = false,
+                    plate = Brush.linearGradient(listOf(Color.White.copy(alpha = 0.20f), Color.White.copy(alpha = 0.08f))),
+                    markTint = Color.White,
+                    accent = Color(0xFFBFDBFE),
+                )
+                Spacer(Modifier.width(12.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(greetingLine, style = MaterialTheme.typography.titleSmall, color = Color.White.copy(alpha = 0.94f))
+                    Text("TIMA", style = MaterialTheme.typography.labelSmall, color = Color.White.copy(alpha = 0.70f))
+                }
+                Box(
+                    Modifier
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(Color.White.copy(alpha = 0.14f))
+                        .padding(horizontal = 11.dp, vertical = 8.dp),
+                ) {
+                    Text(stringResource(R.string.calendar_today), style = MaterialTheme.typography.labelMedium, color = Color.White)
+                }
+            }
+            Text(time, style = MaterialTheme.typography.displaySmall, color = Color.White)
+            DateLine(if (persianFirst) persian else gregorian, Color(0xFFBFDBFE), strong = true, inverse = true)
+            DateLine(if (persianFirst) gregorian else persian, Color.White.copy(alpha = 0.65f), strong = false, inverse = true)
         }
-        Spacer(Modifier.height(8.dp))
-        Text(time, style = MaterialTheme.typography.displaySmall, color = MaterialTheme.colorScheme.onBackground)
-        DateLine(if (persianFirst) persian else gregorian, MaterialTheme.colorScheme.primary, strong = true)
-        DateLine(if (persianFirst) gregorian else persian, MaterialTheme.colorScheme.tertiary, strong = false)
     }
 }
 
 @Composable
-private fun DateLine(text: String, dot: Color, strong: Boolean) {
-    Row(Modifier.padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(8.dp).clip(CircleShape).background(dot))
-        Spacer(Modifier.width(10.dp))
+private fun DateLine(text: String, dot: Color, strong: Boolean, inverse: Boolean = false) {
+    Row(Modifier.padding(vertical = 1.dp), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(7.dp).clip(CircleShape).background(dot))
+        Spacer(Modifier.width(9.dp))
         Text(
             text,
-            style = if (strong) MaterialTheme.typography.titleMedium else MaterialTheme.typography.bodyLarge,
-            color = if (strong) MaterialTheme.colorScheme.onBackground else MaterialTheme.colorScheme.onSurfaceVariant,
+            style = if (strong) MaterialTheme.typography.titleSmall else MaterialTheme.typography.bodySmall,
+            color = if (inverse) Color.White.copy(alpha = if (strong) 0.96f else 0.76f)
+                else if (strong) MaterialTheme.colorScheme.onBackground else MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 }
@@ -432,20 +465,41 @@ private fun DateLine(text: String, dot: Color, strong: Boolean) {
 private fun ProgressHero(summary: DaySummary, locale: Locale) {
     val progress by animateFloatAsState(summary.progress.coerceIn(0f, 1f), label = "dayProgress")
     TimaSurface(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.home_today_progress), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
-                Text(if (summary.total == 0) "—" else formatPercent(locale, summary.progress),
-                    style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                Text(
+                    stringResource(R.string.home_today_progress),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Text(
+                    formatPercent(locale, summary.progress),
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+                Text(
+                    formatNumber(locale, summary.completed) + " " + stringResource(R.string.home_completed) + " · " +
+                        formatNumber(locale, summary.remaining) + " " + stringResource(R.string.home_remaining),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
-            Box(Modifier.fillMaxWidth().height(8.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceVariant)) {
-                Box(Modifier.fillMaxWidth(progress).height(8.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary))
+            ProgressRing(
+                progress = progress,
+                trackColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f),
+                progressColor = MaterialTheme.colorScheme.primary,
+                size = 72.dp,
+                strokeWidth = 7.dp,
+            ) {
+                Text(
+                    if (summary.total == 0) "—" else formatNumber(locale, summary.completed),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                )
             }
-            Text(
-                formatNumber(locale, summary.completed) + " " + stringResource(R.string.home_completed) + " · " +
-                    formatNumber(locale, summary.remaining) + " " + stringResource(R.string.home_remaining),
-                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
         }
     }
 }

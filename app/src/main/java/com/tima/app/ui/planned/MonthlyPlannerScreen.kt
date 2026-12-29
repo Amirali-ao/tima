@@ -169,7 +169,7 @@ Row(
                     val hasEntries = entries.any { day.date.toEpochDay() in it.dateEpochDay..(it.endDateEpochDay ?: it.dateEpochDay) }
                     val selected = selectedDate == day.date
                     Column(
-                        Modifier.padding(2.dp).fillMaxWidth().height(48.dp).clip(RoundedCornerShape(12.dp))
+                        Modifier.padding(2.dp).fillMaxWidth().height(48.dp).clip(RoundedCornerShape(15.dp))
                             .background(if (selected) MaterialTheme.colorScheme.primary else Color.Transparent)
                             .clickable {
                                 selectedDate = day.date
@@ -240,7 +240,8 @@ Row(
         Card(
             Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp),
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
-            shape = RoundedCornerShape(18.dp),
+            shape = RoundedCornerShape(22.dp),
+            elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
         ) {
             Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(if (language == "fa") "مناسبت‌های این روز" else "Events on this date", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
@@ -317,7 +318,7 @@ Row(
 
 @Composable
 private fun PlannerTaskCard(task: TaskWithDetails, onEdit: () -> Unit, onToggle: () -> Unit) {
-    Card(Modifier.fillMaxWidth().clickable(onClick = onEdit), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
+    Card(Modifier.fillMaxWidth().clickable(onClick = onEdit), shape = RoundedCornerShape(19.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface), elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)) {
         Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onToggle) {
                 Icon(if (task.task.isCompleted) Icons.Rounded.CheckCircle else Icons.Rounded.RadioButtonUnchecked, contentDescription = stringResource(if (task.task.isCompleted) R.string.planner_task_done else R.string.planner_task_open))
@@ -396,7 +397,7 @@ private fun PlannerTaskDialog(
 
 @Composable
 private fun PlannerEntryCard(entry: EventEntity, onEdit: () -> Unit, onDelete: () -> Unit) {
-    Card(Modifier.fillMaxWidth().clickable(onClick = onEdit), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)) {
+    Card(Modifier.fillMaxWidth().clickable(onClick = onEdit), shape = RoundedCornerShape(19.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer), elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)) {
         Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(entry.title, style = MaterialTheme.typography.titleSmall)

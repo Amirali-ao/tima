@@ -1,7 +1,9 @@
 package com.tima.app.ui.components
 
+import androidx.compose.animation.core.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -9,12 +11,12 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -32,102 +34,72 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.tima.app.ui.navigation.TopLevel
 
-/**
- * Raised active-tab navigation inspired by the supplied reference.
- * The selected icon floats above the bar while the label remains inside it.
- */
+/** A floating native-feeling dock with a calm surface and spring-animated active destination. */
 @Composable
 fun TimaBottomBar(
     selectedRoute: String?,
     onSelect: (TopLevel) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val shape = RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp, bottomStart = 24.dp, bottomEnd = 24.dp)
+    val shape = RoundedCornerShape(28.dp)
     Box(
         modifier
             .fillMaxWidth()
             .navigationBarsPadding()
-            .padding(horizontal = 14.dp, vertical = 8.dp)
-            .height(88.dp),
+            .padding(horizontal = 16.dp, vertical = 8.dp)
+            .height(76.dp),
     ) {
         Row(
             Modifier
                 .align(Alignment.BottomCenter)
                 .fillMaxWidth()
                 .height(66.dp)
-                .shadow(14.dp, shape, ambientColor = Color.Black.copy(alpha = 0.10f), spotColor = Color.Black.copy(alpha = 0.14f))
+                .shadow(18.dp, shape, ambientColor = Color.Black.copy(alpha = 0.08f), spotColor = Color.Black.copy(alpha = 0.08f))
                 .clip(shape)
-                .background(MaterialTheme.colorScheme.surface)
-                .border(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f), shape)
-                .padding(horizontal = 3.dp),
+                .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.97f))
+                .border(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.58f), shape)
+                .padding(horizontal = 5.dp, vertical = 4.dp),
             horizontalArrangement = Arrangement.SpaceEvenly,
             verticalAlignment = Alignment.CenterVertically,
         ) {
             TopLevel.entries.forEach { dest ->
                 val selected = dest.route == selectedRoute
                 val scale by animateFloatAsState(
-                    targetValue = if (selected) 1f else 0.88f,
-                    animationSpec = spring(dampingRatio = 0.62f, stiffness = 420f),
+                    targetValue = if (selected) 1.04f else 0.94f,
+                    animationSpec = spring(dampingRatio = 0.76f, stiffness = 520f),
                     label = "navIconScale",
                 )
-                Box(
-                    Modifier
+                val tint by animateColorAsState(
+                    targetValue = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
+                    animationSpec = tween(260),
+                    label = "navIconTint",
+                )
+                Column(
+                    modifier = Modifier
                         .weight(1f)
-                        .height(88.dp)
-                        .clickable(role = Role.Tab, onClick = { onSelect(dest) }),
+                        .fillMaxHeight()
+                        .clip(RoundedCornerShape(18.dp))
+                        .clickable(role = Role.Tab, onClick = { onSelect(dest) })
+                        .padding(vertical = 3.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.SpaceEvenly,
                 ) {
-                    if (selected) {
-                        Column(
-                            modifier = Modifier.align(Alignment.TopCenter),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(1.dp),
-                        ) {
-                            Box(
-                                Modifier
-                                    .size(62.dp)
-                                    .shadow(5.dp, CircleShape, ambientColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.18f))
-                                    .clip(CircleShape)
-                                    .background(MaterialTheme.colorScheme.surface)
-                                    .border(4.dp, MaterialTheme.colorScheme.primary, CircleShape),
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                Icon(
-                                    dest.icon,
-                                    contentDescription = stringResource(dest.label),
-                                    tint = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.size(29.dp).scale(scale),
-                                )
-                            }
-                        }
-                        Text(
-                            stringResource(dest.label),
-                            modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 7.dp),
-                            color = MaterialTheme.colorScheme.onSurface,
-                            style = MaterialTheme.typography.labelMedium,
-                            maxLines = 1,
-                        )
-                    } else {
-                        Column(
-                            modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 7.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(4.dp),
-                        ) {
-                            Box(Modifier.size(25.dp), contentAlignment = Alignment.Center) {
-                                Icon(
-                                    dest.icon,
-                                    contentDescription = stringResource(dest.label),
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.size(23.dp).scale(scale),
-                                )
-                            }
-                            Text(
-                                stringResource(dest.label),
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                style = MaterialTheme.typography.labelSmall,
-                                maxLines = 1,
-                            )
-                        }
+                    Box(
+                        Modifier
+                            .size(if (selected) 40.dp else 36.dp)
+                            .scale(scale)
+                            .clip(RoundedCornerShape(if (selected) 14.dp else 12.dp))
+                            .background(if (selected) MaterialTheme.colorScheme.primary else Color.Transparent),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(dest.icon, contentDescription = stringResource(dest.label), tint = tint, modifier = Modifier.size(22.dp))
                     }
+                    Text(
+                        stringResource(dest.label),
+                        color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.labelSmall,
+                        maxLines = 1,
+                    )
                 }
             }
         }

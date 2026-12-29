@@ -38,6 +38,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -127,19 +128,34 @@ fun TasksScreen(
                 TextButton(onClick = onBackHome) { Text(stringResource(R.string.nav_home)) }
             }
         }
-        Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer), shape = RoundedCornerShape(22.dp)) {
-            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(stringResource(R.string.tasks_daily_overview), style = MaterialTheme.typography.labelMedium)
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(28.dp))
+                .background(Brush.linearGradient(listOf(Color(0xFF3B82F6), Color(0xFF2563EB), Color(0xFF1D4ED8))))
+                .padding(18.dp)
+                .animateContentSize(tween(300)),
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                Text(stringResource(R.string.tasks_daily_overview), style = MaterialTheme.typography.labelLarge, color = Color.White.copy(alpha = 0.82f))
                 Row(verticalAlignment = Alignment.Bottom) {
-                    Text(completed.toString(), style = MaterialTheme.typography.displaySmall)
-                    Text(" / ${day.size} " + stringResource(R.string.tasks_completed), modifier = Modifier.padding(start = 8.dp, bottom = 8.dp))
+                    Text(completed.toString(), style = MaterialTheme.typography.displaySmall, color = Color.White)
+                    Text(" / ${day.size} " + stringResource(R.string.tasks_completed), modifier = Modifier.padding(start = 8.dp, bottom = 8.dp), color = Color.White.copy(alpha = 0.88f))
                     Spacer(Modifier.weight(1f))
-                    Text(if (day.isEmpty()) "—" else "${(progress * 100).toInt()}%", style = MaterialTheme.typography.titleLarge)
+                    Text(if (day.isEmpty()) "—" else "${(progress * 100).toInt()}%", style = MaterialTheme.typography.titleLarge, color = Color.White)
                 }
-                LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth().clip(CircleShape))
-                Text(stringResource(R.string.tasks_remaining_overdue, day.size - completed,
-                    all.count { it.task.dateEpochDay < LocalDate.now().toEpochDay() && !it.task.isCompleted }),
-                    style = MaterialTheme.typography.bodySmall)
+                LinearProgressIndicator(
+                    progress = { progress },
+                    modifier = Modifier.fillMaxWidth().height(7.dp).clip(CircleShape),
+                    color = Color.White,
+                    trackColor = Color.White.copy(alpha = 0.24f),
+                )
+                Text(
+                    stringResource(R.string.tasks_remaining_overdue, day.size - completed,
+                        all.count { it.task.dateEpochDay < LocalDate.now().toEpochDay() && !it.task.isCompleted }),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = Color.White.copy(alpha = 0.86f),
+                )
             }
         }
         Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -155,14 +171,17 @@ fun TasksScreen(
                 val label = dayDate.dayOfWeek.getDisplayName(TextStyle.SHORT, locale)
                 val dayNum = CalendarMath.month(dayDate, calendarType, language).days.firstOrNull { it?.date == dayDate }?.dayNumber
                     ?: dayDate.dayOfMonth.toString()
+                val selectedDay = dayDate == date
                 Column(
-                    Modifier.width(46.dp).clip(RoundedCornerShape(13.dp))
-                        .background(if (dayDate == date) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainer)
-                        .clickable { date = dayDate }.padding(vertical = 8.dp),
+                    Modifier.width(48.dp).clip(RoundedCornerShape(16.dp))
+                        .background(if (selectedDay) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainer)
+                        .clickable { date = dayDate }.padding(vertical = 9.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    Text(label, style = MaterialTheme.typography.labelSmall)
-                    Text(dayNum, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                    Text(label, style = MaterialTheme.typography.labelSmall,
+                        color = if (selectedDay) MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.86f) else MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(dayNum, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold,
+                        color = if (selectedDay) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface)
                 }
             }
         }
@@ -230,19 +249,42 @@ fun TasksScreen(
             }
         }
 
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
+        val timedTasksByHour = remember(visible) {
+            visible.filter { it.task.startMinute != null }
+                .groupBy { it.task.startMinute!! / 60 }
+                .toSortedMap()
+        }
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp)) {
             Text(stringResource(R.string.tasks_am), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
-            HourTimeline(
-                hours = 0..11,
-                tasks = visible,
-                onAdd = { hour -> presetStartMinute = hour * 60; editing = null; editor = true },
-            )
-            Text(stringResource(R.string.tasks_pm), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(top = 4.dp))
-            HourTimeline(
-                hours = 12..23,
-                tasks = visible,
-                onAdd = { hour -> presetStartMinute = hour * 60; editing = null; editor = true },
-            )
+            val morningGroups = timedTasksByHour.filterKeys { it < 12 }
+            if (morningGroups.isEmpty()) {
+                Text(stringResource(R.string.tasks_empty_day_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            } else {
+                morningGroups.forEach { (hour, hourTasks) ->
+                    HourSlot(
+                        hour = hour, tasks = hourTasks,
+                        onAdd = { presetStartMinute = hour * 60; editing = null; editor = true },
+                        onToggle = { item -> viewModel.complete(item.task.id, !item.task.isCompleted) },
+                        onEdit = { item -> editing = item; date = LocalDate.ofEpochDay(item.task.dateEpochDay); presetStartMinute = null; editor = true },
+                        locale = locale,
+                    )
+                }
+            }
+            Text(stringResource(R.string.tasks_pm), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(top = 6.dp))
+            val eveningGroups = timedTasksByHour.filterKeys { it >= 12 }
+            if (eveningGroups.isEmpty()) {
+                Text(stringResource(R.string.tasks_empty_day_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            } else {
+                eveningGroups.forEach { (hour, hourTasks) ->
+                    HourSlot(
+                        hour = hour, tasks = hourTasks,
+                        onAdd = { presetStartMinute = hour * 60; editing = null; editor = true },
+                        onToggle = { item -> viewModel.complete(item.task.id, !item.task.isCompleted) },
+                        onEdit = { item -> editing = item; date = LocalDate.ofEpochDay(item.task.dateEpochDay); presetStartMinute = null; editor = true },
+                        locale = locale,
+                    )
+                }
+            }
         }
         if (visible.isEmpty()) {
             Card(
@@ -351,9 +393,20 @@ private fun HourSlot(
     locale: Locale,
 ) {
     val label = java.time.LocalTime.of(hour, 0).format(java.time.format.DateTimeFormatter.ofPattern("h a", locale))
-    Row(Modifier.fillMaxWidth().padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(label, Modifier.width(62.dp), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), verticalAlignment = Alignment.Top) {
+        Column(Modifier.width(60.dp).heightIn(min = 82.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Box(
+                Modifier.padding(top = 9.dp).size(12.dp)
+                    .background(MaterialTheme.colorScheme.surface, CircleShape)
+                    .border(2.dp, MaterialTheme.colorScheme.primary, CircleShape),
+            )
+            Box(
+                Modifier.padding(top = 6.dp).width(2.dp).height(48.dp)
+                    .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.22f)),
+            )
+        }
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(7.dp)) {
             tasks.forEach { item ->
                 TaskCard(item, { onToggle(item) }, { onEdit(item) })
             }
@@ -368,11 +421,12 @@ private fun HourSlot(
 private fun TaskCard(item: TaskWithDetails, toggle: () -> Unit, edit: () -> Unit, dateLabel: String? = null) {
     val task = item.task
     Card(
-        Modifier.fillMaxWidth().animateContentSize(tween(220)).clickable(onClick = edit),
-        shape = RoundedCornerShape(14.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+        Modifier.fillMaxWidth().animateContentSize(tween(300)).clickable(onClick = edit),
+        shape = RoundedCornerShape(19.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp, pressedElevation = 2.dp),
     ) {
-        Row(Modifier.padding(horizontal = 9.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = toggle, modifier = Modifier.size(38.dp)) {
                 Icon(
                     if (task.isCompleted) Icons.Rounded.CheckCircle else Icons.Rounded.RadioButtonUnchecked,

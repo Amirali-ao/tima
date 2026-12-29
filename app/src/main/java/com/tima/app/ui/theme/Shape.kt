@@ -4,16 +4,16 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Shapes
 import androidx.compose.ui.unit.dp
 
-/** One radius scale for the entire app. */
+/** A calm, generous radius system for native-feeling app surfaces. */
 object Radius {
     val Small = 12.dp
-    val Medium = 16.dp
-    val Large = 22.dp
-    val XLarge = 28.dp
+    val Medium = 18.dp
+    val Large = 24.dp
+    val XLarge = 30.dp
 }
 
 val TimaShapes = Shapes(
-    extraSmall = RoundedCornerShape(8.dp),
+    extraSmall = RoundedCornerShape(10.dp),
     small = RoundedCornerShape(Radius.Small),
     medium = RoundedCornerShape(Radius.Medium),
     large = RoundedCornerShape(Radius.Large),

@@ -1,7 +1,7 @@
 package com.tima.app.ui.navigation
 
 import androidx.compose.animation.AnimatedContentTransitionScope
-import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -37,6 +37,8 @@ import com.tima.app.ui.stats.ProductivityViewModel
 import com.tima.app.ui.tasks.TasksViewModel
 import com.tima.app.ui.onboarding.TutorialScreen
 
+private val TimaEaseOut = CubicBezierEasing(0.22f, 1f, 0.36f, 1f)
+
 private fun isTop(entry: NavBackStackEntry): Boolean {
     val route = entry.destination.route
     return route != null && route in TopLevel.routes
@@ -66,9 +68,9 @@ fun TimaNavHost(
                 val from = TopLevel.entries.indexOfFirst { it.route == initialState.destination.route }
                 val to = TopLevel.entries.indexOfFirst { it.route == targetState.destination.route }
                 val direction = if (to > from) AnimatedContentTransitionScope.SlideDirection.Start else AnimatedContentTransitionScope.SlideDirection.End
-                slideIntoContainer(direction, tween(320, easing = FastOutSlowInEasing))
-            } else fadeIn(tween(260)) + slideIntoContainer(
-                AnimatedContentTransitionScope.SlideDirection.Start, tween(320, easing = FastOutSlowInEasing), initialOffset = { it / 7 },
+                slideIntoContainer(direction, tween(380, easing = TimaEaseOut))
+            } else fadeIn(tween(300, easing = TimaEaseOut)) + slideIntoContainer(
+                AnimatedContentTransitionScope.SlideDirection.Start, tween(380, easing = TimaEaseOut), initialOffset = { it / 7 },
             )
         },
         exitTransition = {
@@ -76,25 +78,25 @@ fun TimaNavHost(
                 val from = TopLevel.entries.indexOfFirst { it.route == initialState.destination.route }
                 val to = TopLevel.entries.indexOfFirst { it.route == targetState.destination.route }
                 val direction = if (to > from) AnimatedContentTransitionScope.SlideDirection.Start else AnimatedContentTransitionScope.SlideDirection.End
-                slideOutOfContainer(direction, tween(320, easing = FastOutSlowInEasing))
-            } else fadeOut(tween(180))
+                slideOutOfContainer(direction, tween(380, easing = TimaEaseOut))
+            } else fadeOut(tween(220, easing = TimaEaseOut))
         },
         popEnterTransition = {
             if (isTop(initialState) && isTop(targetState)) {
                 val from = TopLevel.entries.indexOfFirst { it.route == initialState.destination.route }
                 val to = TopLevel.entries.indexOfFirst { it.route == targetState.destination.route }
                 val direction = if (to > from) AnimatedContentTransitionScope.SlideDirection.Start else AnimatedContentTransitionScope.SlideDirection.End
-                slideIntoContainer(direction, tween(320, easing = FastOutSlowInEasing))
-            } else fadeIn(tween(260))
+                slideIntoContainer(direction, tween(380, easing = TimaEaseOut))
+            } else fadeIn(tween(300, easing = TimaEaseOut))
         },
         popExitTransition = {
             if (isTop(initialState) && isTop(targetState)) {
                 val from = TopLevel.entries.indexOfFirst { it.route == initialState.destination.route }
                 val to = TopLevel.entries.indexOfFirst { it.route == targetState.destination.route }
                 val direction = if (to > from) AnimatedContentTransitionScope.SlideDirection.Start else AnimatedContentTransitionScope.SlideDirection.End
-                slideOutOfContainer(direction, tween(320, easing = FastOutSlowInEasing))
-            } else fadeOut(tween(180)) + slideOutOfContainer(
-                AnimatedContentTransitionScope.SlideDirection.End, tween(300), targetOffset = { it / 7 },
+                slideOutOfContainer(direction, tween(380, easing = TimaEaseOut))
+            } else fadeOut(tween(220, easing = TimaEaseOut)) + slideOutOfContainer(
+                AnimatedContentTransitionScope.SlideDirection.End, tween(340, easing = TimaEaseOut), targetOffset = { it / 8 },
             )
         },
     ) {
