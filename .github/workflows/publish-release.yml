@@ -1,0 +1,37 @@
+name: Publish TIMA Release
+
+on:
+  workflow_run:
+    workflows: ["Build APK"]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  actions: read
+  contents: write
+
+jobs:
+  publish:
+    if: ${{ github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download verified production APK
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+        run: |
+          gh run download "$RUN_ID" --repo "$GITHUB_REPOSITORY" --name tima-apk --dir release-assets
+          test -n "$(find release-assets -maxdepth 1 -type f -name '*.apk' -print -quit)"
+          test -n "$(find release-assets -maxdepth 1 -type f -name '*.sha256' -print -quit)"
+
+      - name: Publish release for app update testing
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SOURCE_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          TAG="v0.2.1"
+          gh release create "$TAG" release-assets/* \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$SOURCE_SHA" \
+            --title "TIMA 0.2.1" \
+            --notes "TIMA production APK for update-checker testing. Built and verified by the Build APK workflow from commit $SOURCE_SHA."
