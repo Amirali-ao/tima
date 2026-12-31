@@ -1,10 +1,5 @@
 package com.tima.app.ui
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -13,20 +8,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
-import androidx.compose.ui.input.nestedscroll.NestedScrollSource
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
-import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.currentBackStackEntryAsState
@@ -58,29 +45,6 @@ fun TimaRoot(settings: AppSettings, viewModel: SettingsViewModel) {
     val route = entry?.destination?.route
     val topLevelVisible = route != null && route in TopLevel.routes &&
         (route != Routes.HOME || settings.hasSeenTutorial)
-
-    val (barShownByScroll, setBarShownByScroll) = remember { mutableStateOf(true) }
-    LaunchedEffect(route) { setBarShownByScroll(true) }
-    val scrollBarConnection = remember {
-        object : NestedScrollConnection {
-            override fun onPostScroll(
-                consumed: Offset,
-                available: Offset,
-                source: NestedScrollSource,
-            ): Offset {
-                if (consumed.y < -3f) setBarShownByScroll(true)
-                else if (consumed.y > 3f) setBarShownByScroll(false)
-                return Offset.Zero
-            }
-
-            override suspend fun onPostFling(consumed: Velocity, available: Velocity): Velocity {
-                if (consumed.y < -80f) setBarShownByScroll(true)
-                else if (consumed.y > 80f) setBarShownByScroll(false)
-                return Velocity.Zero
-            }
-        }
-    }
-    val showBar = topLevelVisible && barShownByScroll
 
     val selectedTopLevel = TopLevel.entries.indexOfFirst { it.route == route }
     val layoutDirection = LocalLayoutDirection.current
@@ -123,36 +87,30 @@ fun TimaRoot(settings: AppSettings, viewModel: SettingsViewModel) {
         Modifier
     }
 
-    Box(Modifier.fillMaxSize()) {
-        Scaffold(
-            modifier = Modifier.nestedScroll(scrollBarConnection),
-            containerColor = MaterialTheme.colorScheme.background,
-            bottomBar = {
-                AnimatedVisibility(
-                    visible = showBar,
-                    enter = slideInVertically { it } + fadeIn(),
-                    exit = slideOutVertically { it } + fadeOut(),
-                ) {
-                    TimaBottomBar(
-                        selectedRoute = route,
-                        onSelect = ::openTab,
-                    )
-                }
-            },
-        ) { inner ->
-            Box(Modifier.padding(inner).fillMaxSize().then(swipeModifier)) {
-                TimaNavHost(
-                    navController,
-                    settings,
-                    viewModel,
-                    tasksViewModel,
-                    plannerViewModel,
-                    planLineViewModel,
-                    alarmViewModel,
-                    productivityViewModel,
-                    Modifier.fillMaxSize(),
+    Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
+        bottomBar = {
+            // Keep the navigation dock outside the scrolling content at all times.
+            if (topLevelVisible) {
+                TimaBottomBar(
+                    selectedRoute = route,
+                    onSelect = ::openTab,
                 )
             }
+        },
+    ) { inner ->
+        Box(Modifier.padding(inner).fillMaxSize().then(swipeModifier)) {
+            TimaNavHost(
+                navController,
+                settings,
+                viewModel,
+                tasksViewModel,
+                plannerViewModel,
+                planLineViewModel,
+                alarmViewModel,
+                productivityViewModel,
+                Modifier.fillMaxSize(),
+            )
         }
     }
 }
