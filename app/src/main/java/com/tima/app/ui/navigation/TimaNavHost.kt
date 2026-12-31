@@ -68,7 +68,10 @@ fun TimaNavHost(
                 val from = TopLevel.entries.indexOfFirst { it.route == initialState.destination.route }
                 val to = TopLevel.entries.indexOfFirst { it.route == targetState.destination.route }
                 val direction = if (to > from) AnimatedContentTransitionScope.SlideDirection.Start else AnimatedContentTransitionScope.SlideDirection.End
-                slideIntoContainer(direction, tween(380, easing = TimaEaseOut))
+                // Telegram-style parallax: the incoming page travels fully while the
+                // outgoing page moves only a fraction of the distance.
+                slideIntoContainer(direction, tween(420, easing = TimaEaseOut)) +
+                    fadeIn(tween(260, easing = TimaEaseOut))
             } else fadeIn(tween(300, easing = TimaEaseOut)) + slideIntoContainer(
                 AnimatedContentTransitionScope.SlideDirection.Start, tween(380, easing = TimaEaseOut), initialOffset = { it / 7 },
             )
@@ -78,7 +81,11 @@ fun TimaNavHost(
                 val from = TopLevel.entries.indexOfFirst { it.route == initialState.destination.route }
                 val to = TopLevel.entries.indexOfFirst { it.route == targetState.destination.route }
                 val direction = if (to > from) AnimatedContentTransitionScope.SlideDirection.Start else AnimatedContentTransitionScope.SlideDirection.End
-                slideOutOfContainer(direction, tween(380, easing = TimaEaseOut))
+                slideOutOfContainer(
+                    direction,
+                    tween(420, easing = TimaEaseOut),
+                    targetOffset = { fullDistance -> fullDistance / 3 },
+                ) + fadeOut(tween(280, easing = TimaEaseOut))
             } else fadeOut(tween(220, easing = TimaEaseOut))
         },
         popEnterTransition = {
@@ -86,7 +93,8 @@ fun TimaNavHost(
                 val from = TopLevel.entries.indexOfFirst { it.route == initialState.destination.route }
                 val to = TopLevel.entries.indexOfFirst { it.route == targetState.destination.route }
                 val direction = if (to > from) AnimatedContentTransitionScope.SlideDirection.Start else AnimatedContentTransitionScope.SlideDirection.End
-                slideIntoContainer(direction, tween(380, easing = TimaEaseOut))
+                slideIntoContainer(direction, tween(420, easing = TimaEaseOut)) +
+                    fadeIn(tween(260, easing = TimaEaseOut))
             } else fadeIn(tween(300, easing = TimaEaseOut))
         },
         popExitTransition = {
@@ -94,7 +102,11 @@ fun TimaNavHost(
                 val from = TopLevel.entries.indexOfFirst { it.route == initialState.destination.route }
                 val to = TopLevel.entries.indexOfFirst { it.route == targetState.destination.route }
                 val direction = if (to > from) AnimatedContentTransitionScope.SlideDirection.Start else AnimatedContentTransitionScope.SlideDirection.End
-                slideOutOfContainer(direction, tween(380, easing = TimaEaseOut))
+                slideOutOfContainer(
+                    direction,
+                    tween(420, easing = TimaEaseOut),
+                    targetOffset = { fullDistance -> fullDistance / 3 },
+                ) + fadeOut(tween(280, easing = TimaEaseOut))
             } else fadeOut(tween(220, easing = TimaEaseOut)) + slideOutOfContainer(
                 AnimatedContentTransitionScope.SlideDirection.End, tween(340, easing = TimaEaseOut), targetOffset = { it / 8 },
             )
